@@ -1122,6 +1122,15 @@
 .dd-item.selected { background: #0B2B4F; color: #fff; font-weight: 600; }
 .dd-item .dd-check { opacity: 0; font-size: 12px; flex-shrink: 0; }
 .dd-item.selected .dd-check { opacity: 1; }
+/* Phones/tablets: native select is the control; custom list is desktop-only. */
+@media (max-width: 767px) {
+    .dd-btn { display: none !important; }
+    .dd-menu { display: none !important; }
+    .dd-wrap .dd-native { position: static !important; opacity: 1 !important; pointer-events: auto !important; width: 100% !important; height: auto !important; }
+    .dp-btn { display: none !important; }
+    .dp-menu { display: none !important; }
+    .dp-wrap .dp-native { position: static !important; opacity: 1 !important; pointer-events: auto !important; width: 100% !important; height: auto !important; }
+}
 .dp-wrap { position: relative; }
 .dp-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #F8FAFC; font-size: 14px; font-family: 'Inter', sans-serif; color: #1E293B; cursor: pointer; text-align: left; }
 .dp-btn:hover { border-color: #C9A03D; }
@@ -1229,7 +1238,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 ml-auto hidden sm:flex">
+                <div class="flex items-center gap-2 hidden sm:flex">
                     <a href="faculty-reviewer.html" id="switchReviewerBtn" class="text-xs text-slate-500 hover:text-xavier-navy hover:bg-slate-50 px-3 py-2 rounded-lg transition-colors hidden">
                         <i class="fas fa-user-check mr-1"></i> Switch to Reviewer
                     </a>
@@ -1240,7 +1249,7 @@
                     <div id="userAvatar" class="w-9 h-9 rounded-full bg-xavier-navy flex items-center justify-center text-white font-semibold shadow-md">F</div>
                 </div>
 
-                <div class="relative shrink-0">
+                <div class="relative shrink-0 ml-auto">
                     <button id="notificationBell" aria-label="Notifications" class="relative p-2.5 min-h-[40px] min-w-[40px] text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
                         <i class="fas fa-bell text-lg"></i>
                         <span id="notificationBadge" class="absolute top-0 right-0 bg-rose-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center">0</span>
@@ -6614,22 +6623,15 @@ renderApplicant();
     var scheduled = false;
     var pendingRoots = new Set();
     new MutationObserver(function (muts) {
+        var hasAdded = false;
         muts.forEach(function (m) {
-            m.addedNodes.forEach(function (n) {
-                if (n.nodeType !== 1) return;
-                var popup = null;
-                if (n.classList && n.classList.contains('swal2-popup')) popup = n;
-                else if (n.closest && n.closest('.swal2-popup')) popup = n.closest('.swal2-popup');
-                else if (n.querySelector && n.querySelector('.swal2-popup')) popup = n.querySelector('.swal2-popup');
-                if (popup) pendingRoots.add(popup);
-            });
+            m.addedNodes.forEach(function (n) { if (n.nodeType === 1) hasAdded = true; });
         });
-        if (pendingRoots.size && !scheduled) {
+        if (hasAdded && !scheduled) {
             scheduled = true;
             requestAnimationFrame(function () {
                 scheduled = false;
-                pendingRoots.forEach(function (p) { enhanceScope(p); });
-                pendingRoots.clear();
+                enhanceScope(document.body);
             });
         }
     }).observe(document.body, { childList: true, subtree: true });

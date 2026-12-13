@@ -82,6 +82,9 @@ body.kuro-drawer-locked { overflow: hidden; }
     .kuro-stack-table, .kuro-stack-table tbody, .kuro-stack-table tr, .kuro-stack-table td { display: block; width: 100%; }
     .kuro-stack-table tr { border-bottom: 1px solid #f1f5f9; padding: .65rem .9rem; }
     .kuro-stack-table td { border-bottom: none; padding: .15rem 0; white-space: normal; }
+    /* Truncated (nowrap) content inside stacked cells drives min-content
+       width and forces sideways overflow — let it wrap instead. */
+    .kuro-stack-table .truncate { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
     .kuro-stack-table tr:last-child { border-bottom: none; }
     /* 16px inputs stop iOS focus-zoom. */
     input, select, textarea { font-size: 16px !important; }

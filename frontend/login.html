@@ -156,16 +156,15 @@
             <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-12 sm:h-14 w-auto" onerror="this.style.display='none'">
         </div>
 
-    </section>
-
-    <!-- Signing-in overlay (shared loading bar from loading.css); child of the card so it dims the whole stacked card on mobile -->
-    <div id="loginOverlay" class="absolute inset-0 z-20 hidden items-center justify-center rounded-3xl" style="background:rgba(255,255,255,.93)" role="status" aria-live="polite" aria-busy="true">
-        <div class="kuro-loading-state">
-            <div class="kuro-loading-track"><div class="kuro-loading-bar"></div></div>
-            <div id="loginLoadingText" class="kuro-loading-text font-semibold" style="color:#334155">Choose your account in the Google panel…</div>
-            <div id="loginLoadingSub" class="text-xs text-slate-400">Choose your account in the Google prompt…</div>
+        <!-- Signing-in overlay (shared loading bar from loading.css); covers only the sign-in panel -->
+        <div id="loginOverlay" class="absolute inset-0 z-20 hidden items-center justify-center rounded-3xl" style="background:rgba(255,255,255,.93)" role="status" aria-live="polite" aria-busy="true">
+            <div class="kuro-loading-state">
+                <div class="kuro-loading-track"><div class="kuro-loading-bar"></div></div>
+                <div id="loginLoadingText" class="kuro-loading-text font-semibold" style="color:#334155">Choose your account in the Google panel…</div>
+                <div id="loginLoadingSub" class="text-xs text-slate-400">Choose your account in the Google prompt…</div>
+            </div>
         </div>
-    </div>
+    </section>
   </div>
 
     <script>

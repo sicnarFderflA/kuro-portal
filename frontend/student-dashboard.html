@@ -163,7 +163,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 ml-auto hidden sm:flex">
+                <div class="flex items-center gap-2 hidden sm:flex">
                     <div class="text-right">
                         <p id="userName" class="text-sm font-semibold xavier-navy">Student User</p>
                         <p id="userEmail" class="text-xs text-slate-500 truncate max-w-[200px]">email@my.xu.edu.ph</p>
@@ -171,7 +171,7 @@
                     <div id="userAvatar" class="w-9 h-9 rounded-full bg-xavier-navy flex items-center justify-center text-white font-semibold shadow-md">S</div>
                 </div>
 
-                <button id="logoutBtn" aria-label="Log out" class="flex items-center gap-2 px-4 py-2 min-h-[40px] text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
+                <button id="logoutBtn" aria-label="Log out" class="flex items-center gap-2 px-4 py-2 min-h-[40px] text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0 ml-auto sm:ml-0">
                     <i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">Logout</span>
                 </button>
             </div>
@@ -318,7 +318,7 @@
     function renderLoading() {
         const el = document.getElementById('mainContent');
         if (window.KURO_LOADING) window.KURO_LOADING.show(el, 'Loading your applications…', true);
-        else el.innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm">Loading your applications…</div>`;
+        else el.innerHTML = `<div class="kuro-loading-state" role="status" aria-live="polite"><div class="kuro-loading-track"><div class="kuro-loading-bar"></div></div><div class="kuro-loading-text">Loading your applications…</div></div>`;
     }
 
     function showToast(msg) {

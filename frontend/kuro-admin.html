@@ -335,17 +335,19 @@
         .progress-fill { background: linear-gradient(90deg, var(--primary), var(--gold)); height: 100%; border-radius: 40px; }
         
         /* ========== CHARTS ========== */
-        .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
         .chart-card {
             background: white;
             border-radius: var(--radius-card);
             padding: 1.2rem;
             border: 1px solid var(--border-light);
+            min-width: 0;
         }
-        .chart-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-weight: 600; color: var(--primary); }
+        .chart-title { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .4rem .75rem; margin-bottom: 1rem; font-weight: 600; color: var(--primary); }
         .chart-title i { margin-right: 0.4rem; color: var(--gold); }
-        .chart-badge { font-size: 0.65rem; background: #F1F5F9; padding: 0.2rem 0.6rem; border-radius: 20px; color: #5B6E8C; }
-        .chart-container-sm { height: 200px; position: relative; }
+        .chart-badge { font-size: 0.65rem; background: #F1F5F9; padding: 0.2rem 0.6rem; border-radius: 20px; color: #5B6E8C; white-space: nowrap; }
+        .chart-container-sm { height: 200px; position: relative; min-width: 0; }
+        .chart-container-sm canvas { max-width: 100% !important; }
         
         /* ========== FILTER BAR ========== */
         .filter-bar-new {
@@ -1368,7 +1370,7 @@
         .kuro-tab-pane.kuro-active { display: block !important; }
         
         /* ========== RESPONSIVE ========== */
-        @media (max-width: 1000px) { .charts-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 1000px) { .charts-grid { grid-template-columns: minmax(0, 1fr); } }
         @media (max-width: 800px) {
             .filter-bar-new { border-radius: 20px; flex-direction: column; align-items: stretch; }
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1479,6 +1481,12 @@
 .dd-item.selected { background: #0B2B4F; color: #fff; font-weight: 600; }
 .dd-item .dd-check { opacity: 0; font-size: 12px; flex-shrink: 0; }
 .dd-item.selected .dd-check { opacity: 1; }
+/* Phones/tablets: native select is the control; custom list is desktop-only. */
+@media (max-width: 767px) {
+    .dd-btn { display: none !important; }
+    .dd-menu { display: none !important; }
+    .dd-wrap .dd-native { position: static !important; opacity: 1 !important; pointer-events: auto !important; width: 100% !important; height: auto !important; }
+}
 </style>
 <style>
 /* Admin details/modal modern theme (P2) */
@@ -2554,7 +2562,7 @@ function renderCompactApplicationsList(filtered) {
         
         html += `<tr>
             <td>${escapeHtml(app.grantTitle)}</td>
-            <td style="font-weight:500;"><span class="block truncate max-w-[220px] max-[640px]:max-w-none" title="${escapeHtml(app.proposalTitle || 'N/A').replace(/"/g, '&quot;')}">${escapeHtml(app.proposalTitle || 'N/A')}</span></td>
+            <td style="font-weight:500;"><span class="block truncate max-w-[220px] max-[640px]:max-w-full" title="${escapeHtml(app.proposalTitle || 'N/A').replace(/"/g, '&quot;')}">${escapeHtml(app.proposalTitle || 'N/A')}</span></td>
             <td>${escapeHtml(app.piName || app.userEmail?.split('@')[0] || 'N/A')}</td>
             <td>${app.submittedDate || 'N/A'}</td>
             <td>${cvIcon}</td>
@@ -5076,7 +5084,7 @@ async function renderAdminSettingsPage() {
     const roleDropdownHtml = (prefix, selected) => `
         <div class="relative" id="${prefix}RoleDropdownWrap">
             <button type="button" id="${prefix}RoleBtn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 hover:border-[#A87D2A]">
-                <span>Role</span><span id="${prefix}RoleCount" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0B2B4F] text-white">${(selected || []).length}</span><i class="fas fa-chevron-down text-[10px] text-slate-400"></i>
+                <span>Role</span><span id="${prefix}RoleCount" class="hidden text-slate-400 font-semibold">${(selected || []).length}</span><i class="fas fa-chevron-down text-[10px] text-slate-400"></i>
             </button>
             <div id="${prefix}RolePanel" class="hidden kuro-floating-panel rounded-xl border border-slate-200 bg-white shadow-xl p-2">
                 ${['student', 'faculty', 'admin', 'check1', 'check2', 'check3'].map(r => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"><input type="checkbox" value="${r}" class="${prefix}-role-input rounded" ${(selected || []).includes(r) ? 'checked' : ''}> ${roleNames[r]}</label>`).join('')}
@@ -5629,22 +5637,15 @@ document.querySelector('.js-sidebar-logout')?.addEventListener('click', () => { 
     var scheduled = false;
     var pendingRoots = new Set();
     new MutationObserver(function (muts) {
+        var hasAdded = false;
         muts.forEach(function (m) {
-            m.addedNodes.forEach(function (n) {
-                if (n.nodeType !== 1) return;
-                var popup = null;
-                if (n.classList && n.classList.contains('swal2-popup')) popup = n;
-                else if (n.closest && n.closest('.swal2-popup')) popup = n.closest('.swal2-popup');
-                else if (n.querySelector && n.querySelector('.swal2-popup')) popup = n.querySelector('.swal2-popup');
-                if (popup) pendingRoots.add(popup);
-            });
+            m.addedNodes.forEach(function (n) { if (n.nodeType === 1) hasAdded = true; });
         });
-        if (pendingRoots.size && !scheduled) {
+        if (hasAdded && !scheduled) {
             scheduled = true;
             requestAnimationFrame(function () {
                 scheduled = false;
-                pendingRoots.forEach(function (p) { enhanceScope(p); });
-                pendingRoots.clear();
+                enhanceScope(document.body);
             });
         }
     }).observe(document.body, { childList: true, subtree: true });
@@ -5654,7 +5655,10 @@ document.querySelector('.js-sidebar-logout')?.addEventListener('click', () => { 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeAll();
     });
-    window.addEventListener('scroll', function () { closeAll(); }, true);
+    window.addEventListener('scroll', function (e) {
+        if (e.target && e.target.closest && (e.target.closest('.dd-menu') || e.target.closest('.swal2-popup'))) return;
+        closeAll();
+    }, true);
     window.addEventListener('resize', function () { closeAll(); });
 })();
 </script>
