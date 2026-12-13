@@ -85,7 +85,7 @@ router.delete('/super-admins/:email', authMiddleware, isSuperAdmin, async (req, 
     }
 });
 
-// Get all admins
+// Get all KURO Admins (merged legacy lists: admin_emails ∪ super_admins)
 router.get('/admins', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         let setting = await Settings.findOne({ key: 'admin_emails' });
@@ -93,16 +93,19 @@ router.get('/admins', authMiddleware, isSuperAdmin, async (req, res) => {
             setting = await Settings.create({
                 key: 'admin_emails',
                 value: ['200520181@my.xu.edu.ph'],
-                description: 'List of admin emails with dashboard access'
+                description: 'List of KURO Admin emails with dashboard access'
             });
         }
-        res.json(setting.value);
+        const superSetting = await Settings.findOne({ key: 'super_admins' });
+        const merged = [...new Set([...(setting.value || []), ...(superSetting?.value || [])])];
+        res.json(merged);
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
-// Add admin
+// Add KURO Admin (stored in admin_emails; also removed from the legacy
+// super_admins list so the merged view never double-counts)
 router.post('/admins', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email, addedBy } = req.body;
@@ -124,13 +127,21 @@ router.post('/admins', authMiddleware, isSuperAdmin, async (req, res) => {
                 timestamp: new Date()
             });
         }
-        res.json({ success: true, admins: list });
+
+        const superSetting = await Settings.findOne({ key: 'super_admins' });
+        if (superSetting?.value?.includes(email)) {
+            await Settings.findOneAndUpdate(
+                { key: 'super_admins' },
+                { value: superSetting.value.filter(e => e !== email), updatedAt: new Date(), updatedBy: addedBy }
+            );
+        }
+        res.json({ success: true, admins: [...new Set([...list, ...((await Settings.findOne({ key: 'super_admins' }))?.value || [])])] });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 });
 
-// Remove admin
+// Remove KURO Admin (from admin_emails and the legacy super_admins list)
 router.delete('/admins/:email', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email } = req.params;
@@ -144,6 +155,13 @@ router.delete('/admins/:email', authMiddleware, isSuperAdmin, async (req, res) =
             { value: list, updatedAt: new Date(), updatedBy: removedBy },
             { upsert: true }
         );
+        const superSetting = await Settings.findOne({ key: 'super_admins' });
+        if (superSetting?.value?.includes(email)) {
+            await Settings.findOneAndUpdate(
+                { key: 'super_admins' },
+                { value: superSetting.value.filter(e => e !== email), updatedAt: new Date(), updatedBy: removedBy }
+            );
+        }
         
         await AuditLog.create({
             action: 'REMOVE_ADMIN',
@@ -152,7 +170,8 @@ router.delete('/admins/:email', authMiddleware, isSuperAdmin, async (req, res) =
             timestamp: new Date()
         });
         
-        res.json({ success: true, admins: list });
+        const superAfter = await Settings.findOne({ key: 'super_admins' });
+        res.json({ success: true, admins: [...new Set([...list, ...(superAfter?.value || [])])] });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

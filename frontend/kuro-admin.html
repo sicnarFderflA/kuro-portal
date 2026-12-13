@@ -1990,13 +1990,15 @@ function getUserCheckerRole(email) {
 }
 
 const userRole = getUserCheckerRole(currentUser.email);
-const isSuperAdmin = currentUser.email === '200520181@my.xu.edu.ph';
+// Single privileged tier: KURO Admin (admin session role or admin capability
+// from login; legacy hardcoded email kept for dev/back-compat).
+const isSuperAdmin = currentUser.email === '200520181@my.xu.edu.ph' || currentUser.role === 'admin' || !!currentUser.isAdmin || !!currentUser.isKuroAdmin || !!currentUser.isSuperAdmin;
 const isCheck1 = userRole === 'check1';
 const isCheck2 = userRole === 'check2';
 const isCheck3 = userRole === 'check3';
 
 function showRoleBadge() {
-    if (isSuperAdmin) return `<div style="margin-bottom: 1rem; background: linear-gradient(135deg, #e74c3c20, #c0392b20); padding: 0.8rem; border-radius: 0.8rem;"><i class="fas fa-crown" style="color: #e74c3c;"></i> <strong>Super Admin:</strong> Full access to all check stages and external reviewers.</div>`;
+    if (isSuperAdmin) return `<div style="margin-bottom: 1rem; background: linear-gradient(135deg, #e74c3c20, #c0392b20); padding: 0.8rem; border-radius: 0.8rem;"><i class="fas fa-crown" style="color: #e74c3c;"></i> <strong>KURO Admin:</strong> Full access to all check stages and external reviewers.</div>`;
     if (userRole === 'check1') return `<div style="margin-bottom: 1rem; background: #28387110; padding: 0.8rem; border-radius: 0.8rem;"><i class="fas fa-user-tag"></i> <strong>Check 1:</strong> Can approve/reject Check 1 stage only.</div>`;
     if (userRole === 'check2') return `<div style="margin-bottom: 1rem; background: #28387110; padding: 0.8rem; border-radius: 0.8rem;"><i class="fas fa-user-tag"></i> <strong>Check 2:</strong> Can approve/reject Check 2 stage only.</div>`;
     if (userRole === 'check3') return `<div style="margin-bottom: 1rem; background: #28387110; padding: 0.8rem; border-radius: 0.8rem;"><i class="fas fa-user-tag"></i> <strong>Check 3:</strong> Can approve/reject Check 3 stage and assign external reviewers.</div>`;
@@ -2053,7 +2055,7 @@ async function renderDashboard() {
         const returned = statusDist.returned;
         const completionRate = total > 0 ? Math.round((approved / total) * 100) : 0;
         
-        const roleLabel = isSuperAdmin ? 'Super Admin · Full access' : (userRole ? `${userRole.toUpperCase()} Reviewer` : 'View Only');
+        const roleLabel = isSuperAdmin ? 'KURO Admin · Full access' : (userRole ? `${userRole.toUpperCase()} Reviewer` : 'View Only');
         
         let html = `<div class="dashboard-container">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-6">
@@ -4577,14 +4579,13 @@ async function renderAdminSettingsPage() {
     const mainEl = document.getElementById('mainContent');
     if (!mainEl) return;
     if (!isSuperAdmin) {
-        mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-rose-100 p-10 text-center"><i class="fas fa-lock text-2xl text-rose-500 mb-3 block"></i><p class="text-sm text-slate-600">Admin Settings are restricted to super administrators.</p></div>';
+        mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-rose-100 p-10 text-center"><i class="fas fa-lock text-2xl text-rose-500 mb-3 block"></i><p class="text-sm text-slate-600">Admin Settings are restricted to KURO Administrators.</p></div>';
         return;
     }
     mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm"><i class="fas fa-spinner fa-pulse text-[#A87D2A] text-xl mb-2 block"></i> Loading settings...</div>';
-    let superAdmins = [], adminEmails = [], checkerRoles = { check1: '', check2: '', check3: '' }, testEmails = [], auditLogs = [];
+    let adminEmails = [], checkerRoles = { check1: '', check2: '', check3: '' }, testEmails = [], auditLogs = [];
     try {
-        [superAdmins, adminEmails, checkerRoles, testEmails, auditLogs] = await Promise.all([
-            KURO_API.getSuperAdmins().catch(() => []),
+        [adminEmails, checkerRoles, testEmails, auditLogs] = await Promise.all([
             KURO_API.getAdmins().catch(() => []),
             KURO_API.getCheckerRoles().catch(() => ({ check1: '', check2: '', check3: '' })),
             KURO_API.getTestEmails().catch(() => []),
@@ -4609,7 +4610,6 @@ async function renderAdminSettingsPage() {
             <tbody>${bodyHtml || `<tr><td colspan="${colspan}" class="px-4 py-8 text-center text-sm text-slate-400">Nothing here yet.</td></tr>`}</tbody></table>
         </div>`;
 
-    const superRows = (superAdmins || []).map(email => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(email)}</td><td class="${td} text-right"><button class="remove-superadmin-btn ${delBtn()}" data-email="${escapeHtml(email)}">Remove</button></td></tr>`).join('');
     const adminRows = (adminEmails || []).map(email => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(email)}</td><td class="${td} text-right"><button class="remove-admin-btn ${delBtn()}" data-email="${escapeHtml(email)}">Remove</button></td></tr>`).join('');
     const testRows = (testEmails || []).map(t => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(t.email)}</td><td class="${td}"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 border border-slate-200 text-slate-700">${roleNames[t.role] || escapeHtml(t.role)}</span></td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right"><button class="remove-test-email-btn ${delBtn()}" data-id="${t._id}" data-email="${escapeHtml(t.email)}">Remove</button></td></tr>`).join('');
     const checkerRow = (role, label, sub) => `
@@ -4623,10 +4623,7 @@ async function renderAdminSettingsPage() {
         : '<p class="text-sm text-slate-400 py-4 text-center">No audit logs available</p>';
 
     mainEl.innerHTML =
-        card('fa-crown', 'Super Admin Accounts', `
-            <div class="flex flex-wrap gap-2 mb-4"><input type="email" id="newSuperAdminEmail" placeholder="email@xu.edu.ph" autocomplete="off" class="${inp}"><button id="addSuperAdminBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button></div>
-            ${tableWrap(`<th class="${th}">Email</th><th class="${th} text-right">Actions</th>`, superRows, 2)}`)
-        + card('fa-user-shield', 'Admin Users', `
+        card('fa-user-shield', 'KURO Admin Accounts', `
             <div class="flex flex-wrap gap-2 mb-4"><input type="email" id="newAdminEmail" placeholder="email@xu.edu.ph" autocomplete="off" class="${inp}"><button id="addAdminBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button></div>
             ${tableWrap(`<th class="${th}">Email</th><th class="${th} text-right">Actions</th>`, adminRows, 2)}`)
         + card('fa-check-double', 'Checker Roles', `
@@ -4645,24 +4642,14 @@ async function renderAdminSettingsPage() {
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    document.getElementById('addSuperAdminBtn')?.addEventListener('click', async () => {
-        const email = document.getElementById('newSuperAdminEmail').value.trim();
-        if (!email) { showToast('Please enter an email', 'error'); return; }
-        try { await KURO_API.addSuperAdmin(email); showToast(`Added ${email} as Super Admin`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to add', 'error'); }
-    });
-    mainEl.querySelectorAll('.remove-superadmin-btn').forEach(btn => btn.addEventListener('click', async () => {
-        const email = btn.getAttribute('data-email');
-        const result = await Swal.fire({ title: 'Remove Super Admin?', text: `Remove ${email}?`, icon: 'warning', showCancelButton: true });
-        if (result.isConfirmed) { await KURO_API.removeSuperAdmin(email); showToast(`Removed ${email}`, 'success'); renderAdminSettingsPage(); }
-    }));
     document.getElementById('addAdminBtn')?.addEventListener('click', async () => {
         const email = document.getElementById('newAdminEmail').value.trim();
         if (!email) { showToast('Please enter an email', 'error'); return; }
-        try { await KURO_API.addAdmin(email); showToast(`Added ${email} as Admin`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to add', 'error'); }
+        try { await KURO_API.addAdmin(email); showToast(`Added ${email} as KURO Admin`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to add', 'error'); }
     });
     mainEl.querySelectorAll('.remove-admin-btn').forEach(btn => btn.addEventListener('click', async () => {
         const email = btn.getAttribute('data-email');
-        const result = await Swal.fire({ title: 'Remove Admin?', text: `Remove ${email}?`, icon: 'warning', showCancelButton: true });
+        const result = await Swal.fire({ title: 'Remove KURO Admin?', text: `Remove ${email}?`, icon: 'warning', showCancelButton: true });
         if (result.isConfirmed) { await KURO_API.removeAdmin(email); showToast(`Removed ${email}`, 'success'); renderAdminSettingsPage(); }
     }));
     mainEl.querySelectorAll('.save-role-btn').forEach(btn => btn.addEventListener('click', async () => {

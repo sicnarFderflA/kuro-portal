@@ -21,6 +21,17 @@ async function getAdminEmails() {
     return setting?.value || ['200520181@my.xu.edu.ph'];
 }
 
+// Portal (login card) eligibility. KURO Admins may enter any portal;
+// everyone else only their natural one. No portal requested = allowed
+// (lands on highest role). Exported for testing.
+function portalAllowed(email, userRole, isKuroAdminUser, role) {
+    if (!role) return true;
+    if (role === 'student') return isKuroAdminUser || userRole === 'student' || email.endsWith('@my.xu.edu.ph');
+    if (role === 'faculty') return isKuroAdminUser || userRole === 'faculty' || email.endsWith('@xu.edu.ph');
+    if (role === 'admin') return isKuroAdminUser;
+    return false;
+}
+
 router.post('/auth/google', async (req, res) => {
     console.log('📥 Received auth request');
     try {
@@ -44,11 +55,15 @@ router.post('/auth/google', async (req, res) => {
         const adminEmails = await getAdminEmails();
         const isSuperAdminUser = superAdmins.includes(email);
         const isAdminUser = adminEmails.includes(email);
+        // Single privileged tier: KURO Admin. The legacy super-admins and
+        // admin-emails lists are merged (either qualifies), as is an
+        // existing DB admin role/flag.
+        const isKuroAdminUser = isSuperAdminUser || isAdminUser || user?.role === 'admin' || !!user?.isSuperAdmin;
 
         // Only Xavier accounts (plus configured test/admin accounts) may sign
         // in. Widening this is a deliberate admin decision, not a default.
         const isXavierEmail = email.endsWith('@xu.edu.ph') || email.endsWith('@my.xu.edu.ph');
-        if (!testEmail && !isSuperAdminUser && !isAdminUser && !isXavierEmail) {
+        if (!testEmail && !isKuroAdminUser && !isXavierEmail) {
             return res.status(403).json({ error: 'Access denied: this portal is for Xavier University accounts only.' });
         }
 
@@ -102,26 +117,30 @@ router.post('/auth/google', async (req, res) => {
                 console.log(`✅ Created new user: ${email} with role ${userRole}`);
             }
 
-            let allowed = false;
-            if (!role) allowed = true; // role derived below from the account + admin lists
-            else if (role === 'student') allowed = (user.role === 'student' || isSuperAdminUser);
-            else if (role === 'faculty') allowed = (user.role === 'faculty' || isSuperAdminUser);
-            else if (role === 'admin') allowed = (isSuperAdminUser || isAdminUser || user.role === 'admin');
+            // Portal (login card) eligibility: KURO Admins may enter any
+            // portal; everyone else only their natural one. The portal is a
+            // session view only — authorization always uses the DB role.
+            const allowed = portalAllowed(email, user.role, isKuroAdminUser, role);
             if (!allowed) {
-                return res.status(403).json({ error: `You cannot sign in as ${role}` });
+                return res.status(403).json({ error: `This account cannot enter the ${role} portal.` });
             }
         }
 
-        // Admin and super-admin lists are the source of truth for dashboard
-        // access. Keep the saved user in sync so the signed token and the
-        // admin UI agree on the role.
-        if (isSuperAdminUser) {
-            user.isSuperAdmin = true;
-            user.role = 'admin';
-        } else if (isAdminUser) {
+        // KURO Admin lists are the source of truth for admin access. Keep
+        // the saved user in sync (DB role stays 'admin' for KURO Admins).
+        // The requested portal is NOT written to the DB role — it only
+        // chooses the session view below.
+        if (isKuroAdminUser && !testEmail) {
+            if (isSuperAdminUser) user.isSuperAdmin = true; // legacy flag
             user.role = 'admin';
         }
         await user.save();
+
+        // Session role = requested portal for regular accounts (so a KURO
+        // Admin picking the Students card lands on the student dashboard);
+        // test accounts keep their configured role.
+        const sessionRole = (!testEmail && ['student', 'faculty', 'admin'].includes(role)) ? role : user.role;
+        const isKuroAdmin = isKuroAdminUser || user.role === 'admin' || sessionRole === 'admin';
 
         if (!process.env.JWT_SECRET) {
             return res.status(500).json({ error: 'JWT_SECRET is not configured' });
@@ -129,7 +148,8 @@ router.post('/auth/google', async (req, res) => {
 
         const token = jwt.sign({
             email: user.email,
-            role: user.role,
+            role: sessionRole,
+            isAdmin: isKuroAdmin,
             isSuperAdmin: !!user.isSuperAdmin,
             checkerRole: user.checkerRole || null
         }, process.env.JWT_SECRET, { expiresIn: '7d' });
@@ -141,8 +161,10 @@ router.post('/auth/google', async (req, res) => {
                 email: user.email,
                 name: user.name,
                 picture: user.picture || null,
-                role: user.role,
+                role: sessionRole,
                 checkerRole: user.checkerRole,
+                isAdmin: isKuroAdmin,
+                isKuroAdmin: isKuroAdmin,
                 isSuperAdmin: !!user.isSuperAdmin
             }
         });
@@ -172,3 +194,4 @@ router.get('/users/by-email', authMiddleware, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.portalAllowed = portalAllowed;

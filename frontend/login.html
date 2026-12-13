@@ -124,7 +124,7 @@
                     <i class="fas fa-chevron-right text-slate-400 text-xs group-hover:text-xavier-red transition-colors"></i>
                 </button>
 
-                <!-- Admin -->
+                <!-- KURO Admin -->
                 <button
                     onclick="signInWithRole('admin')"
                     class="w-full flex items-center justify-between px-5 py-4 rounded-2xl border border-slate-200 bg-white text-left hover:bg-slate-50 hover:border-xavier-navy/40 hover:shadow-sm transition-all group"
@@ -134,8 +134,8 @@
                             <i class="fas fa-user-shield"></i>
                         </div>
                         <div>
-                            <h3 class="text-sm font-semibold text-xavier-navy">Admin</h3>
-                            <p class="text-xs text-slate-500">Authorized account required</p>
+                            <h3 class="text-sm font-semibold text-xavier-navy">KURO Admin</h3>
+                            <p class="text-xs text-slate-500">Authorized KURO personnel only</p>
                         </div>
                     </div>
                     <i class="fas fa-chevron-right text-slate-400 text-xs group-hover:text-xavier-navy transition-colors"></i>
@@ -168,9 +168,12 @@
             const payload = parseJwt(response.credential);
             if (!payload || !payload.email) throw new Error('Failed to get user information');
 
-            // The server verifies the credential and reports the real role
-            // (student/faculty/admin/checker) from its account lists.
-            const result = await window.KURO_API.googleSignIn(response.credential, null);
+            // The server verifies the credential, checks portal eligibility
+            // (KURO Admins may enter any portal), and returns the session
+            // role for the card that was clicked.
+            const selectedRole = sessionStorage.getItem('kuro_selected_role');
+            sessionStorage.removeItem('kuro_selected_role');
+            const result = await window.KURO_API.googleSignIn(response.credential, selectedRole || null);
             const u = result.user || {};
 
             const userData = {
@@ -179,7 +182,8 @@
                 picture: u.picture || payload.picture || null,
                 role: u.role,
                 checkerRole: u.checkerRole || null,
-                isAdmin: u.role === 'admin',
+                isAdmin: !!u.isAdmin || u.role === 'admin',
+                isKuroAdmin: !!u.isKuroAdmin || !!u.isAdmin,
                 isSuperAdmin: !!u.isSuperAdmin
             };
             sessionStorage.setItem('kuro_user', JSON.stringify(userData));
