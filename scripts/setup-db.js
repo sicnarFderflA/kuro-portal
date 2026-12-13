@@ -151,16 +151,6 @@ const signatureRequestSchema = new mongoose.Schema({
     revoked: { type: Boolean, default: false }
 });
 
-const researchGrantSchema = new mongoose.Schema({
-    grantCode: { type: String, required: true, unique: true },
-    grantName: { type: String, required: true },
-    amountRange: String,
-    focus: String,
-    eligibility: String,
-    isActive: { type: Boolean, default: true },
-    createdAt: { type: Date, default: Date.now }
-});
-
 const checkerSettingSchema = new mongoose.Schema({
     role: { type: String, enum: ['check1', 'check2', 'check3'], unique: true },
     assignedEmail: String,
@@ -174,7 +164,20 @@ const Submission = mongoose.model('Submission', submissionSchema);
 const Draft = mongoose.model('Draft', draftSchema);
 const Notification = mongoose.model('Notification', notificationSchema);
 const SignatureRequest = mongoose.model('SignatureRequest', signatureRequestSchema);
-const ResearchGrant = mongoose.model('ResearchGrant', researchGrantSchema);
+// Use the shared ResearchGrant model so schema stays consistent with the API
+const ResearchGrant = mongoose.models.ResearchGrant || mongoose.model('ResearchGrant', new mongoose.Schema({
+    grantCode: { type: String, required: true, unique: true },
+    grantName: { type: String, required: true },
+    category: { type: String, enum: ['grant', 'award', 'fellowship', 'other'], default: 'grant' },
+    amountRange: String,
+    focus: String,
+    eligibility: String,
+    isActive: { type: Boolean, default: true },
+    createdBy: String,
+    updatedBy: String,
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now }
+}));
 const CheckerSetting = mongoose.model('CheckerSetting', checkerSettingSchema);
 
 async function setupDatabase() {
@@ -217,25 +220,26 @@ async function setupDatabase() {
         await CheckerSetting.collection.createIndex({ role: 1 }, { unique: true });
         console.log('  ✅ CheckerSetting indexes created\n');
         
-        // Seed research grants
+        // Seed research grants (only if collection is empty - don't overwrite admin-created grants)
         console.log('🌱 Seeding research grants...');
         
-        const grants = [
-            { grantCode: "IR", grantName: "Institutional Research (IR) Award", amountRange: "Php 20,000 - Php 75,000", isActive: true },
-            { grantCode: "MBHR", grantName: "Miguel Bernad Humanities Research (MBHR) Award", amountRange: "up to Php 80,000", isActive: true },
-            { grantCode: "MR", grantName: "Mindanao Research (MR) Award", amountRange: "Php 400,000 - Php 2,000,000", isActive: true },
-            { grantCode: "MRR", grantName: "Matteo Ricci Research (MRR) Award", amountRange: "up to Php 200,000", isActive: true },
-            { grantCode: "KSRA", grantName: "Kinaadman Student Research Award (KSRA)", amountRange: "up to Php 30,000", isActive: true }
-        ];
-        
-        for (const grant of grants) {
-            await ResearchGrant.updateOne(
-                { grantCode: grant.grantCode },
-                { $set: grant },
-                { upsert: true }
-            );
+        const existingGrants = await ResearchGrant.countDocuments({});
+        if (existingGrants === 0) {
+            const defaultGrants = [
+                { grantCode: "IR", grantName: "Institutional Research (IR) Award", category: "grant", amountRange: "Php 20,000 - Php 75,000", isActive: true, createdBy: "system", updatedBy: "system" },
+                { grantCode: "MBHR", grantName: "Miguel Bernad Humanities Research (MBHR) Award", category: "award", amountRange: "up to Php 80,000", isActive: true, createdBy: "system", updatedBy: "system" },
+                { grantCode: "MR", grantName: "Mindanao Research (MR) Award", category: "grant", amountRange: "Php 400,000 - Php 2,000,000", isActive: true, createdBy: "system", updatedBy: "system" },
+                { grantCode: "MRR", grantName: "Matteo Ricci Research (MRR) Award", category: "grant", amountRange: "up to Php 200,000", isActive: true, createdBy: "system", updatedBy: "system" },
+                { grantCode: "KSRA", grantName: "Kinaadman Student Research Award (KSRA)", category: "award", amountRange: "up to Php 30,000", isActive: true, createdBy: "system", updatedBy: "system" }
+            ];
+            
+            for (const grant of defaultGrants) {
+                await ResearchGrant.create(grant);
+            }
+            console.log('  ✅ Research grants seeded\n');
+        } else {
+            console.log(`  ⏭️  Skipping grant seeding - ${existingGrants} grant(s) already exist\n`);
         }
-        console.log('  ✅ Research grants seeded\n');
         
         // Seed checker settings
         console.log('👥 Seeding checker settings...');

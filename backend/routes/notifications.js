@@ -1,59 +1,70 @@
+// routes/notifications.js — mounted at /api
 const express = require('express');
 const Notification = require('../models/Notification');
-const User = require('../models/User');
 const router = express.Router();
 
-// Get user's notifications
-router.get('/', async (req, res) => {
+router.get('/notifications', async (req, res) => {
     try {
         const { userEmail } = req.query;
-        const notifications = await Notification.find({ userEmail })
+        if (!userEmail) {
+            return res.status(400).json({ error: 'userEmail required' });
+        }
+        const notifications = await Notification.find({ userEmail: userEmail })
             .sort({ createdAt: -1 })
             .limit(50);
         res.json(notifications);
     } catch (error) {
+        console.error('Error fetching notifications:', error);
         res.status(500).json({ error: error.message });
     }
 });
 
-// Create notification
-router.post('/', async (req, res) => {
+router.post('/notifications', async (req, res) => {
     try {
         const notification = new Notification(req.body);
         await notification.save();
         res.json(notification);
     } catch (error) {
+        console.error('Error creating notification:', error);
         res.status(500).json({ error: error.message });
     }
 });
 
-// Mark as read
-router.put('/:id/read', async (req, res) => {
+router.put('/notifications/:id/read', async (req, res) => {
     try {
-        await Notification.findByIdAndUpdate(req.params.id, { isRead: true });
+        const { id } = req.params;
+        await Notification.findByIdAndUpdate(id, { isRead: true, readAt: new Date() });
         res.json({ success: true });
     } catch (error) {
+        console.error('Error marking notification read:', error);
         res.status(500).json({ error: error.message });
     }
 });
 
-// Mark all as read
-router.put('/mark-all-read', async (req, res) => {
+router.put('/notifications/mark-all-read', async (req, res) => {
     try {
         const { userEmail } = req.body;
-        await Notification.updateMany({ userEmail, isRead: false }, { isRead: true });
+        if (!userEmail) {
+            return res.status(400).json({ error: 'userEmail required' });
+        }
+        await Notification.updateMany(
+            { userEmail: userEmail, isRead: false },
+            { isRead: true, readAt: new Date() }
+        );
         res.json({ success: true });
     } catch (error) {
+        console.error('Error marking all read:', error);
         res.status(500).json({ error: error.message });
     }
 });
 
-// Delete notification
-router.delete('/:id', async (req, res) => {
+router.delete('/notifications/:id', async (req, res) => {
     try {
-        await Notification.findByIdAndDelete(req.params.id);
+        const { id } = req.params;
+        await Notification.findByIdAndDelete(id);
         res.json({ success: true });
     } catch (error) {
+        console.error('Error deleting notification:', error);
         res.status(500).json({ error: error.message });
     }
 });
