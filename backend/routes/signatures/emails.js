@@ -5,15 +5,23 @@ const Application = require('../../models/Application');
 const SignatureRequest = require('../../models/SignatureRequest');
 const { sendTemplate, EMAILJS_CHAIR_TEMPLATE, EMAILJS_DEAN_TEMPLATE } = require('../../utils/mailer');
 const { SIGNATURE_EXPIRY_MS, makeToken, signatureLink } = require('./shared');
+const authMiddleware = require('../../middleware/auth');
+
+function canManageSignatures(user, app) {
+    return !!user && !!app && (user.isSuperAdmin || user.role === 'admin' || app.userEmail === user.email);
+}
 
 // POST /api/applications/:appId/send-signature-emails
-router.post('/applications/:appId/send-signature-emails', async (req, res) => {
+router.post('/applications/:appId/send-signature-emails', authMiddleware, async (req, res) => {
     try {
         const { appId } = req.params;
         const { chairLink, deanLink, expiryDays } = req.body;
         const application = await Application.findOne({ id: appId });
         if (!application) {
             return res.status(404).json({ error: 'Application not found' });
+        }
+        if (!canManageSignatures(req.user, application)) {
+            return res.status(403).json({ error: 'Access denied' });
         }
         const chairEmail = application.chairEmail;
         const chairName = application.fromChair;
@@ -68,13 +76,16 @@ router.post('/applications/:appId/send-signature-emails', async (req, res) => {
 
 
 // POST /api/applications/:appId/resend-signatures
-router.post('/applications/:appId/resend-signatures', async (req, res) => {
+router.post('/applications/:appId/resend-signatures', authMiddleware, async (req, res) => {
     try {
         const { appId } = req.params;
         const { resendChair, resendDean, chairEmail, chairName, deanEmail, deanName, proposalTitle, piName, department, grantTitle, duration } = req.body;
         const application = await Application.findOne({ id: appId });
         if (!application) {
             return res.status(404).json({ error: 'Application not found' });
+        }
+        if (!canManageSignatures(req.user, application)) {
+            return res.status(403).json({ error: 'Access denied' });
         }
         const chairSigned = application.signatures?.chair?.signed || false;
         const deanSigned = application.signatures?.dean?.signed || false;

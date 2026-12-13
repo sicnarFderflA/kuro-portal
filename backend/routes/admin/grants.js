@@ -4,6 +4,10 @@ const router = express.Router();
 const AuditLog = require('../../models/AuditLog');
 const { ResearchGrant } = require('../../models/ResearchGrant');
 const { isSuperAdmin } = require('./middleware');
+const authMiddleware = require('../../middleware/auth');
+const { requireAdmin } = authMiddleware;
+
+router.use(authMiddleware, requireAdmin);
 
 // Parse an optional allocation amount; blank/invalid clears it (null).
 function parseBudgetCap(value) {

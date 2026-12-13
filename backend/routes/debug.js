@@ -2,7 +2,11 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const { sendTemplate, EMAILJS_SERVICE_ID, EMAILJS_CHAIR_TEMPLATE, EMAILJS_DEAN_TEMPLATE, EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY } = require('../utils/mailer');
+const authMiddleware = require('../middleware/auth');
 const router = express.Router();
+
+// Diagnostics only — admins only.
+router.use(authMiddleware, authMiddleware.requireAdmin);
 
 router.get('/connection-info', (req, res) => {
     const state = mongoose.connection.readyState;

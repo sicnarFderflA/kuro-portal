@@ -2,29 +2,42 @@
 const express = require('express');
 const router = express.Router();
 const Application = require('../../models/Application');
-const User = require('../../models/User');
 const Notification = require('../../models/Notification');
+const authMiddleware = require('../../middleware/auth');
+
+router.use(authMiddleware);
+
+function isAdmin(user) {
+    return !!user && (user.isSuperAdmin || user.role === 'admin');
+}
+
+function isChecker(user) {
+    return !!user && ['check1', 'check2', 'check3'].includes(user.checkerRole);
+}
+
+function isAssignedReviewer(user, app) {
+    if (!user || !app) return false;
+    return app.assignedReviewers?.some(r => r.email === user.email)
+        || app.externalReview?.reviewers?.some(r => r.email === user.email);
+}
+
+function canAccessApplication(user, app) {
+    if (!user || !app) return false;
+    return isAdmin(user) || isChecker(user)
+        || app.userEmail === user.email
+        || isAssignedReviewer(user, app);
+}
 
 router.get('/:id/full', async (req, res) => {
     try {
         const { id } = req.params;
-        const { userEmail } = req.query;
-        
-        console.log(`🔍 Fetching FULL application: ${id} for user: ${userEmail}`);
-        
+
         const application = await Application.findOne({ id: id });
         if (!application) {
             return res.status(404).json({ error: 'Application not found' });
         }
-        
-        // Check permissions
-        const user = await User.findOne({ email: userEmail });
-        const isAdmin = user?.role === 'admin';
-        const isSuperAdmin = userEmail === '200520181@my.xu.edu.ph';
-        const isOwner = application.userEmail === userEmail;
-        const isReviewer = user?.role === 'reviewer';
-        
-        if (!isAdmin && !isSuperAdmin && !isOwner && !isReviewer) {
+
+        if (!canAccessApplication(req.user, application)) {
             return res.status(403).json({ error: 'Access denied' });
         }
         
@@ -41,11 +54,8 @@ router.get('/:id/full', async (req, res) => {
 
 // ========== CV DATA + STATUS (consolidated from former server.js inline routes) ==========
 
-function isAdminOrChecker(user, userEmail) {
-    const isAdmin = user?.role === 'admin';
-    const isSuperAdmin = userEmail === '200520181@my.xu.edu.ph';
-    const isChecker = user?.checkerRole === 'check1' || user?.checkerRole === 'check2' || user?.checkerRole === 'check3';
-    return isAdmin || isSuperAdmin || isChecker;
+function isAdminOrChecker(user) {
+    return isAdmin(user) || isChecker(user);
 }
 
 // GET /api/applications/:id/edit — full application for editing (faculty edit flow)
@@ -55,6 +65,9 @@ router.get('/:id/edit', async (req, res) => {
         const application = await Application.findOne({ id: id });
         if (!application) {
             return res.status(404).json({ error: 'Application not found' });
+        }
+        if (!isAdmin(req.user) && application.userEmail !== req.user.email) {
+            return res.status(403).json({ error: 'Access denied' });
         }
         res.json(application);
     } catch (error) {
@@ -70,6 +83,9 @@ router.get('/:id/cv', async (req, res) => {
         const application = await Application.findOne({ id: id });
         if (!application) {
             return res.status(404).json({ error: 'Application not found' });
+        }
+        if (!canAccessApplication(req.user, application)) {
+            return res.status(403).json({ error: 'Access denied' });
         }
         let cvData = null;
         let cvName = null;
@@ -94,9 +110,8 @@ router.get('/:id/cv', async (req, res) => {
 router.put('/:id/cv/pi/status', async (req, res) => {
     try {
         const { id } = req.params;
-        const { status, userEmail } = req.body;
-        const user = await User.findOne({ email: userEmail });
-        if (!isAdminOrChecker(user, userEmail)) {
+        const { status } = req.body;
+        if (!isAdminOrChecker(req.user)) {
             return res.status(403).json({ error: 'Permission denied' });
         }
         const application = await Application.findOne({ id: id });
@@ -130,10 +145,9 @@ router.put('/:id/cv/pi/status', async (req, res) => {
 router.put('/:id/cv/team/:index/status', async (req, res) => {
     try {
         const { id, index } = req.params;
-        const { status, userEmail } = req.body;
+        const { status } = req.body;
         const teamIndex = parseInt(index);
-        const user = await User.findOne({ email: userEmail });
-        if (!isAdminOrChecker(user, userEmail)) {
+        if (!isAdminOrChecker(req.user)) {
             return res.status(403).json({ error: 'Permission denied' });
         }
         const application = await Application.findOne({ id: id });
@@ -172,9 +186,8 @@ router.put('/:id/cv/team/:index/status', async (req, res) => {
 router.put('/:id/cv/feedback', async (req, res) => {
     try {
         const { id } = req.params;
-        const { feedback, userEmail } = req.body;
-        const user = await User.findOne({ email: userEmail });
-        if (!isAdminOrChecker(user, userEmail)) {
+        const { feedback } = req.body;
+        if (!isAdminOrChecker(req.user)) {
             return res.status(403).json({ error: 'Permission denied' });
         }
         const application = await Application.findOne({ id: id });

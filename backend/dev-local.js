@@ -93,6 +93,9 @@ async function seed() {
 }
 
 (async () => {
+    // Enable the localhost-only dev auth bypass (never set in production).
+    process.env.KURO_DEV = 'true';
+    if (!process.env.JWT_SECRET) process.env.JWT_SECRET = 'dev-only-secret-not-for-production';
     console.log('[dev-local] Starting in-memory MongoDB (first run downloads the mongod binary)...');
     const mongod = await MongoMemoryServer.create();
     process.env.MONGODB_URI = mongod.getUri('kuro-dev');

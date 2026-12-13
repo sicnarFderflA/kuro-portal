@@ -10,4 +10,47 @@
             ? 'http://127.0.0.1:5000'
             : 'https://kuro-api-m4mb.onrender.com'
     };
+
+    // Attach the signed-in user's token to every API call, including pages
+    // that use raw fetch() instead of api.js. Also carries userEmail (used by
+    // the local-dev auth bypass; ignored by the API when a token is present).
+    var API_BASE = window.KURO_CONFIG.API_BASE;
+    var originalFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+        if (typeof input !== 'string' || input.indexOf(API_BASE) !== 0) {
+            return originalFetch(input, init);
+        }
+        try {
+            var opts = init ? Object.assign({}, init) : {};
+            var headers = new Headers(opts.headers || undefined);
+            var token = sessionStorage.getItem('kuro_token');
+            if (token && !headers.has('Authorization')) {
+                headers.set('Authorization', 'Bearer ' + token);
+            }
+
+            var url = input;
+            var user = null;
+            try { user = JSON.parse(sessionStorage.getItem('kuro_user') || 'null'); } catch (e) { user = null; }
+            var isAuthCall = url.indexOf('/auth/google') !== -1;
+            if (!isAuthCall && user && user.email) {
+                if (!/[?&]userEmail=/.test(url)) {
+                    url += (url.indexOf('?') === -1 ? '?' : '&') + 'userEmail=' + encodeURIComponent(user.email);
+                }
+                if (typeof opts.body === 'string' && opts.body) {
+                    try {
+                        var parsed = JSON.parse(opts.body);
+                        if (parsed && typeof parsed === 'object' && !parsed.userEmail && !parsed.addedBy && !parsed.removedBy) {
+                            parsed.userEmail = user.email;
+                            opts.body = JSON.stringify(parsed);
+                        }
+                    } catch (e) { /* not JSON — leave the body alone */ }
+                }
+            }
+
+            opts.headers = headers;
+            return originalFetch(url, opts);
+        } catch (e) {
+            return originalFetch(input, init);
+        }
+    };
 })();

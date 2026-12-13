@@ -1,18 +1,16 @@
 // routes/faculty.js — drafts, my-submissions, faculty metadata. Mounted at /api (full paths inside).
+// Every route is scoped to the verified token's email (req.user).
 const express = require('express');
 const Draft = require('../models/Draft');
 const Application = require('../models/Application');
+const authMiddleware = require('../middleware/auth');
 const router = express.Router();
+
+router.use(authMiddleware);
 
 router.get('/faculty/drafts', async (req, res) => {
     try {
-        const userEmail = req.query.userEmail;
-        console.log('📋 GET faculty drafts for:', userEmail);
-        if (!userEmail) {
-            return res.status(400).json({ error: 'userEmail required' });
-        }
-        const drafts = await Draft.find({ userEmail: userEmail }).sort({ lastSaved: -1 });
-        console.log(`✅ Found ${drafts.length} drafts`);
+        const drafts = await Draft.find({ userEmail: req.user.email }).sort({ lastSaved: -1 });
         res.json(drafts);
     } catch (error) {
         console.error('Error:', error);
@@ -22,10 +20,7 @@ router.get('/faculty/drafts', async (req, res) => {
 
 router.post('/faculty/drafts', async (req, res) => {
     try {
-        const draftData = req.body;
-        if (!draftData.userEmail) {
-            return res.status(400).json({ error: 'userEmail required' });
-        }
+        const draftData = { ...req.body, userEmail: req.user.email };
         if (draftData._id) {
             delete draftData._id;
         }
@@ -34,7 +29,6 @@ router.post('/faculty/drafts', async (req, res) => {
             { $set: draftData },
             { upsert: true, returnDocument: 'after' }
         );
-        console.log('✅ Saved draft:', result.draftId);
         res.json({ success: true, draftId: result.draftId });
     } catch (error) {
         console.error('Error saving draft:', error);
@@ -45,14 +39,9 @@ router.post('/faculty/drafts', async (req, res) => {
 router.delete('/faculty/drafts/:draftId', async (req, res) => {
     try {
         const { draftId } = req.params;
-        const userEmail = req.query.userEmail;
-        console.log('🗑️ DELETE draft:', draftId, 'for user:', userEmail);
-        if (!userEmail) {
-            return res.status(400).json({ error: 'userEmail required' });
-        }
         const result = await Draft.findOneAndDelete({
             draftId: draftId,
-            userEmail: userEmail
+            userEmail: req.user.email
         });
         if (!result) {
             return res.status(404).json({ error: 'Draft not found' });
@@ -66,14 +55,8 @@ router.delete('/faculty/drafts/:draftId', async (req, res) => {
 
 router.get('/my-submissions', async (req, res) => {
     try {
-        const userEmail = req.query.userEmail;
-        console.log('📋 My submissions requested for:', userEmail);
-        if (!userEmail) {
-            return res.status(400).json({ error: 'userEmail required' });
-        }
-        const userSubmissions = await Application.find({ userEmail: userEmail })
+        const userSubmissions = await Application.find({ userEmail: req.user.email })
             .select('id grantTitle proposalTitle status submittedDate piName userEmail piCVName piCVStatus teamMembers teamCVs signatures chairEmail deanEmail fromChair deanName');
-        console.log(`✅ Found ${userSubmissions.length} submissions for ${userEmail}`);
         res.json(userSubmissions);
     } catch (error) {
         console.error('❌ Error fetching my submissions:', error);
@@ -84,11 +67,7 @@ router.get('/my-submissions', async (req, res) => {
 // Lightweight metadata for faculty dashboard (canonical path: /api/faculty/applications/metadata)
 router.get('/faculty/applications/metadata', async (req, res) => {
     try {
-        const { userEmail } = req.query;
-        if (!userEmail) {
-            return res.status(400).json({ error: 'userEmail required' });
-        }
-        const applications = await Application.find({ userEmail: userEmail })
+        const applications = await Application.find({ userEmail: req.user.email })
             .select('id grantTitle proposalTitle status submittedDate piName userEmail piCVName piCVStatus teamMembers teamCVs signatures chairEmail deanEmail fromChair deanName')
             .sort({ submittedDate: -1 });
         res.json(applications);

@@ -4,6 +4,27 @@ const router = express.Router();
 const Application = require('../../models/Application');
 const User = require('../../models/User');
 const Notification = require('../../models/Notification');
+const authMiddleware = require('../../middleware/auth');
+const { requireAdmin } = authMiddleware;
+
+router.use(authMiddleware);
+
+function isAdmin(user) {
+    return !!user && (user.isSuperAdmin || user.role === 'admin');
+}
+
+function isChecker(user) {
+    return !!user && ['check1', 'check2', 'check3'].includes(user.checkerRole);
+}
+
+function canAccessApplication(user, app) {
+    if (!user || !app) return false;
+    if (isAdmin(user) || isChecker(user)) return true;
+    if (app.userEmail === user.email) return true;
+    if (app.assignedReviewers?.some(r => r.email === user.email)) return true;
+    if (app.externalReview?.reviewers?.some(r => r.email === user.email)) return true;
+    return false;
+}
 
 router.get('/', async (req, res) => {
     try {
@@ -26,6 +47,9 @@ router.get('/:id', async (req, res) => {
     try {
         const app = await Application.findOne({ id: req.params.id });
         if (!app) return res.status(404).json({ error: 'Not found' });
+        if (!canAccessApplication(req.user, app)) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
         res.json(app);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -35,8 +59,12 @@ router.get('/:id', async (req, res) => {
 // Create application
 router.post('/', async (req, res) => {
     try {
+        const body = { ...req.body };
+        delete body._id;
+        // The owner is always the signed-in user, never a client-supplied email.
+        body.userEmail = req.user.email;
         const newApp = new Application({
-            ...req.body,
+            ...body,
             id: 'APP_' + Date.now(),
             submittedDate: new Date().toISOString().slice(0, 10)
         });
@@ -50,9 +78,20 @@ router.post('/', async (req, res) => {
 // Update application
 router.put('/:id', async (req, res) => {
     try {
+        const existing = await Application.findOne({ id: req.params.id });
+        if (!existing) {
+            return res.status(404).json({ error: 'Application not found' });
+        }
+        if (!canAccessApplication(req.user, existing)) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+        const body = { ...req.body };
+        delete body._id;
+        delete body.id;
+        if (!isAdmin(req.user)) delete body.userEmail;
         const app = await Application.findOneAndUpdate(
             { id: req.params.id },
-            { $set: { ...req.body, updatedAt: new Date() } },
+            { $set: { ...body, updatedAt: new Date() } },
             { returnDocument: 'after' }
         );
         if (!app) {
@@ -65,7 +104,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete application
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
     try {
         await Application.findOneAndDelete({ id: req.params.id });
         res.json({ message: 'Deleted' });
@@ -83,11 +122,15 @@ router.post('/:id/resubmit', async (req, res) => {
         console.log(`📤 Resubmitting application: ${id}`);
         
         let application = await Application.findOne({ id: id });
-        
+
         if (!application) {
             return res.status(404).json({ error: 'Application not found' });
         }
-        
+
+        if (!isAdmin(req.user) && application.userEmail !== req.user.email) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+
         // Preserve existing signatures
         const existingSignatures = application.signatures || { chair: { signed: false }, dean: { signed: false } };
         

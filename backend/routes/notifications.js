@@ -1,15 +1,20 @@
-// routes/notifications.js — mounted at /api
+// routes/notifications.js — mounted at /api. All routes require a signed-in
+// user; reads/writes are scoped to the token's email (admins may pass userEmail).
 const express = require('express');
 const Notification = require('../models/Notification');
+const authMiddleware = require('../middleware/auth');
 const router = express.Router();
+
+router.use(authMiddleware);
+
+function isAdmin(user) {
+    return !!user && (user.isSuperAdmin || user.role === 'admin');
+}
 
 router.get('/notifications', async (req, res) => {
     try {
-        const { userEmail } = req.query;
-        if (!userEmail) {
-            return res.status(400).json({ error: 'userEmail required' });
-        }
-        const notifications = await Notification.find({ userEmail: userEmail })
+        const targetEmail = isAdmin(req.user) && req.query.userEmail ? req.query.userEmail : req.user.email;
+        const notifications = await Notification.find({ userEmail: targetEmail })
             .sort({ createdAt: -1 })
             .limit(50);
         res.json(notifications);
@@ -21,6 +26,9 @@ router.get('/notifications', async (req, res) => {
 
 router.post('/notifications', async (req, res) => {
     try {
+        if (!req.body.userEmail) {
+            return res.status(400).json({ error: 'userEmail required' });
+        }
         const notification = new Notification(req.body);
         await notification.save();
         res.json(notification);
@@ -30,25 +38,13 @@ router.post('/notifications', async (req, res) => {
     }
 });
 
-router.put('/notifications/:id/read', async (req, res) => {
-    try {
-        const { id } = req.params;
-        await Notification.findByIdAndUpdate(id, { isRead: true, readAt: new Date() });
-        res.json({ success: true });
-    } catch (error) {
-        console.error('Error marking notification read:', error);
-        res.status(500).json({ error: error.message });
-    }
-});
-
+// NOTE: registered before /notifications/:id/read so "mark-all-read" is not
+// captured as an id.
 router.put('/notifications/mark-all-read', async (req, res) => {
     try {
-        const { userEmail } = req.body;
-        if (!userEmail) {
-            return res.status(400).json({ error: 'userEmail required' });
-        }
+        const targetEmail = isAdmin(req.user) && req.body && req.body.userEmail ? req.body.userEmail : req.user.email;
         await Notification.updateMany(
-            { userEmail: userEmail, isRead: false },
+            { userEmail: targetEmail, isRead: false },
             { isRead: true, readAt: new Date() }
         );
         res.json({ success: true });
@@ -58,9 +54,34 @@ router.put('/notifications/mark-all-read', async (req, res) => {
     }
 });
 
+router.put('/notifications/:id/read', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const notification = await Notification.findById(id);
+        if (!notification) {
+            return res.status(404).json({ error: 'Notification not found' });
+        }
+        if (!isAdmin(req.user) && notification.userEmail !== req.user.email) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+        await Notification.findByIdAndUpdate(id, { isRead: true, readAt: new Date() });
+        res.json({ success: true });
+    } catch (error) {
+        console.error('Error marking notification read:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
 router.delete('/notifications/:id', async (req, res) => {
     try {
         const { id } = req.params;
+        const notification = await Notification.findById(id);
+        if (!notification) {
+            return res.status(404).json({ error: 'Notification not found' });
+        }
+        if (!isAdmin(req.user) && notification.userEmail !== req.user.email) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
         await Notification.findByIdAndDelete(id);
         res.json({ success: true });
     } catch (error) {

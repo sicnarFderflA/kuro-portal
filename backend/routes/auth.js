@@ -1,9 +1,11 @@
 // routes/auth.js — Google OAuth sign-in + user lookup. Mounted at /api.
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const TestEmail = require('../models/TestEmail');
 const User = require('../models/User');
 const Settings = require('../models/Settings');
+const authMiddleware = require('../middleware/auth');
 const router = express.Router();
 
 const GOOGLE_CLIENT_ID = '1074730624717-8u9auss3uqp5grgs7e4padhothotmfrf.apps.googleusercontent.com';
@@ -11,6 +13,11 @@ const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 async function getSuperAdminsList() {
     const setting = await Settings.findOne({ key: 'super_admins' });
+    return setting?.value || ['200520181@my.xu.edu.ph'];
+}
+
+async function getAdminEmails() {
+    const setting = await Settings.findOne({ key: 'admin_emails' });
     return setting?.value || ['200520181@my.xu.edu.ph'];
 }
 
@@ -34,7 +41,16 @@ router.post('/auth/google', async (req, res) => {
         const testEmail = await TestEmail.findOne({ email, isActive: true });
         let user = await User.findOne({ email });
         const superAdmins = await getSuperAdminsList();
+        const adminEmails = await getAdminEmails();
         const isSuperAdminUser = superAdmins.includes(email);
+        const isAdminUser = adminEmails.includes(email);
+
+        // Only Xavier accounts (plus configured test/admin accounts) may sign
+        // in. Widening this is a deliberate admin decision, not a default.
+        const isXavierEmail = email.endsWith('@xu.edu.ph') || email.endsWith('@my.xu.edu.ph');
+        if (!testEmail && !isSuperAdminUser && !isAdminUser && !isXavierEmail) {
+            return res.status(403).json({ error: 'Access denied: this portal is for Xavier University accounts only.' });
+        }
 
         if (testEmail) {
             console.log(`📧 Test account login: ${email}, role from test email: ${testEmail.role}`);
@@ -87,24 +103,47 @@ router.post('/auth/google', async (req, res) => {
             }
 
             let allowed = false;
-            if (role === 'student') allowed = (user.role === 'student' || isSuperAdminUser);
+            if (!role) allowed = true; // role derived below from the account + admin lists
+            else if (role === 'student') allowed = (user.role === 'student' || isSuperAdminUser);
             else if (role === 'faculty') allowed = (user.role === 'faculty' || isSuperAdminUser);
-            else if (role === 'admin') allowed = (isSuperAdminUser || user.role === 'admin');
+            else if (role === 'admin') allowed = (isSuperAdminUser || isAdminUser || user.role === 'admin');
             if (!allowed) {
                 return res.status(403).json({ error: `You cannot sign in as ${role}` });
             }
         }
 
+        // Admin and super-admin lists are the source of truth for dashboard
+        // access. Keep the saved user in sync so the signed token and the
+        // admin UI agree on the role.
+        if (isSuperAdminUser) {
+            user.isSuperAdmin = true;
+            user.role = 'admin';
+        } else if (isAdminUser) {
+            user.role = 'admin';
+        }
+        await user.save();
+
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({ error: 'JWT_SECRET is not configured' });
+        }
+
+        const token = jwt.sign({
+            email: user.email,
+            role: user.role,
+            isSuperAdmin: !!user.isSuperAdmin,
+            checkerRole: user.checkerRole || null
+        }, process.env.JWT_SECRET, { expiresIn: '7d' });
+
         res.json({
             success: true,
-            token: 'jwt_token_' + Date.now(),
+            token,
             user: {
                 email: user.email,
                 name: user.name,
                 picture: user.picture || null,
-                role: testEmail ? testEmail.role : role,
+                role: user.role,
                 checkerRole: user.checkerRole,
-                isSuperAdmin: isSuperAdminUser
+                isSuperAdmin: !!user.isSuperAdmin
             }
         });
     } catch (error) {
@@ -113,7 +152,7 @@ router.post('/auth/google', async (req, res) => {
     }
 });
 
-router.get('/users/by-email', async (req, res) => {
+router.get('/users/by-email', authMiddleware, async (req, res) => {
     try {
         const { email } = req.query;
         if (!email) {

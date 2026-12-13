@@ -159,59 +159,8 @@
     const ALLOWED_DOMAINS = ['xu.edu.ph', 'my.xu.edu.ph'];
     const GOOGLE_CLIENT_ID = "1074730624717-8u9auss3uqp5grgs7e4padhothotmfrf.apps.googleusercontent.com";
 
-    let cachedSuperAdmins = null;
-    let cachedAdmins = null;
-    let cachedTestEmails = null;
-
-    // ==================== API HELPERS ====================
-    async function fetchSuperAdmins() {
-        if (cachedSuperAdmins) return cachedSuperAdmins;
-        try {
-            const res = await fetch(`${API_URL}/api/admin/public/super-admins`);
-            if (res.ok) cachedSuperAdmins = await res.json();
-        } catch (e) { console.error('Failed to fetch super admins:', e); }
-        return cachedSuperAdmins || ['200520181@my.xu.edu.ph'];
-    }
-
-    async function fetchAdmins() {
-        if (cachedAdmins) return cachedAdmins;
-        try {
-            const res = await fetch(`${API_URL}/api/admin/public/admins`);
-            if (res.ok) cachedAdmins = await res.json();
-        } catch (e) { console.error('Failed to fetch admins:', e); }
-        return cachedAdmins || ['200520181@my.xu.edu.ph'];
-    }
-
-    async function fetchTestEmails() {
-        if (cachedTestEmails) return cachedTestEmails;
-        try {
-            const res = await fetch(`${API_URL}/api/admin/public/test-emails`);
-            if (res.ok) cachedTestEmails = await res.json();
-        } catch (e) { console.error('Failed to fetch test emails:', e); }
-        return cachedTestEmails || [];
-    }
-
-    async function isSuperAdmin(email) {
-        const list = await fetchSuperAdmins();
-        return list.map(e => e.toLowerCase()).includes(email.toLowerCase());
-    }
-
-    async function isAdmin(email) {
-        const list = await fetchAdmins();
-        return list.map(e => e.toLowerCase()).includes(email.toLowerCase());
-    }
-
-    function getTestRole(testEmails, email) {
-        email = email.toLowerCase();
-        for (const item of testEmails) {
-            if (item.isActive && item.email.toLowerCase() === email) return item.role;
-        }
-        return null;
-    }
-
-    function getDomain(email) {
-        return email.split('@')[1]?.toLowerCase();
-    }
+    // Roles are decided by the server (POST /api/auth/google), which checks
+    // the admin/super-admin/test-account lists. No public lists are fetched.
 
     // ==================== GOOGLE SIGN-IN ====================
     async function handleGoogleResponse(response) {
@@ -219,61 +168,26 @@
             const payload = parseJwt(response.credential);
             if (!payload || !payload.email) throw new Error('Failed to get user information');
 
-            const email = payload.email;
-            const name = payload.name;
-            const picture = payload.picture;
-            const domain = getDomain(email);
-
-            if (!ALLOWED_DOMAINS.includes(domain)) {
-                showError(`Access denied: ${email} is not a Xavier University email (@xu.edu.ph or @my.xu.edu.ph).`);
-                return;
-            }
-
-            let role = null;
-            let isSuperAdminUser = false;
-
-            const testEmails = await fetchTestEmails();
-            const testRole = getTestRole(testEmails, email);
-            if (testRole) {
-                role = testRole;
-            } else if (await isSuperAdmin(email)) {
-                isSuperAdminUser = true;
-                role = 'admin';
-            } else if (domain === 'my.xu.edu.ph') {
-                role = 'student';
-            } else if (domain === 'xu.edu.ph') {
-                role = 'faculty';
-            } else {
-                showError('Your email domain is not recognized for this portal.');
-                return;
-            }
-
-            if (role === 'admin' && !isSuperAdminUser && !testRole) {
-                if (!(await isAdmin(email))) {
-                    showError(`${email} is not an authorized admin account.`);
-                    return;
-                }
-            }
+            // The server verifies the credential and reports the real role
+            // (student/faculty/admin/checker) from its account lists.
+            const result = await window.KURO_API.googleSignIn(response.credential, null);
+            const u = result.user || {};
 
             const userData = {
-                name,
-                email,
-                picture: picture || null,
-                role,
-                isAdmin: role === 'admin',
-                isSuperAdmin: isSuperAdminUser
+                name: u.name || payload.name,
+                email: u.email || payload.email,
+                picture: u.picture || payload.picture || null,
+                role: u.role,
+                checkerRole: u.checkerRole || null,
+                isAdmin: u.role === 'admin',
+                isSuperAdmin: !!u.isSuperAdmin
             };
             sessionStorage.setItem('kuro_user', JSON.stringify(userData));
 
-            const result = await window.KURO_API.googleSignIn(response.credential, role);
-            if (result.user && result.user.isSuperAdmin !== undefined) {
-                userData.isSuperAdmin = result.user.isSuperAdmin;
-                sessionStorage.setItem('kuro_user', JSON.stringify(userData));
-            }
-
-            if (role === 'admin') window.location.href = 'kuro-admin.html';
-            else if (role === 'faculty') window.location.href = 'faculty-dashboard.html';
-            else if (role === 'student') window.location.href = 'student-dashboard.html';
+            if (userData.role === 'admin') window.location.href = 'kuro-admin.html';
+            else if (userData.role === 'faculty') window.location.href = 'faculty-dashboard.html';
+            else if (userData.role === 'student') window.location.href = 'student-dashboard.html';
+            else if (['check1', 'check2', 'check3'].includes(userData.role) || ['check1', 'check2', 'check3'].includes(userData.checkerRole)) window.location.href = 'faculty-reviewer.html';
 
         } catch (error) {
             console.error('Auth error:', error);
@@ -323,11 +237,18 @@
     async function checkExistingSession() {
         const existing = sessionStorage.getItem('kuro_user');
         if (!existing) return;
+        // Without a signed token the API will reject every call; require a
+        // fresh sign-in (local dev uses the server-side dev bypass instead).
+        if (!sessionStorage.getItem('kuro_token') && !(window.KURO_CONFIG && window.KURO_CONFIG.DEV)) {
+            sessionStorage.removeItem('kuro_user');
+            return;
+        }
         try {
             const user = JSON.parse(existing);
             if (user.role === 'admin') window.location.href = 'kuro-admin.html';
             else if (user.role === 'faculty') window.location.href = 'faculty-dashboard.html';
             else if (user.role === 'student') window.location.href = 'student-dashboard.html';
+            else if (['check1', 'check2', 'check3'].includes(user.role) || ['check1', 'check2', 'check3'].includes(user.checkerRole)) window.location.href = 'faculty-reviewer.html';
         } catch (e) { sessionStorage.removeItem('kuro_user'); }
     }
 

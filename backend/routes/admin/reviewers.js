@@ -4,6 +4,10 @@ const router = express.Router();
 const Application = require('../../models/Application');
 const ExternalReviewer = require('../../models/ExternalReviewer');
 const AuditLog = require('../../models/AuditLog');
+const authMiddleware = require('../../middleware/auth');
+const { requireAdmin } = authMiddleware;
+
+router.use(authMiddleware, requireAdmin);
 
 // ============ EXTERNAL REVIEWER MANAGEMENT ============
 

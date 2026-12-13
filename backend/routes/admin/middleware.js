@@ -13,16 +13,18 @@ const checkDbConnection = (req, res, next) => {
 // ============ MIDDLEWARE ============
 const isSuperAdmin = async (req, res, next) => {
     try {
-        const userEmail = req.query.userEmail || req.body.userEmail;
-        
-        if (!userEmail) {
-            return res.status(401).json({ error: 'User email required' });
+        if (!req.user) {
+            return res.status(401).json({ error: 'Authentication required' });
         }
-        
+
+        if (req.user.isSuperAdmin || req.user.role === 'admin') {
+            return next();
+        }
+
         const settings = await Settings.findOne({ key: 'super_admins' });
         const superAdmins = settings?.value || ['200520181@my.xu.edu.ph'];
-        
-        if (!superAdmins.includes(userEmail)) {
+
+        if (!superAdmins.includes(req.user.email)) {
             return res.status(403).json({ error: 'Access denied. Super admin only.' });
         }
         next();

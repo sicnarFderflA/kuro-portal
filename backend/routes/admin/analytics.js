@@ -7,6 +7,8 @@ const router = express.Router();
 const Application = require('../../models/Application');
 const { ResearchGrant } = require('../../models/ResearchGrant');
 const StudentApplication = require('../../models/StudentApplication');
+const authMiddleware = require('../../middleware/auth');
+const { requireAdmin } = authMiddleware;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -44,7 +46,7 @@ function budgetOf(app) {
     }, 0);
 }
 
-router.get('/analytics', async (req, res) => {
+router.get('/analytics', authMiddleware, requireAdmin, async (req, res) => {
     try {
         const now = new Date();
         const year = now.getFullYear();

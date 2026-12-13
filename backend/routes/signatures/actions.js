@@ -1,18 +1,35 @@
 // signatures/actions.js — generate links, status sync, complete, token lookup
 const express = require('express');
 const router = express.Router();
+const { OAuth2Client } = require('google-auth-library');
 const Application = require('../../models/Application');
 const SignatureRequest = require('../../models/SignatureRequest');
 const Notification = require('../../models/Notification');
 const { SIGNATURE_EXPIRY_MS, makeToken, signatureLink } = require('./shared');
+const authMiddleware = require('../../middleware/auth');
+const { optionalAuth } = authMiddleware;
+
+const GOOGLE_CLIENT_ID = '1074730624717-8u9auss3uqp5grgs7e4padhothotmfrf.apps.googleusercontent.com';
+const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
+
+function isAdmin(user) {
+    return !!user && (user.isSuperAdmin || user.role === 'admin');
+}
+
+function canManageSignatures(user, app) {
+    return !!user && !!app && (isAdmin(user) || app.userEmail === user.email);
+}
 
 // POST /api/applications/:appId/generate-signatures
-router.post('/applications/:appId/generate-signatures', async (req, res) => {
+router.post('/applications/:appId/generate-signatures', authMiddleware, async (req, res) => {
     try {
         const { appId } = req.params;
         const application = await Application.findOne({ id: appId });
         if (!application) {
             return res.status(404).json({ error: 'Application not found' });
+        }
+        if (!canManageSignatures(req.user, application)) {
+            return res.status(403).json({ error: 'Access denied' });
         }
         const chairEmail = application.chairEmail;
         const chairName = application.fromChair;
@@ -71,10 +88,18 @@ router.post('/applications/:appId/generate-signatures', async (req, res) => {
 
 
 // GET /api/applications/:appId/signature-status
-router.get('/applications/:appId/signature-status', async (req, res) => {
+// Authorized for signed-in users, or anyone holding the signature-link token.
+router.get('/applications/:appId/signature-status', optionalAuth, async (req, res) => {
     try {
         const { appId } = req.params;
         const signatureRequest = await SignatureRequest.findOne({ appId: appId });
+        if (!req.user) {
+            const t = req.query.token;
+            const validToken = t && signatureRequest && (t === signatureRequest.chairToken || t === signatureRequest.deanToken);
+            if (!validToken) {
+                return res.status(401).json({ error: 'Authentication required' });
+            }
+        }
         const application = await Application.findOne({ id: appId });
         if (signatureRequest?.chairCompleted && signatureRequest?.deanCompleted) {
             if (application?.status === 'Awaiting Signatures') {
@@ -120,13 +145,37 @@ router.put('/signatures/:token/complete', async (req, res) => {
             return res.status(400).json({ error: 'Already signed' });
         }
 
+        // The link token alone is not enough: the signer must prove, via a
+        // verified Google credential, that they are the intended signer.
+        // (Skipped only on the local dev server.)
+        let signerName = name;
+        let signerEmail = email;
+        if (process.env.KURO_DEV !== 'true') {
+            const { credential } = req.body;
+            if (!credential) {
+                return res.status(401).json({ error: 'Google sign-in required to sign.' });
+            }
+            try {
+                const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: GOOGLE_CLIENT_ID });
+                const payload = ticket.getPayload();
+                const expectedEmail = isChair ? signatureRequest.chairEmail : signatureRequest.deanEmail;
+                if (!payload.email || payload.email.toLowerCase() !== String(expectedEmail || '').toLowerCase()) {
+                    return res.status(403).json({ error: 'This signature link was sent to a different email address.' });
+                }
+                signerName = payload.name || signerName;
+                signerEmail = payload.email;
+            } catch (error) {
+                return res.status(401).json({ error: 'Could not verify your Google sign-in.' });
+            }
+        }
+
         let updateField = {};
         let roleName = '';
         if (isChair) {
-            updateField = { chairCompleted: true, chairSignedAt: new Date(), chairSignerName: name, chairSignerEmail: email };
+            updateField = { chairCompleted: true, chairSignedAt: new Date(), chairSignerName: signerName, chairSignerEmail: signerEmail };
             roleName = 'Department Chair';
         } else {
-            updateField = { deanCompleted: true, deanSignedAt: new Date(), deanSignerName: name, deanSignerEmail: email };
+            updateField = { deanCompleted: true, deanSignedAt: new Date(), deanSignerName: signerName, deanSignerEmail: signerEmail };
             roleName = 'Dean';
         }
         await SignatureRequest.updateOne({ _id: signatureRequest._id }, { $set: updateField });
@@ -136,9 +185,9 @@ router.put('/signatures/:token/complete', async (req, res) => {
             const existingSignatures = application.signatures || {};
             const updatedSignatures = { ...existingSignatures };
             if (isChair) {
-                updatedSignatures.chair = { signed: true, signedDate: new Date(), signerEmail: email, signerName: name };
+                updatedSignatures.chair = { signed: true, signedDate: new Date(), signerEmail: signerEmail, signerName: signerName };
             } else {
-                updatedSignatures.dean = { signed: true, signedDate: new Date(), signerEmail: email, signerName: name };
+                updatedSignatures.dean = { signed: true, signedDate: new Date(), signerEmail: signerEmail, signerName: signerName };
             }
             const updateData = { signatures: updatedSignatures };
             const updatedRequest = await SignatureRequest.findById(signatureRequest._id);

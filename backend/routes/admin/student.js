@@ -2,8 +2,10 @@
 const express = require('express');
 const router = express.Router();
 const StudentApplication = require('../../models/StudentApplication');
+const authMiddleware = require('../../middleware/auth');
+const { requireAdmin } = authMiddleware;
 
-router.get('/student-applications', async (req, res) => {
+router.get('/student-applications', authMiddleware, requireAdmin, async (req, res) => {
     try {
         const apps = await StudentApplication.find({})
             .sort({ submittedDate: -1, createdAt: -1 })

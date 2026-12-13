@@ -6,11 +6,13 @@ const AuditLog = require('../../models/AuditLog');
 const ExternalReviewer = require('../../models/ExternalReviewer');
 const TestEmail = require('../../models/TestEmail');
 const { isSuperAdmin } = require('./middleware');
+const authMiddleware = require('../../middleware/auth');
+const { requireAdmin } = authMiddleware;
 
 // ============ SUPER ADMIN SETTINGS MANAGEMENT ============
 
 // Get all super admins
-router.get('/super-admins', async (req, res) => {
+router.get('/super-admins', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         let setting = await Settings.findOne({ key: 'super_admins' });
         if (!setting) {
@@ -28,7 +30,7 @@ router.get('/super-admins', async (req, res) => {
 });
 
 // Add super admin
-router.post('/super-admins', async (req, res) => {
+router.post('/super-admins', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email, addedBy } = req.body;
         let setting = await Settings.findOne({ key: 'super_admins' });
@@ -56,7 +58,7 @@ router.post('/super-admins', async (req, res) => {
 });
 
 // Remove super admin
-router.delete('/super-admins/:email', async (req, res) => {
+router.delete('/super-admins/:email', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email } = req.params;
         const { removedBy } = req.body;
@@ -84,7 +86,7 @@ router.delete('/super-admins/:email', async (req, res) => {
 });
 
 // Get all admins
-router.get('/admins', async (req, res) => {
+router.get('/admins', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         let setting = await Settings.findOne({ key: 'admin_emails' });
         if (!setting) {
@@ -101,7 +103,7 @@ router.get('/admins', async (req, res) => {
 });
 
 // Add admin
-router.post('/admins', async (req, res) => {
+router.post('/admins', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email, addedBy } = req.body;
         let setting = await Settings.findOne({ key: 'admin_emails' });
@@ -129,7 +131,7 @@ router.post('/admins', async (req, res) => {
 });
 
 // Remove admin
-router.delete('/admins/:email', async (req, res) => {
+router.delete('/admins/:email', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email } = req.params;
         const { removedBy } = req.body;
@@ -157,7 +159,7 @@ router.delete('/admins/:email', async (req, res) => {
 });
 
 // Get checker roles
-router.get('/checker-roles', async (req, res) => {
+router.get('/checker-roles', authMiddleware, requireAdmin, async (req, res) => {
     try {
         let setting = await Settings.findOne({ key: 'checker_roles' });
         if (!setting) {
@@ -174,7 +176,7 @@ router.get('/checker-roles', async (req, res) => {
 });
 
 // Update checker roles
-router.put('/checker-roles', async (req, res) => {
+router.put('/checker-roles', authMiddleware, requireAdmin, async (req, res) => {
     try {
         const roles = req.body;
         const { updatedBy } = req.body;
@@ -202,7 +204,7 @@ router.put('/checker-roles', async (req, res) => {
 });
 
 // Get external reviewers pool
-router.get('/external-reviewers', async (req, res) => {
+router.get('/external-reviewers', authMiddleware, requireAdmin, async (req, res) => {
     try {
         const reviewers = await ExternalReviewer.find({ isActive: true }).sort({ name: 1 });
         res.json(reviewers);
@@ -212,7 +214,7 @@ router.get('/external-reviewers', async (req, res) => {
 });
 
 // Add external reviewer to pool
-router.post('/external-reviewers', async (req, res) => {
+router.post('/external-reviewers', authMiddleware, requireAdmin, async (req, res) => {
     try {
         const { email, name, addedBy } = req.body;
         
@@ -244,7 +246,7 @@ router.post('/external-reviewers', async (req, res) => {
 });
 
 // Remove external reviewer from pool
-router.delete('/external-reviewers/:email', async (req, res) => {
+router.delete('/external-reviewers/:email', authMiddleware, requireAdmin, async (req, res) => {
     try {
         const { email } = req.params;
         const { removedBy } = req.body;
@@ -268,7 +270,7 @@ router.delete('/external-reviewers/:email', async (req, res) => {
 });
 
 // Get audit log
-router.get('/audit-log', async (req, res) => {
+router.get('/audit-log', authMiddleware, requireAdmin, async (req, res) => {
     try {
         const logs = await AuditLog.find().sort({ timestamp: -1 }).limit(100);
         res.json(logs);
@@ -279,53 +281,11 @@ router.get('/audit-log', async (req, res) => {
 
 // ============ TEST EMAILS MANAGEMENT ============
 
-// Get all test emails (PUBLIC - for login validation)
-router.get('/public/test-emails', async (req, res) => {
-    try {
-        const testEmails = await TestEmail.find({ isActive: true }).sort({ role: 1, email: 1 });
-        res.json(testEmails);
-    } catch (error) {
-        console.error('Error fetching test emails:', error);
-        res.status(500).json({ error: error.message });
-    }
-});
-
-// Get all super admins (PUBLIC - for login validation)
-router.get('/public/super-admins', async (req, res) => {
-    try {
-        let setting = await Settings.findOne({ key: 'super_admins' });
-        if (!setting) {
-            setting = await Settings.create({
-                key: 'super_admins',
-                value: ['200520181@my.xu.edu.ph'],
-                description: 'List of super admin emails with full system access'
-            });
-        }
-        res.json(setting.value);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
-// Get all admins (PUBLIC - for login validation)
-router.get('/public/admins', async (req, res) => {
-    try {
-        let setting = await Settings.findOne({ key: 'admin_emails' });
-        if (!setting) {
-            setting = await Settings.create({
-                key: 'admin_emails',
-                value: ['200520181@my.xu.edu.ph'],
-                description: 'List of admin emails with dashboard access'
-            });
-        }
-        res.json(setting.value);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
+// NOTE: admin/test-email lists are no longer exposed publicly. Login asks
+// the server (POST /api/auth/google) who the user is; it returns the role.
 
 // Get all test emails (protected)
-router.get('/test-emails', isSuperAdmin, async (req, res) => {
+router.get('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const testEmails = await TestEmail.find({ isActive: true }).sort({ role: 1, email: 1 });
         res.json(testEmails);
@@ -336,7 +296,7 @@ router.get('/test-emails', isSuperAdmin, async (req, res) => {
 });
 
 // Add test email (protected)
-router.post('/test-emails', isSuperAdmin, async (req, res) => {
+router.post('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email, role, name, description, addedBy, userEmail } = req.body;
         
@@ -393,7 +353,7 @@ router.post('/test-emails', isSuperAdmin, async (req, res) => {
 });
 
 // Delete test email (protected)
-router.delete('/test-emails/:id', isSuperAdmin, async (req, res) => {
+router.delete('/test-emails/:id', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { id } = req.params;
         const { removedBy, userEmail } = req.body;

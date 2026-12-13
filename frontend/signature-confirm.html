@@ -595,7 +595,7 @@
             return;
         }
         
-        authenticatedUser = { email: userEmail, name: userName, picture: payload.picture };
+        authenticatedUser = { email: userEmail, name: userName, picture: payload.picture, credential: response.credential };
         
         document.getElementById('loginSection').style.display = 'none';
         document.getElementById('signSection').style.display = 'block';
@@ -660,7 +660,8 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name: authenticatedUser.name,
-                        email: authenticatedUser.email
+                        email: authenticatedUser.email,
+                        credential: authenticatedUser.credential
                     })
                 });
                 
@@ -747,7 +748,7 @@
             // Check if already signed - we need to check the signature request status
             // For this, we need to fetch the signature request separately or have the backend return status
             // Let's check the signature status via another call
-            const statusResponse = await fetch(`${API_URL}/api/applications/${appId}/signature-status`);
+            const statusResponse = await fetch(`${API_URL}/api/applications/${appId}/signature-status?token=${encodeURIComponent(token)}`);
             if (statusResponse.ok) {
                 const statusData = await statusResponse.json();
                 const isAlreadySigned = isChair ? statusData.chairCompleted : statusData.deanCompleted;

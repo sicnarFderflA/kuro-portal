@@ -1,20 +1,19 @@
 // routes/reviewer.js — external reviewer tasks + reviewer display name. Mounted at /api.
+// Identity comes from the verified token (req.user), never from params.
 const express = require('express');
 const Application = require('../models/Application');
 const User = require('../models/User');
+const authMiddleware = require('../middleware/auth');
 const router = express.Router();
+
+router.use(authMiddleware);
 
 router.get('/reviewer/tasks', async (req, res) => {
     try {
-        const userEmail = req.query.userEmail;
-        if (!userEmail) {
-            return res.status(400).json({ error: 'userEmail required' });
-        }
-        console.log('🔍 Fetching reviewer tasks for:', userEmail);
+        const userEmail = req.user.email;
         const submissions = await Application.find({
             'assignedReviewers.email': userEmail
         });
-        console.log(`✅ Found ${submissions.length} assigned applications for ${userEmail}`);
         const assignedTasks = submissions.map(sub => {
             const myReview = sub.assignedReviewers?.find(r => r.email === userEmail);
             return {
@@ -28,7 +27,7 @@ router.get('/reviewer/tasks', async (req, res) => {
         });
         res.json({
             assignedTasks: assignedTasks,
-            checkerRole: null
+            checkerRole: req.user.checkerRole || null
         });
     } catch (error) {
         console.error('Error fetching reviewer tasks:', error);
@@ -38,9 +37,9 @@ router.get('/reviewer/tasks', async (req, res) => {
 
 router.put('/users/reviewer-name', async (req, res) => {
     try {
-        const { email, name } = req.body;
+        const { name } = req.body;
         await User.findOneAndUpdate(
-            { email },
+            { email: req.user.email },
             { name, updatedAt: new Date() }
         );
         res.json({ success: true });

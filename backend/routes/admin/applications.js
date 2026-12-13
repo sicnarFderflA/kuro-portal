@@ -8,6 +8,13 @@ const Notification = require('../../models/Notification');
 const Settings = require('../../models/Settings');
 const { isSuperAdmin } = require('./middleware');
 const { ResearchGrant } = require('../../models/ResearchGrant');
+const authMiddleware = require('../../middleware/auth');
+const { requireStaff } = authMiddleware;
+
+// Every admin application route requires a signed-in staff account. The
+// check-stage routes remain available to checker roles; settings and grants
+// use the stricter requireAdmin guard.
+router.use(authMiddleware, requireStaff);
 
 // ============ APPLICATION MANAGEMENT ============
 
