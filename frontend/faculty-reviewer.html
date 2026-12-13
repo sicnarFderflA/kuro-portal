@@ -780,7 +780,7 @@ async function getMyAssignedTasks() {
 async function renderDashboard() {
     const mainEl = document.getElementById('mainContent');
     if (mainEl && window.KURO_LOADING) {
-        window.KURO_LOADING.show(mainEl, 'Loading your assigned reviews…');
+        window.KURO_LOADING.show(mainEl, 'Loading your assigned reviews…', true);
     }
     const tasks = await getMyAssignedTasks();
     const pending = tasks.filter(t => t.status !== 'completed').length;

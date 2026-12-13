@@ -1877,6 +1877,60 @@ function getGrantDistribution(apps) {
     return ALL_GRANTS.map(g => apps.filter(a => a.grantTitle === g).length);
 }
 
+// ============ STEP-UP PIN (sensitive admin actions) ============
+let pinIsSetCache = null;
+
+async function ensureStepUpToken() {
+    const existing = sessionStorage.getItem('kuro_stepup');
+    if (existing) {
+        try {
+            const payload = JSON.parse(atob(existing.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            if (payload.exp && payload.exp * 1000 > Date.now() + 5000) return true;
+        } catch (e) { /* fall through to re-verify */ }
+    }
+    if (pinIsSetCache === null) {
+        try {
+            const s = await KURO_API.getPinStatus();
+            pinIsSetCache = !!s.isSet;
+        } catch (e) { pinIsSetCache = false; }
+    }
+    if (!pinIsSetCache) return true; // no PIN configured yet (bootstrap)
+    const { value: pin } = await Swal.fire({
+        title: 'Confirm Admin PIN',
+        input: 'password',
+        inputPlaceholder: 'Enter KURO Admin PIN',
+        showCancelButton: true,
+        confirmButtonText: 'Verify',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#0B2B4F',
+        inputAttributes: { autocomplete: 'off' }
+    });
+    if (!pin) return false;
+    try {
+        const res = await KURO_API.verifyAdminPin(pin);
+        sessionStorage.setItem('kuro_stepup', res.token);
+        return true;
+    } catch (e) {
+        showToast(e.message || 'Incorrect PIN', 'error');
+        return false;
+    }
+}
+
+// Run a sensitive action, prompting for the PIN first when needed.
+// Throws Error('cancelled') when the admin dismisses the PIN prompt.
+async function withStepUp(fn) {
+    if (!(await ensureStepUpToken())) throw new Error('cancelled');
+    try {
+        return await fn();
+    } catch (e) {
+        if (e && /step-up/i.test(e.message || '')) {
+            sessionStorage.removeItem('kuro_stepup');
+            if (await ensureStepUpToken()) return await fn();
+        }
+        throw e;
+    }
+}
+
 // ADD THIS NEW HELPER FUNCTION
 function getCurrentUserEmail() {
     const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
@@ -2016,9 +2070,7 @@ async function renderDashboard() {
     // Show loading state immediately
     const mainContent = document.getElementById('mainContent');
     if (window.KURO_LOADING) {
-        window.KURO_LOADING.show(mainContent, 'Loading dashboard…');
-        mainContent.firstElementChild.style.minHeight = '400px';
-        mainContent.firstElementChild.style.justifyContent = 'center';
+        window.KURO_LOADING.show(mainContent, 'Loading dashboard…', true);
     } else {
         mainContent.innerHTML = `<div style="text-align:center;padding:3rem 1rem;">Loading dashboard…</div>`;
     }
@@ -4402,7 +4454,7 @@ function refreshReviewersTable() {
 async function renderReviewersPage() {
     const mainEl = document.getElementById('mainContent');
     if (!mainEl) return;
-    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100">' + (window.KURO_LOADING ? window.KURO_LOADING.html('Loading reviewers…') : '<div class="p-10 text-center text-sm text-slate-500">Loading reviewers…</div>') + '</div>';
+    mainEl.innerHTML = window.KURO_LOADING ? window.KURO_LOADING.html('Loading reviewers…', 'page') : '<div class="p-10 text-center text-sm text-slate-500">Loading reviewers…</div>';
     let reviewers = [];
     try { reviewers = await KURO_API.getExternalReviewers(); } catch (e) { console.error('Failed to load reviewers:', e); }
     reviewersCache = reviewers || [];
@@ -4495,7 +4547,7 @@ function refreshGrantsTable() {
 async function renderGrantsPage() {
     const mainEl = document.getElementById('mainContent');
     if (!mainEl) return;
-    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100">' + (window.KURO_LOADING ? window.KURO_LOADING.html('Loading grants…') : '<div class="p-10 text-center text-sm text-slate-500">Loading grants…</div>') + '</div>';
+    mainEl.innerHTML = window.KURO_LOADING ? window.KURO_LOADING.html('Loading grants…', 'page') : '<div class="p-10 text-center text-sm text-slate-500">Loading grants…</div>';
     let grants = [];
     try { grants = await KURO_API.getGrants(); } catch (e) { console.error('Failed to load grants:', e); }
     grantsCache = grants || [];
@@ -4531,7 +4583,7 @@ async function renderGrantsPage() {
         const isActive = document.getElementById('newGrantActive').checked;
         if (!code || !name) { showToast('Please enter grant code and name', 'error'); return; }
         try {
-            const res = await KURO_API.createGrant({ grantCode: code, grantName: name, category, amountRange, isActive });
+            const res = await withStepUp(() => KURO_API.createGrant({ grantCode: code, grantName: name, category, amountRange, isActive }));
             showToast(`Added ${name}`, 'success');
             if (res && res.grant) { grantsCache.push(res.grant); sortGrantsCache(); }
             refreshGrantsTable();
@@ -4539,7 +4591,7 @@ async function renderGrantsPage() {
             document.getElementById('newGrantCode').value = '';
             document.getElementById('newGrantName').value = '';
             document.getElementById('newGrantAmount').value = '';
-        } catch (error) { showToast(error.message || 'Failed to add grant', 'error'); }
+        } catch (error) { if (error.message !== 'cancelled') showToast(error.message || 'Failed to add grant', 'error'); }
     });
     function bindGrantRowActions() {
     mainEl.querySelectorAll('.toggle-grant-btn').forEach(btn => {
@@ -4547,13 +4599,13 @@ async function renderGrantsPage() {
             const code = btn.getAttribute('data-code');
             const isActive = btn.getAttribute('data-active') === 'true';
             try {
-                const res = await KURO_API.toggleGrant(code, !isActive);
+                const res = await withStepUp(() => KURO_API.toggleGrant(code, !isActive));
                 showToast(`Grant ${isActive ? 'deactivated' : 'activated'}`, 'success');
                 const updated = (res && res.grant) || null;
                 grantsCache = grantsCache.map(g => g.grantCode === code ? (updated || { ...g, isActive: !isActive }) : g);
                 refreshGrantsTable();
                 bindGrantRowActions();
-            } catch (error) { showToast('Failed to toggle grant', 'error'); }
+            } catch (error) { if (error.message !== 'cancelled') showToast('Failed to toggle grant', 'error'); }
         });
     });
     mainEl.querySelectorAll('.delete-grant-btn').forEach(btn => {
@@ -4562,12 +4614,12 @@ async function renderGrantsPage() {
             const result = await Swal.fire({ title: 'Deactivate Grant?', text: `Deactivate ${code}? Applications using this grant will still show it.`, icon: 'warning', showCancelButton: true });
             if (result.isConfirmed) {
                 try {
-                    await KURO_API.deleteGrant(code);
+                    await withStepUp(() => KURO_API.deleteGrant(code));
                     showToast(`Deactivated ${code}`, 'success');
                     grantsCache = grantsCache.map(g => g.grantCode === code ? { ...g, isActive: false } : g);
                     refreshGrantsTable();
                     bindGrantRowActions();
-                } catch (error) { showToast('Failed to deactivate grant', 'error'); }
+                } catch (error) { if (error.message !== 'cancelled') showToast('Failed to deactivate grant', 'error'); }
             }
         });
     });
@@ -4627,7 +4679,7 @@ async function renderGrantsPage() {
             });
             if (!form) return;
             try {
-                const res = await KURO_API.updateGrant(code, form);
+                const res = await withStepUp(() => KURO_API.updateGrant(code, form));
                 showToast(`Updated ${code}`, 'success');
                 if (res && res.grant) {
                     grantsCache = grantsCache.map(x => x.grantCode === code ? res.grant : x);
@@ -4635,7 +4687,7 @@ async function renderGrantsPage() {
                 }
                 refreshGrantsTable();
                 bindGrantRowActions();
-            } catch (e) { showToast(e.message || 'Failed to update grant', 'error'); }
+            } catch (e) { if (e.message !== 'cancelled') showToast(e.message || 'Failed to update grant', 'error'); }
         });
     });
     }
@@ -4649,14 +4701,13 @@ async function renderAdminSettingsPage() {
         mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-rose-100 p-10 text-center"><i class="fas fa-lock text-2xl text-rose-500 mb-3 block"></i><p class="text-sm text-slate-600">Admin Settings are restricted to KURO Administrators.</p></div>';
         return;
     }
-    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100">' + (window.KURO_LOADING ? window.KURO_LOADING.html('Loading settings…') : '<div class="p-10 text-center text-sm text-slate-500">Loading settings…</div>') + '</div>';
-    let adminEmails = [], checkerRoles = { check1: '', check2: '', check3: '' }, testEmails = [], auditLogs = [];
+    mainEl.innerHTML = window.KURO_LOADING ? window.KURO_LOADING.html('Loading settings…', 'page') : '<div class="p-10 text-center text-sm text-slate-500">Loading settings…</div>';
+    let adminEmails = [], checkerRoles = { check1: '', check2: '', check3: '' }, testEmails = [];
     try {
-        [adminEmails, checkerRoles, testEmails, auditLogs] = await Promise.all([
+        [adminEmails, checkerRoles, testEmails] = await Promise.all([
             KURO_API.getAdmins().catch(() => []),
             KURO_API.getCheckerRoles().catch(() => ({ check1: '', check2: '', check3: '' })),
-            KURO_API.getTestEmails().catch(() => []),
-            KURO_API.getAuditLog().catch(() => [])
+            KURO_API.getTestEmails().catch(() => [])
         ]);
     } catch (e) { console.error('Failed to load settings:', e); }
 
@@ -4684,20 +4735,63 @@ async function renderAdminSettingsPage() {
         ? list.map(t => {
             const roles = (t.roles && t.roles.length) ? t.roles : [t.role];
             const chips = roles.map(r => `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 border border-slate-200 text-slate-700 mr-1">${roleNames[r] || escapeHtml(r)}</span>`).join('');
-            return `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(t.email)}</td><td class="${td}">${chips}</td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right"><button class="remove-test-email-btn ${delBtn()}" data-id="${t._id}" data-email="${escapeHtml(t.email)}">Remove</button></td></tr>`;
+            return `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(t.email)}</td><td class="${td}">${chips}</td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right whitespace-nowrap"><button class="edit-test-email-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors mr-1" data-id="${t._id}"><i class="fas fa-pen mr-1"></i>Edit</button><button class="remove-test-email-btn ${delBtn()}" data-id="${t._id}" data-email="${escapeHtml(t.email)}">Remove</button></td></tr>`;
         }).join('')
         : `<tr><td colspan="4" class="px-4 py-6 text-center text-sm text-slate-400">No test accounts yet.</td></tr>`;
     const adminRows = adminRowsHtml(adminEmails);
     const testRows = testRowsHtml(testEmails);
+
+    // Multi-select role dropdown (create form + edit modal share this).
+    const syncRoleSummary = (prefix) => {
+        const sel = [...document.querySelectorAll(`#${prefix}RolePanel input[type="checkbox"]:checked`)].map(i => roleNames[i.value] || i.value);
+        const s = document.getElementById(prefix + 'RoleSummary');
+        if (s) s.textContent = sel.length ? sel.join(', ') : 'Select roles';
+    };
+    const wireRoleDropdown = (prefix) => {
+        const btn = document.getElementById(prefix + 'RoleBtn');
+        const panel = document.getElementById(prefix + 'RolePanel');
+        if (!btn || !panel) return;
+        btn.addEventListener('click', (e) => { e.stopPropagation(); panel.classList.toggle('hidden'); syncRoleSummary(prefix); });
+        panel.addEventListener('click', (e) => {
+            if (e.target.closest('[data-role-clear]')) {
+                panel.querySelectorAll('input[type="checkbox"]').forEach(i => { i.checked = false; });
+                syncRoleSummary(prefix);
+            } else if (e.target.closest('[data-role-done]')) {
+                panel.classList.add('hidden');
+            } else if (e.target.closest('input')) {
+                syncRoleSummary(prefix);
+            }
+        });
+        if (!document.body.dataset.roleDropdownCloser) {
+            document.body.dataset.roleDropdownCloser = '1';
+            document.addEventListener('click', (e) => {
+                document.querySelectorAll('[id$="RolePanel"]').forEach(p => {
+                    if (!p.classList.contains('hidden') && !(p.parentElement && p.parentElement.contains(e.target))) p.classList.add('hidden');
+                });
+            });
+        }
+        syncRoleSummary(prefix);
+    };
+    const roleDropdownHtml = (prefix, selected) => `
+        <div class="relative" id="${prefix}RoleDropdownWrap">
+            <button type="button" id="${prefix}RoleBtn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 hover:border-[#A87D2A]">
+                <span id="${prefix}RoleSummary">${(selected || []).map(r => roleNames[r] || r).join(', ') || 'Select roles'}</span><i class="fas fa-chevron-down text-[10px] text-slate-400"></i>
+            </button>
+            <div id="${prefix}RolePanel" class="hidden absolute left-0 top-full mt-1 z-30 w-56 rounded-xl border border-slate-200 bg-white shadow-xl p-2">
+                ${['student', 'faculty', 'admin', 'check1', 'check2', 'check3'].map(r => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"><input type="checkbox" value="${r}" class="${prefix}-role-input rounded" ${(selected || []).includes(r) ? 'checked' : ''}> ${roleNames[r]}</label>`).join('')}
+                <div class="flex gap-2 mt-2 pt-2 border-t border-slate-100">
+                    <button type="button" data-role-clear class="flex-1 px-2 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">Clear</button>
+                    <button type="button" data-role-done class="flex-1 px-2 py-1.5 rounded-lg bg-[#0B2B4F] text-white text-xs font-semibold hover:bg-[#071E38]">Done</button>
+                </div>
+            </div>
+        </div>`;
     const checkerRow = (role, label, sub) => `
         <tr class="border-b border-slate-100 hover:bg-slate-50">
             <td class="${td}"><strong class="text-slate-800">${label}</strong><br><small class="text-slate-400">${sub}</small></td>
             <td class="${td}"><select id="roleSelect_${role}" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="">-- Select --</option>${(adminEmails || []).map(e => `<option value="${escapeHtml(e)}" ${checkerRoles[role] === e ? 'selected' : ''}>${escapeHtml(e)}</option>`).join('')}</select></td>
             <td class="${td} text-right"><button class="save-role-btn px-3 py-1.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-xs font-semibold transition-colors" data-role="${role}">Save</button></td>
         </tr>`;
-    const auditHtml = (auditLogs || []).length
-        ? auditLogs.map(log => `<div class="border-b border-slate-100 py-3"><div class="text-xs"><strong class="text-[#0B2B4F]">${escapeHtml(log.action)}</strong> <span class="text-slate-500">by ${escapeHtml(log.performedBy || '-')}</span> <span class="text-slate-400">· ${new Date(log.timestamp).toLocaleString()}</span></div><div class="text-[11px] text-slate-400 break-all mt-0.5">${escapeHtml(JSON.stringify(log.changes))}</div></div>`).join('')
-        : '<p class="text-sm text-slate-400 py-4 text-center">No audit logs available</p>';
+    // Audit log is loaded separately (paginated) by loadAudit() below.
 
     mainEl.innerHTML =
         card('fa-user-shield', 'KURO Admin Accounts', `
@@ -4709,28 +4803,158 @@ async function renderAdminSettingsPage() {
         + card('fa-vial', 'Test Email Accounts', `
             <div class="flex flex-wrap gap-2 mb-4">
                 <input type="email" id="newTestEmail" placeholder="test@example.com" autocomplete="off" class="${inp}">
-                <div id="newTestRoles" class="flex flex-wrap items-center gap-1.5">
-                    ${['student', 'faculty', 'admin', 'check1', 'check2', 'check3'].map(r => `<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer hover:border-[#A87D2A]"><input type="checkbox" value="${r}" class="test-role-chip-input rounded" ${r === 'student' ? 'checked' : ''}> ${roleNames[r]}</label>`).join('')}
-                </div>
+                ${roleDropdownHtml('test', ['student'])}
                 <input type="text" id="newTestName" placeholder="Name (optional)" autocomplete="off" class="flex-1 min-w-[150px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
                 <button id="addTestEmailBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button>
             </div>
             ${tableWrap(`<th class="${th}">Email</th><th class="${th}">Roles</th><th class="${th}">Name</th><th class="${th} text-right">Actions</th>`, testRows, 4, 'testRowsBody')}
             <p class="mt-3 text-[11px] text-slate-400"><i class="fas fa-info-circle mr-1 text-[#A87D2A]"></i> Test emails can log in without domain restrictions. Tick every role this account should be able to sign in as.</p>`)
-        + card('fa-history', 'Audit Log', `<div id="auditLogList" class="max-h-96 overflow-y-auto">${auditHtml}</div>`);
+        + card('fa-shield-alt', 'Security — Admin PIN', `
+            <div class="text-sm text-slate-600 mb-3 flex items-center gap-2"><i class="fas fa-key text-[#A87D2A]"></i><span id="pinStatusText">Checking PIN status…</span></div>
+            <button id="pinManageBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors"><i class="fas fa-key"></i> Set PIN</button>
+            <p class="mt-3 text-[11px] text-slate-400"><i class="fas fa-info-circle mr-1 text-[#A87D2A]"></i> Sensitive actions (KURO Admins, test emails, checker roles, grants, restores) ask for this PIN once per 10 minutes.</p>`)
+        + card('fa-history', 'Restore Points', `
+            <div class="flex flex-wrap items-center gap-3 mb-4">
+                <p class="text-xs text-slate-500 flex-1 min-w-[220px]">A full snapshot is saved automatically before every change. Restoring rolls KURO Admins, Test Emails, Checker Roles, Grants, and the Reviewer Pool back to that point.</p>
+                <button id="createRestorePointBtn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"><i class="fas fa-plus"></i> Create restore point</button>
+            </div>
+            <div id="restorePointsList"><p class="text-sm text-slate-400 py-4 text-center">Loading restore points…</p></div>`)
+        + card('fa-clipboard-list', 'Audit Log', `
+            <div class="flex flex-wrap gap-2 mb-4">
+                <input type="text" id="auditSearch" placeholder="Search actor or action…" autocomplete="off" class="${inp}">
+                <select id="auditActionFilter" class="px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+                    <option value="">All actions</option>
+                    ${['ADD_ADMIN', 'REMOVE_ADMIN', 'ADD_TEST_EMAIL', 'EDIT_TEST_EMAIL', 'DELETE_TEST_EMAIL', 'REACTIVATE_TEST_EMAIL', 'UPDATE_CHECKER_ROLES', 'ADD_EXTERNAL_REVIEWER', 'REMOVE_EXTERNAL_REVIEWER', 'CREATE_GRANT', 'UPDATE_GRANT', 'DELETE_GRANT', 'TOGGLE_GRANT', 'RESTORE_POINT'].map(a => `<option value="${a}">${a.replace(/_/g, ' ')}</option>`).join('')}
+                </select>
+                <button id="auditSearchBtn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors"><i class="fas fa-search"></i> Search</button>
+                <span id="auditCount" class="text-xs text-slate-400 self-center"></span>
+            </div>
+            <div id="auditLogList" class="max-h-[28rem] overflow-y-auto"></div>
+            <button id="auditLoadMoreBtn" class="hidden mt-4 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">Load more</button>`);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     // Partial-update helpers: mutate only the affected section, never the
     // whole page (preserves scroll position and other sections' state).
-    const prependAudit = (action, changes) => {
+    // --- Audit log: modernized timeline rendering ---
+    const formatAuditVal = v => {
+        if (v === undefined || v === null || v === '') return '—';
+        if (Array.isArray(v)) return v.length ? v.join(', ') : '—';
+        if (typeof v === 'object') return JSON.stringify(v);
+        return String(v);
+    };
+    const humanAction = a => (a || '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    const actionMeta = a => {
+        const s = a || '';
+        if (s.includes('RESTORE')) return { icon: 'fa-history', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+        if (s.includes('GRANT')) return { icon: 'fa-tag', cls: 'bg-amber-50 text-amber-700 border-amber-200' };
+        if (s.includes('TEST_EMAIL')) return { icon: 'fa-vial', cls: 'bg-sky-50 text-sky-700 border-sky-200' };
+        if (s.includes('ADMIN')) return { icon: 'fa-user-shield', cls: 'bg-violet-50 text-violet-700 border-violet-200' };
+        if (s.includes('CHECKER')) return { icon: 'fa-check-double', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+        if (s.includes('REVIEWER')) return { icon: 'fa-users', cls: 'bg-teal-50 text-teal-700 border-teal-200' };
+        return { icon: 'fa-info-circle', cls: 'bg-slate-50 text-slate-700 border-slate-200' };
+    };
+    const timeAgo = ts => {
+        const diff = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);
+        if (diff < 60) return 'just now';
+        if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+        if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+        return Math.floor(diff / 86400) + 'd ago';
+    };
+    const auditEntryHtml = log => {
+        const meta = actionMeta(log.action);
+        const who = log.performedBy || '-';
+        let detail = '';
+        if (log.before && log.after) {
+            const keys = [...new Set([...Object.keys(log.before), ...Object.keys(log.after)])];
+            detail = keys.filter(k => JSON.stringify(log.before[k]) !== JSON.stringify(log.after[k]))
+                .map(k => `<div class="flex flex-wrap gap-x-2 text-[11px]"><span class="font-semibold text-slate-500 w-24 shrink-0">${escapeHtml(k)}</span><span class="text-rose-600 line-through">${escapeHtml(formatAuditVal(log.before[k]))}</span><span class="text-slate-400">→</span><span class="text-emerald-700 font-medium">${escapeHtml(formatAuditVal(log.after[k]))}</span></div>`).join('');
+            if (!detail) detail = '<div class="text-[11px] text-slate-400">No field changes</div>';
+        } else if (log.changes) {
+            const entries = Object.entries(log.changes).filter(([k]) => k !== 'diff');
+            detail = entries.map(([k, v]) => `<div class="flex flex-wrap gap-x-2 text-[11px]"><span class="font-semibold text-slate-500 w-24 shrink-0">${escapeHtml(k)}</span><span class="text-slate-700">${escapeHtml(formatAuditVal(v))}</span></div>`).join('');
+            if (log.changes.diff) detail += `<div class="text-[11px] text-slate-500 mt-1">${escapeHtml(formatAuditVal(log.changes.diff))}</div>`;
+        }
+        return `<div class="border-b border-slate-100 py-3 flex gap-3">
+            <div class="w-9 h-9 rounded-full bg-[#0B2B4F] text-white flex items-center justify-center text-xs font-bold shrink-0">${escapeHtml((who.charAt(0) || '?').toUpperCase())}</div>
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.cls}"><i class="fas ${meta.icon} mr-1"></i>${escapeHtml(humanAction(log.action))}</span>
+                    <span class="text-xs text-slate-500">${escapeHtml(who)}</span>
+                    <span class="text-[11px] text-slate-400" title="${escapeHtml(new Date(log.timestamp).toLocaleString())}">${timeAgo(log.timestamp)}</span>
+                </div>
+                <div class="mt-1.5">${detail}</div>
+            </div>
+        </div>`;
+    };
+    const prependAudit = (action, changes, before, after) => {
         const listEl = document.getElementById('auditLogList');
         if (!listEl) return;
         if (listEl.firstElementChild && listEl.firstElementChild.tagName === 'P') listEl.innerHTML = '';
-        const div = document.createElement('div');
-        div.className = 'border-b border-slate-100 py-3';
-        div.innerHTML = `<div class="text-xs"><strong class="text-[#0B2B4F]">${escapeHtml(action)}</strong> <span class="text-slate-500">by ${escapeHtml(currentUser.email)}</span> <span class="text-slate-400">· ${new Date().toLocaleString()}</span></div><div class="text-[11px] text-slate-400 break-all mt-0.5">${escapeHtml(JSON.stringify(changes))}</div>`;
-        listEl.prepend(div);
+        listEl.insertAdjacentHTML('afterbegin', auditEntryHtml({ action, changes, before, after, performedBy: currentUser.email, timestamp: new Date() }));
+    };
+    let auditSkip = 0;
+    const AUDIT_PAGE = 50;
+    const loadAudit = async (reset) => {
+        if (reset) auditSkip = 0;
+        const params = { limit: AUDIT_PAGE, skip: auditSkip };
+        const action = document.getElementById('auditActionFilter')?.value;
+        if (action) params.action = action;
+        const q = document.getElementById('auditSearch')?.value.trim();
+        if (q) params.q = q;
+        try {
+            const res = await KURO_API.getAuditLog(params);
+            const logs = Array.isArray(res) ? res : (res.logs || []);
+            const total = Array.isArray(res) ? res.length : (res.total || logs.length);
+            const listEl = document.getElementById('auditLogList');
+            if (listEl) {
+                if (reset) listEl.innerHTML = '';
+                listEl.insertAdjacentHTML('beforeend', logs.map(auditEntryHtml).join('') || (reset ? '<p class="text-sm text-slate-400 py-4 text-center">No audit entries found.</p>' : ''));
+            }
+            auditSkip += logs.length;
+            const countEl = document.getElementById('auditCount');
+            if (countEl) countEl.textContent = `Showing ${Math.min(auditSkip, total)} of ${total}`;
+            const more = document.getElementById('auditLoadMoreBtn');
+            if (more) more.classList.toggle('hidden', auditSkip >= total);
+        } catch (e) { console.error('Failed to load audit log:', e); }
+    };
+
+    // --- Restore points ---
+    const restorePointRowHtml = p => `
+        <div class="border-b border-slate-100 py-3 flex flex-wrap items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><i class="fas fa-history text-sm"></i></div>
+            <div class="flex-1 min-w-[200px]">
+                <div class="text-sm font-semibold text-slate-800">${escapeHtml(p.label)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(p.performedBy)} · ${new Date(p.createdAt).toLocaleString()}${p.summary ? ` · ${p.summary.admins} admins · ${p.summary.testEmails} test emails · ${p.summary.grants} grants · ${p.summary.reviewers} reviewers` : ''}</div>
+            </div>
+            <button class="restore-point-btn px-3 py-1.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-xs font-semibold transition-colors" data-id="${p._id}">Restore</button>
+        </div>`;
+    const loadRestorePoints = async () => {
+        const el = document.getElementById('restorePointsList');
+        if (!el) return;
+        try {
+            const list = await KURO_API.getRestorePoints();
+            el.innerHTML = (list && list.length)
+                ? list.map(restorePointRowHtml).join('')
+                : '<p class="text-sm text-slate-400 py-4 text-center">No restore points yet. One is created automatically before every save.</p>';
+        } catch (e) {
+            el.innerHTML = '<p class="text-sm text-rose-500 py-4 text-center">Failed to load restore points.</p>';
+        }
+    };
+    const formatDiffSummary = d => {
+        if (!d) return '';
+        const parts = [];
+        if (d.settingsChanged && d.settingsChanged.length) parts.push(`settings (${d.settingsChanged.join(', ')})`);
+        if (d.testEmailsAdded) parts.push(`${d.testEmailsAdded} test email(s) added`);
+        if (d.testEmailsUpdated) parts.push(`${d.testEmailsUpdated} test email(s) updated`);
+        if (d.testEmailsRemoved) parts.push(`${d.testEmailsRemoved} test email(s) removed`);
+        if (d.grantsAdded) parts.push(`${d.grantsAdded} grant(s) added`);
+        if (d.grantsUpdated) parts.push(`${d.grantsUpdated} grant(s) updated`);
+        if (d.grantsRemoved) parts.push(`${d.grantsRemoved} grant(s) deactivated`);
+        if (d.reviewersAdded) parts.push(`${d.reviewersAdded} reviewer(s) added`);
+        if (d.reviewersUpdated) parts.push(`${d.reviewersUpdated} reviewer(s) updated`);
+        if (d.reviewersRemoved) parts.push(`${d.reviewersRemoved} reviewer(s) removed`);
+        return parts.length ? parts.join(' · ') : 'No changes';
     };
     const refreshAdminSection = (list) => {
         adminEmails = list || [];
@@ -4759,12 +4983,12 @@ async function renderAdminSettingsPage() {
         const email = document.getElementById('newAdminEmail').value.trim();
         if (!email) { showToast('Please enter an email', 'error'); return; }
         try {
-            const res = await KURO_API.addAdmin(email);
+            const res = await withStepUp(() => KURO_API.addAdmin(email));
             showToast(`Added ${email} as KURO Admin`, 'success');
             refreshAdminSection((res && res.admins) || adminEmails.concat([email]));
             prependAudit('ADD_ADMIN', { email });
             document.getElementById('newAdminEmail').value = '';
-        } catch (e) { showToast('Failed to add', 'error'); }
+        } catch (e) { if (e.message !== 'cancelled') showToast('Failed to add', 'error'); }
     });
     document.getElementById('adminRowsBody')?.addEventListener('click', async (e) => {
         const btn = e.target.closest('.remove-admin-btn');
@@ -4773,11 +4997,11 @@ async function renderAdminSettingsPage() {
         const result = await Swal.fire({ title: 'Remove KURO Admin?', text: `Remove ${email}?`, icon: 'warning', showCancelButton: true });
         if (result.isConfirmed) {
             try {
-                const res = await KURO_API.removeAdmin(email);
+                const res = await withStepUp(() => KURO_API.removeAdmin(email));
                 showToast(`Removed ${email}`, 'success');
                 refreshAdminSection((res && res.admins) || adminEmails.filter(x => x !== email));
                 prependAudit('REMOVE_ADMIN', { email });
-            } catch (err) { showToast('Failed to remove', 'error'); }
+            } catch (err) { if (err.message !== 'cancelled') showToast('Failed to remove', 'error'); }
         }
     });
     mainEl.querySelectorAll('.save-role-btn').forEach(btn => btn.addEventListener('click', async () => {
@@ -4785,29 +5009,78 @@ async function renderAdminSettingsPage() {
         const email = document.querySelector(`#roleSelect_${role}`)?.value || '';
         const roles = { check1: checkerRoles.check1, check2: checkerRoles.check2, check3: checkerRoles.check3 };
         roles[role] = email;
+        const beforeRoles = { ...checkerRoles };
         try {
-            await KURO_API.updateCheckerRoles(roles);
+            await withStepUp(() => KURO_API.updateCheckerRoles(roles));
             checkerRoles[role] = email;
             showToast(`Updated ${role.toUpperCase()} assignment`, 'success');
-            prependAudit('UPDATE_CHECKER_ROLES', { [role]: email });
-        } catch (e) { showToast('Failed to update', 'error'); }
+            prependAudit('UPDATE_CHECKER_ROLES', roles, beforeRoles, { ...roles });
+        } catch (e) { if (e.message !== 'cancelled') showToast('Failed to update', 'error'); }
     }));
+
+    const openEditTestModal = async (t) => {
+        const currentRoles = (t.roles && t.roles.length) ? t.roles : [t.role];
+        const inputCls = 'w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A] text-left';
+        const lbl = 'font-size:11px;font-weight:700;color:#0B2B4F;text-transform:uppercase;letter-spacing:.06em;';
+        const { value: form } = await Swal.fire({
+            title: 'Edit Test Email',
+            width: '560px',
+            html: `
+            <div style="text-align:left;display:flex;flex-direction:column;gap:10px;">
+                <div><label style="${lbl}">Email address</label><input id="et-email" class="${inputCls}" value="${escapeHtml(t.email || '')}"></div>
+                <div><label style="${lbl}">Name</label><input id="et-name" class="${inputCls}" value="${escapeHtml(t.name || '')}"></div>
+                <div><label style="${lbl}">Roles (sign-in portals)</label>${roleDropdownHtml('editTest', currentRoles)}</div>
+                <div><label style="${lbl}">Description</label><textarea id="et-description" rows="2" class="${inputCls}">${escapeHtml(t.description || '')}</textarea></div>
+                <p style="font-size:11px;color:#94a3b8;margin:0;">Changing the email changes which Google account matches this test entry.</p>
+            </div>`,
+            showCancelButton: true,
+            confirmButtonText: 'Save Changes',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#0B2B4F',
+            focusConfirm: false,
+            didOpen: () => wireRoleDropdown('editTest'),
+            preConfirm: () => {
+                const email = document.getElementById('et-email').value.trim();
+                const rolesSel = [...document.querySelectorAll('#editTestRolePanel input[type="checkbox"]:checked')].map(i => i.value);
+                if (!email) { Swal.showValidationMessage('Email is required'); return null; }
+                if (!rolesSel.length) { Swal.showValidationMessage('Select at least one role'); return null; }
+                return { email, name: document.getElementById('et-name').value.trim(), description: document.getElementById('et-description').value.trim(), roles: rolesSel };
+            }
+        });
+        if (!form) return;
+        try {
+            const res = await withStepUp(() => KURO_API.updateTestEmail(t._id, form));
+            showToast(`Updated ${form.email}`, 'success');
+            await refreshTestSection();
+            const updated = (res && res.testEmail) || {};
+            prependAudit('EDIT_TEST_EMAIL', { email: updated.email || form.email },
+                { email: t.email, role: t.role, roles: currentRoles, name: t.name || '', description: t.description || '' },
+                { email: updated.email || form.email, role: updated.role || form.roles[0], roles: updated.roles || form.roles, name: updated.name || form.name, description: updated.description || form.description });
+        } catch (e) { if (e.message !== 'cancelled') showToast(e.message || 'Failed to update test email', 'error'); }
+    };
+
     document.getElementById('addTestEmailBtn')?.addEventListener('click', async () => {
         const email = document.getElementById('newTestEmail').value.trim();
-        const selectedRoles = [...document.querySelectorAll('.test-role-chip-input:checked')].map(i => i.value);
+        const selectedRoles = [...document.querySelectorAll('#testRolePanel input[type="checkbox"]:checked')].map(i => i.value);
         const name = document.getElementById('newTestName').value.trim();
         if (!email) { showToast('Please enter an email address', 'error'); return; }
         if (!selectedRoles.length) { showToast('Select at least one role', 'error'); return; }
         try {
-            await KURO_API.addTestEmail(email, selectedRoles, name, '');
+            await withStepUp(() => KURO_API.addTestEmail(email, selectedRoles, name, ''));
             showToast(`Added ${email} as test account (${selectedRoles.join(', ')})`, 'success');
             await refreshTestSection();
             prependAudit('ADD_TEST_EMAIL', { email, roles: selectedRoles });
             document.getElementById('newTestEmail').value = '';
             document.getElementById('newTestName').value = '';
-        } catch (e) { showToast('Failed to add test email', 'error'); }
+        } catch (e) { if (e.message !== 'cancelled') showToast('Failed to add test email', 'error'); }
     });
     document.getElementById('testRowsBody')?.addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('.edit-test-email-btn');
+        if (editBtn) {
+            const t = testEmails.find(x => String(x._id) === editBtn.getAttribute('data-id'));
+            if (t) openEditTestModal(t);
+            return;
+        }
         const btn = e.target.closest('.remove-test-email-btn');
         if (!btn) return;
         const id = btn.getAttribute('data-id');
@@ -4815,13 +5088,105 @@ async function renderAdminSettingsPage() {
         const result = await Swal.fire({ title: 'Remove Test Email?', text: `Remove ${emailText}?`, icon: 'warning', showCancelButton: true });
         if (result.isConfirmed) {
             try {
-                await KURO_API.deleteTestEmail(id);
+                await withStepUp(() => KURO_API.deleteTestEmail(id));
                 showToast(`Removed ${emailText}`, 'success');
                 await refreshTestSection();
                 prependAudit('DELETE_TEST_EMAIL', { email: emailText });
-            } catch (err) { showToast('Failed to remove test email', 'error'); }
+            } catch (err) { if (err.message !== 'cancelled') showToast('Failed to remove test email', 'error'); }
         }
     });
+
+    // --- Security: PIN management ---
+    const refreshPinStatusText = async () => {
+        try {
+            const s = await KURO_API.getPinStatus();
+            pinIsSetCache = !!s.isSet;
+            const txt = document.getElementById('pinStatusText');
+            if (txt) txt.textContent = pinIsSetCache ? 'A PIN is set — sensitive actions will ask for it once per 10 minutes.' : 'No PIN set yet — set one to protect sensitive actions.';
+            const btn = document.getElementById('pinManageBtn');
+            if (btn) btn.innerHTML = pinIsSetCache ? '<i class="fas fa-key"></i> Change PIN' : '<i class="fas fa-key"></i> Set PIN';
+        } catch (e) { /* status text stays as-is */ }
+    };
+    document.getElementById('pinManageBtn')?.addEventListener('click', async () => {
+        const isSet = !!pinIsSetCache;
+        const inputCls = 'w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A] text-left';
+        const lbl = 'font-size:11px;font-weight:700;color:#0B2B4F;text-transform:uppercase;letter-spacing:.06em;';
+        const { value: form } = await Swal.fire({
+            title: isSet ? 'Change Admin PIN' : 'Set Admin PIN',
+            width: '440px',
+            html: `
+            <div style="text-align:left;display:flex;flex-direction:column;gap:10px;">
+                ${isSet ? `<div><label style="${lbl}">Current PIN</label><input id="pin-current" type="password" inputmode="numeric" autocomplete="off" class="${inputCls}"></div>` : ''}
+                <div><label style="${lbl}">New PIN (4–8 digits)</label><input id="pin-new" type="password" inputmode="numeric" autocomplete="off" class="${inputCls}"></div>
+                <div><label style="${lbl}">Confirm new PIN</label><input id="pin-confirm" type="password" inputmode="numeric" autocomplete="off" class="${inputCls}"></div>
+            </div>`,
+            showCancelButton: true,
+            confirmButtonText: isSet ? 'Change PIN' : 'Set PIN',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#0B2B4F',
+            focusConfirm: false,
+            preConfirm: () => {
+                const cur = isSet ? document.getElementById('pin-current').value : undefined;
+                const np = document.getElementById('pin-new').value.trim();
+                const cf = document.getElementById('pin-confirm').value.trim();
+                if (!/^\d{4,8}$/.test(np)) { Swal.showValidationMessage('PIN must be 4–8 digits'); return null; }
+                if (np !== cf) { Swal.showValidationMessage('PINs do not match'); return null; }
+                if (isSet && !cur) { Swal.showValidationMessage('Enter your current PIN'); return null; }
+                return { currentPin: cur, newPin: np };
+            }
+        });
+        if (!form) return;
+        try {
+            await KURO_API.setAdminPin(form.currentPin, form.newPin);
+            pinIsSetCache = true;
+            showToast('Admin PIN saved', 'success');
+            refreshPinStatusText();
+        } catch (e) { showToast(e.message || 'Failed to save PIN', 'error'); }
+    });
+
+    // --- Restore points actions ---
+    document.getElementById('createRestorePointBtn')?.addEventListener('click', async () => {
+        try {
+            await KURO_API.createRestorePoint('Manual restore point');
+            showToast('Restore point created', 'success');
+            await loadRestorePoints();
+        } catch (e) { showToast('Failed to create restore point', 'error'); }
+    });
+    document.getElementById('restorePointsList')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.restore-point-btn');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        let point;
+        try { point = await KURO_API.getRestorePoint(id); } catch (err) { showToast('Failed to load restore point', 'error'); return; }
+        const snap = point.snapshot || {};
+        const counts = `KURO Admins: ${((snap.settings || {}).admin_emails || []).length} · Test emails: ${(snap.testEmails || []).length} · Grants: ${(snap.grants || []).length} · Reviewers: ${(snap.reviewers || []).length}`;
+        const result = await Swal.fire({
+            title: 'Restore this point?',
+            html: `<div style="text-align:left;font-size:13px;color:#334155;">This will roll back <strong>KURO Admins, Test Emails, Checker Roles, Grants, and the Reviewer Pool</strong> to the state captured in:<div style="margin:.6rem 0;font-weight:700;color:#0B2B4F;">${escapeHtml(point.label)}</div><div style="color:#64748b;">${escapeHtml(new Date(point.createdAt).toLocaleString())} · by ${escapeHtml(point.performedBy)}</div><div style="margin-top:.6rem;">${escapeHtml(counts)}</div><div style="margin-top:.6rem;color:#b45309;">A safety restore point of the current state is saved first, so this restore can itself be undone.</div></div>`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Restore',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#0B2B4F'
+        });
+        if (!result.isConfirmed) return;
+        try {
+            const res = await withStepUp(() => KURO_API.restoreRestorePoint(id));
+            showToast(`Restored. ${formatDiffSummary(res && res.diff)}`, 'success');
+            renderAdminSettingsPage();
+        } catch (err) { if (err.message !== 'cancelled') showToast(err.message || 'Restore failed', 'error'); }
+    });
+
+    // --- Audit log controls ---
+    document.getElementById('auditSearchBtn')?.addEventListener('click', () => loadAudit(true));
+    document.getElementById('auditSearch')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') loadAudit(true); });
+    document.getElementById('auditActionFilter')?.addEventListener('change', () => loadAudit(true));
+    document.getElementById('auditLoadMoreBtn')?.addEventListener('click', () => loadAudit(false));
+
+    wireRoleDropdown('test');
+    loadAudit(true);
+    loadRestorePoints();
+    refreshPinStatusText();
 }
 
 // Initialize

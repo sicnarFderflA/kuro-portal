@@ -2002,7 +2002,7 @@ async function renderApplicant() {
         // First load only: show the shared loading bar until data arrives.
         const mc = document.getElementById('mainContent');
         if (mc && !mc.dataset.loaded && window.KURO_LOADING) {
-            window.KURO_LOADING.show(mc, 'Loading your applications…');
+            window.KURO_LOADING.show(mc, 'Loading your applications…', true);
         }
         await loadFacultyGrants();
         const mySubs = await KURO_API.getFacultyApplications();

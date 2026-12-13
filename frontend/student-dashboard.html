@@ -287,7 +287,7 @@
 
     function renderLoading() {
         const el = document.getElementById('mainContent');
-        if (window.KURO_LOADING) window.KURO_LOADING.show(el, 'Loading your applications…');
+        if (window.KURO_LOADING) window.KURO_LOADING.show(el, 'Loading your applications…', true);
         else el.innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm">Loading your applications…</div>`;
     }
 

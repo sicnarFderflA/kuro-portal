@@ -7,4 +7,5 @@ router.use('/', require('./settings'));
 router.use('/', require('./grants'));
 router.use('/', require('./analytics'));
 router.use('/', require('./student'));
+router.use('/', require('./restorePoints'));
 module.exports = router;

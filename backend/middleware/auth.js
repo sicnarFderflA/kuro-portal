@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Settings = require('../models/Settings');
 
 const DEV_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
@@ -110,7 +111,32 @@ function requireStaff(req, res, next) {
     return res.status(403).json({ error: 'Staff access required' });
 }
 
+// Step-up guard for sensitive admin actions. When a KURO Admin PIN is set,
+// the request must carry a short-lived step-up token (issued after PIN
+// verification) in the X-StepUp-Token header. Before any PIN is set
+// (bootstrap), requests pass through.
+const requireStepUp = async (req, res, next) => {
+    try {
+        const pinDoc = await Settings.findOne({ key: 'admin_pin' });
+        if (!pinDoc || !pinDoc.value || !pinDoc.value.hash) {
+            return next();
+        }
+        const token = req.header('X-StepUp-Token');
+        if (!token) {
+            return res.status(403).json({ error: 'Step-up verification required', stepUpRequired: true });
+        }
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        if (decoded.scope !== 'stepup' || decoded.email !== req.user.email) {
+            return res.status(403).json({ error: 'Step-up verification required', stepUpRequired: true });
+        }
+        next();
+    } catch (error) {
+        return res.status(403).json({ error: 'Step-up verification required', stepUpRequired: true });
+    }
+};
+
 module.exports = authMiddleware;
 module.exports.requireAdmin = requireAdmin;
 module.exports.requireStaff = requireStaff;
 module.exports.optionalAuth = optionalAuth;
+module.exports.requireStepUp = requireStepUp;

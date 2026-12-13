@@ -283,8 +283,56 @@ async function updateCheckerRoles(roles) {
     });
 }
 
-async function getAuditLog() {
-    return apiRequest('/admin/audit-log');
+async function getAuditLog(params = {}) {
+    const qs = new URLSearchParams();
+    if (params.action) qs.set('action', params.action);
+    if (params.q) qs.set('q', params.q);
+    if (params.limit) qs.set('limit', params.limit);
+    if (params.skip) qs.set('skip', params.skip);
+    const suffix = qs.toString() ? '?' + qs.toString() : '';
+    return apiRequest('/admin/audit-log' + suffix);
+}
+
+// ==================== ADMIN PIN (STEP-UP) API ====================
+async function getPinStatus() {
+    return apiRequest('/admin/settings/pin/status');
+}
+
+async function setAdminPin(currentPin, newPin) {
+    return apiRequest('/admin/settings/pin/set', {
+        method: 'POST',
+        body: JSON.stringify({ currentPin, newPin })
+    });
+}
+
+async function verifyAdminPin(pin) {
+    return apiRequest('/admin/settings/pin/verify', {
+        method: 'POST',
+        body: JSON.stringify({ pin })
+    });
+}
+
+// ==================== RESTORE POINTS API ====================
+async function getRestorePoints() {
+    return apiRequest('/admin/restore-points');
+}
+
+async function getRestorePoint(id) {
+    return apiRequest(`/admin/restore-points/${id}`);
+}
+
+async function createRestorePoint(label) {
+    return apiRequest('/admin/restore-points', {
+        method: 'POST',
+        body: JSON.stringify({ label })
+    });
+}
+
+async function restoreRestorePoint(id) {
+    return apiRequest(`/admin/restore-points/${id}/restore`, {
+        method: 'POST',
+        body: JSON.stringify({})
+    });
 }
 
 // ==================== SIGNATURE API ====================
@@ -451,6 +499,14 @@ async function addTestEmail(email, roles, name, description) {
     });
 }
 
+async function updateTestEmail(id, data) {
+    const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
+    return apiRequest(`/admin/test-emails/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ...data, userEmail: user.email })
+    });
+}
+
 async function deleteTestEmail(id) {
     const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
     return apiRequest(`/admin/test-emails/${id}`, {
@@ -572,6 +628,10 @@ window.KURO_API = {
     getCheckerRoles,
     updateCheckerRoles,
     getAuditLog,
+
+    // Admin PIN (step-up) + Restore Points
+    getPinStatus, setAdminPin, verifyAdminPin,
+    getRestorePoints, getRestorePoint, createRestorePoint, restoreRestorePoint,
     
     // Signatures
     generateSignatureLinks,
@@ -593,7 +653,7 @@ window.KURO_API = {
     getSuperAdmins, addSuperAdmin, removeSuperAdmin,
     getAdmins, addAdmin, removeAdmin,
     getExternalReviewers, addExternalReviewerToPool, removeExternalReviewerFromPool,
-    getTestEmails, addTestEmail, deleteTestEmail,
+    getTestEmails, addTestEmail, updateTestEmail, deleteTestEmail,
 
     // Grants & Awards
     getGrants, createGrant, updateGrant, deleteGrant, toggleGrant,

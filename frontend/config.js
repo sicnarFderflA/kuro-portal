@@ -13,16 +13,17 @@
 
     // Shared loading-bar markup (component CSS lives in loading.css).
     window.KURO_LOADING = {
-        html: function (message) {
-            return '<div class="kuro-loading-state" role="status" aria-live="polite">'
+        html: function (message, variant) {
+            const cls = variant === 'page' ? 'kuro-loading-state kuro-loading-state--page' : 'kuro-loading-state';
+            return '<div class="' + cls + '" role="status" aria-live="polite">'
                 + '<div class="kuro-loading-track"><div class="kuro-loading-bar"></div></div>'
                 + (message ? '<div class="kuro-loading-text">' + message + '</div>' : '')
                 + '</div>';
         },
-        show: function (el, message) {
+        show: function (el, message, pageVariant) {
             if (!el) return;
             el.setAttribute('aria-busy', 'true');
-            el.innerHTML = this.html(message);
+            el.innerHTML = this.html(message, pageVariant ? 'page' : '');
         },
         hide: function (el) {
             if (!el) return;
@@ -68,6 +69,11 @@
             var token = sessionStorage.getItem('kuro_token');
             if (token && !headers.has('Authorization')) {
                 headers.set('Authorization', 'Bearer ' + token);
+            }
+            // Step-up token for sensitive admin actions (see Admin Settings PIN).
+            var stepUpToken = sessionStorage.getItem('kuro_stepup');
+            if (stepUpToken && input.indexOf('/api/admin/') !== -1 && !headers.has('X-StepUp-Token')) {
+                headers.set('X-StepUp-Token', stepUpToken);
             }
 
             var url = input;

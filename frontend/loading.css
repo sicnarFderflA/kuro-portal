@@ -27,6 +27,11 @@
     padding: 2.2rem 1rem;
     text-align: center;
 }
+/* Page-level variant: vertically centered in the content area. */
+.kuro-loading-state--page {
+    min-height: min(68vh, 560px);
+    justify-content: center;
+}
 .kuro-loading-text {
     color: #64748b;
     font-size: .85rem;
