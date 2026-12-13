@@ -7,8 +7,10 @@ const Notification = require('../../models/Notification');
 const authMiddleware = require('../../middleware/auth');
 const { requireAdmin } = authMiddleware;
 
-router.use(authMiddleware);
-
+// NOTE: no router.use(authMiddleware) here — requests for
+// /api/applications/:id/signature-status fall through this router to the
+// signatures router, which also accepts a signature-link token. Each CRUD
+// route guards itself instead.
 function isAdmin(user) {
     return !!user && (user.isSuperAdmin || user.role === 'admin');
 }
@@ -26,7 +28,7 @@ function canAccessApplication(user, app) {
     return false;
 }
 
-router.get('/', async (req, res) => {
+router.get('/', authMiddleware, async (req, res) => {
     try {
         const { email, role } = req.user || {};
         let query = {};
@@ -43,7 +45,7 @@ router.get('/', async (req, res) => {
 });
 
 // Get single application
-router.get('/:id', async (req, res) => {
+router.get('/:id', authMiddleware, async (req, res) => {
     try {
         const app = await Application.findOne({ id: req.params.id });
         if (!app) return res.status(404).json({ error: 'Not found' });
@@ -57,7 +59,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create application
-router.post('/', async (req, res) => {
+router.post('/', authMiddleware, async (req, res) => {
     try {
         const body = { ...req.body };
         delete body._id;
@@ -76,7 +78,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update application
-router.put('/:id', async (req, res) => {
+router.put('/:id', authMiddleware, async (req, res) => {
     try {
         const existing = await Application.findOne({ id: req.params.id });
         if (!existing) {
@@ -104,7 +106,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete application
-router.delete('/:id', requireAdmin, async (req, res) => {
+router.delete('/:id', authMiddleware, requireAdmin, async (req, res) => {
     try {
         await Application.findOneAndDelete({ id: req.params.id });
         res.json({ message: 'Deleted' });
@@ -114,7 +116,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 });
 
 // ========== RESUBMIT RETURNED APPLICATION ==========
-router.post('/:id/resubmit', async (req, res) => {
+router.post('/:id/resubmit', authMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
         const { returnedFeedback, submittedDate } = req.body;  // Remove 'status' parameter

@@ -5,13 +5,15 @@ const Notification = require('../models/Notification');
 const authMiddleware = require('../middleware/auth');
 const router = express.Router();
 
-router.use(authMiddleware);
-
+// NOTE: no router.use(authMiddleware) here — this router is mounted at /api
+// before the auth/signature routers, so a blanket guard would also block
+// POST /api/auth/google and the public signature-link endpoints. Each
+// notification route guards itself instead.
 function isAdmin(user) {
     return !!user && (user.isSuperAdmin || user.role === 'admin');
 }
 
-router.get('/notifications', async (req, res) => {
+router.get('/notifications', authMiddleware, async (req, res) => {
     try {
         const targetEmail = isAdmin(req.user) && req.query.userEmail ? req.query.userEmail : req.user.email;
         const notifications = await Notification.find({ userEmail: targetEmail })
@@ -24,7 +26,7 @@ router.get('/notifications', async (req, res) => {
     }
 });
 
-router.post('/notifications', async (req, res) => {
+router.post('/notifications', authMiddleware, async (req, res) => {
     try {
         if (!req.body.userEmail) {
             return res.status(400).json({ error: 'userEmail required' });
@@ -40,7 +42,7 @@ router.post('/notifications', async (req, res) => {
 
 // NOTE: registered before /notifications/:id/read so "mark-all-read" is not
 // captured as an id.
-router.put('/notifications/mark-all-read', async (req, res) => {
+router.put('/notifications/mark-all-read', authMiddleware, async (req, res) => {
     try {
         const targetEmail = isAdmin(req.user) && req.body && req.body.userEmail ? req.body.userEmail : req.user.email;
         await Notification.updateMany(
@@ -54,7 +56,7 @@ router.put('/notifications/mark-all-read', async (req, res) => {
     }
 });
 
-router.put('/notifications/:id/read', async (req, res) => {
+router.put('/notifications/:id/read', authMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
         const notification = await Notification.findById(id);
@@ -72,7 +74,7 @@ router.put('/notifications/:id/read', async (req, res) => {
     }
 });
 
-router.delete('/notifications/:id', async (req, res) => {
+router.delete('/notifications/:id', authMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
         const notification = await Notification.findById(id);

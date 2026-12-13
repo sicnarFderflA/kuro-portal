@@ -6,9 +6,10 @@ const Application = require('../models/Application');
 const authMiddleware = require('../middleware/auth');
 const router = express.Router();
 
-router.use(authMiddleware);
-
-router.get('/faculty/drafts', async (req, res) => {
+// NOTE: no router.use(authMiddleware) here — this router shares the /api
+// mount with the reviewer/signature routers, so a blanket guard would block
+// their public endpoints. Each faculty route guards itself instead.
+router.get('/faculty/drafts', authMiddleware, async (req, res) => {
     try {
         const drafts = await Draft.find({ userEmail: req.user.email }).sort({ lastSaved: -1 });
         res.json(drafts);
@@ -18,7 +19,7 @@ router.get('/faculty/drafts', async (req, res) => {
     }
 });
 
-router.post('/faculty/drafts', async (req, res) => {
+router.post('/faculty/drafts', authMiddleware, async (req, res) => {
     try {
         const draftData = { ...req.body, userEmail: req.user.email };
         if (draftData._id) {
@@ -36,7 +37,7 @@ router.post('/faculty/drafts', async (req, res) => {
     }
 });
 
-router.delete('/faculty/drafts/:draftId', async (req, res) => {
+router.delete('/faculty/drafts/:draftId', authMiddleware, async (req, res) => {
     try {
         const { draftId } = req.params;
         const result = await Draft.findOneAndDelete({
@@ -53,7 +54,7 @@ router.delete('/faculty/drafts/:draftId', async (req, res) => {
     }
 });
 
-router.get('/my-submissions', async (req, res) => {
+router.get('/my-submissions', authMiddleware, async (req, res) => {
     try {
         const userSubmissions = await Application.find({ userEmail: req.user.email })
             .select('id grantTitle proposalTitle status submittedDate piName userEmail piCVName piCVStatus teamMembers teamCVs signatures chairEmail deanEmail fromChair deanName');
@@ -65,7 +66,7 @@ router.get('/my-submissions', async (req, res) => {
 });
 
 // Lightweight metadata for faculty dashboard (canonical path: /api/faculty/applications/metadata)
-router.get('/faculty/applications/metadata', async (req, res) => {
+router.get('/faculty/applications/metadata', authMiddleware, async (req, res) => {
     try {
         const applications = await Application.find({ userEmail: req.user.email })
             .select('id grantTitle proposalTitle status submittedDate piName userEmail piCVName piCVStatus teamMembers teamCVs signatures chairEmail deanEmail fromChair deanName')

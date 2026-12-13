@@ -5,8 +5,9 @@ const Application = require('../../models/Application');
 const Notification = require('../../models/Notification');
 const authMiddleware = require('../../middleware/auth');
 
-router.use(authMiddleware);
-
+// NOTE: no router.use(authMiddleware) here — signature-status requests fall
+// through this router to the signatures router, which also accepts a
+// signature-link token. Each CV route guards itself instead.
 function isAdmin(user) {
     return !!user && (user.isSuperAdmin || user.role === 'admin');
 }
@@ -28,7 +29,7 @@ function canAccessApplication(user, app) {
         || isAssignedReviewer(user, app);
 }
 
-router.get('/:id/full', async (req, res) => {
+router.get('/:id/full', authMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
 
@@ -59,7 +60,7 @@ function isAdminOrChecker(user) {
 }
 
 // GET /api/applications/:id/edit — full application for editing (faculty edit flow)
-router.get('/:id/edit', async (req, res) => {
+router.get('/:id/edit', authMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
         const application = await Application.findOne({ id: id });
@@ -76,7 +77,7 @@ router.get('/:id/edit', async (req, res) => {
 });
 
 // GET /api/applications/:id/cv?type=pi|team&index=n — lazy-load CV file data
-router.get('/:id/cv', async (req, res) => {
+router.get('/:id/cv', authMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
         const { type, index } = req.query;
@@ -107,7 +108,7 @@ router.get('/:id/cv', async (req, res) => {
 });
 
 // PUT /api/applications/:id/cv/pi/status
-router.put('/:id/cv/pi/status', async (req, res) => {
+router.put('/:id/cv/pi/status', authMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
         const { status } = req.body;
@@ -142,7 +143,7 @@ router.put('/:id/cv/pi/status', async (req, res) => {
 });
 
 // PUT /api/applications/:id/cv/team/:index/status
-router.put('/:id/cv/team/:index/status', async (req, res) => {
+router.put('/:id/cv/team/:index/status', authMiddleware, async (req, res) => {
     try {
         const { id, index } = req.params;
         const { status } = req.body;
@@ -183,7 +184,7 @@ router.put('/:id/cv/team/:index/status', async (req, res) => {
 });
 
 // PUT /api/applications/:id/cv/feedback
-router.put('/:id/cv/feedback', async (req, res) => {
+router.put('/:id/cv/feedback', authMiddleware, async (req, res) => {
     try {
         const { id } = req.params;
         const { feedback } = req.body;

@@ -6,9 +6,10 @@ const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
 const router = express.Router();
 
-router.use(authMiddleware);
-
-router.get('/reviewer/tasks', async (req, res) => {
+// NOTE: no router.use(authMiddleware) here — this router shares the /api
+// mount and sits before the signatures router, so a blanket guard would
+// block the public signature-link endpoints. Each route guards itself.
+router.get('/reviewer/tasks', authMiddleware, async (req, res) => {
     try {
         const userEmail = req.user.email;
         const submissions = await Application.find({
@@ -35,7 +36,7 @@ router.get('/reviewer/tasks', async (req, res) => {
     }
 });
 
-router.put('/users/reviewer-name', async (req, res) => {
+router.put('/users/reviewer-name', authMiddleware, async (req, res) => {
     try {
         const { name } = req.body;
         await User.findOneAndUpdate(
