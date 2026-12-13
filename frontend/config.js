@@ -70,11 +70,7 @@
             if (token && !headers.has('Authorization')) {
                 headers.set('Authorization', 'Bearer ' + token);
             }
-            // Step-up token for sensitive admin actions (see Admin Settings PIN).
-            var stepUpToken = sessionStorage.getItem('kuro_stepup');
-            if (stepUpToken && input.indexOf('/api/admin/') !== -1 && !headers.has('X-StepUp-Token')) {
-                headers.set('X-StepUp-Token', stepUpToken);
-            }
+
 
             var url = input;
             var user = null;

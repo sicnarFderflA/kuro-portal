@@ -7,94 +7,7 @@ const ExternalReviewer = require('../../models/ExternalReviewer');
 const TestEmail = require('../../models/TestEmail');
 const { isSuperAdmin } = require('./middleware');
 const authMiddleware = require('../../middleware/auth');
-const { requireAdmin, requireStepUp } = authMiddleware;
-const crypto = require('crypto');
-const jwt = require('jsonwebtoken');
-const { createRestorePoint } = require('../../utils/restorePoints');
-
-// ============ ADMIN PIN (step-up for sensitive actions) ============
-const PIN_KEY = 'admin_pin';
-
-function hashPin(pin) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    return { salt, hash: crypto.scryptSync(pin, salt, 64).toString('hex') };
-}
-function pinMatches(pin, stored) {
-    if (!stored || !stored.hash || !stored.salt || typeof pin !== 'string') return false;
-    const candidate = crypto.scryptSync(pin, stored.salt, 64);
-    const expected = Buffer.from(stored.hash, 'hex');
-    return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
-}
-async function getPinRecord() {
-    const doc = await Settings.findOne({ key: PIN_KEY });
-    return doc ? doc.value : null;
-}
-
-// PIN status (never returns the hash itself)
-router.get('/settings/pin/status', authMiddleware, isSuperAdmin, async (req, res) => {
-    try {
-        const rec = await getPinRecord();
-        res.json({ isSet: !!(rec && rec.hash) });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
-// Set/change PIN. First-time set needs no current PIN; changes require it.
-router.post('/settings/pin/set', authMiddleware, isSuperAdmin, async (req, res) => {
-    try {
-        const { currentPin, newPin } = req.body || {};
-        if (!newPin || !/^\d{4,8}$/.test(newPin)) {
-            return res.status(400).json({ error: 'PIN must be 4-8 digits' });
-        }
-        const existing = await getPinRecord();
-        if (existing && existing.hash && !pinMatches(currentPin, existing)) {
-            return res.status(403).json({ error: 'Current PIN is incorrect' });
-        }
-        const value = { ...hashPin(newPin), updatedBy: req.user.email, updatedAt: new Date() };
-        await Settings.findOneAndUpdate(
-            { key: PIN_KEY },
-            { value, updatedAt: new Date(), updatedBy: req.user.email },
-            { upsert: true }
-        );
-        res.json({ success: true, isSet: true });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
-
-// Verify PIN → short-lived step-up token. Rate-limited per user.
-const pinAttempts = new Map();
-router.post('/settings/pin/verify', authMiddleware, isSuperAdmin, async (req, res) => {
-    try {
-        const { pin } = req.body || {};
-        const rec = await getPinRecord();
-        if (!rec || !rec.hash) {
-            return res.status(400).json({ error: 'Admin PIN is not set' });
-        }
-        const now = Date.now();
-        let attempts = pinAttempts.get(req.user.email);
-        if (!attempts || now > attempts.resetAt) {
-            attempts = { count: 0, resetAt: now + 15 * 60 * 1000 };
-            pinAttempts.set(req.user.email, attempts);
-        }
-        if (attempts.count >= 5) {
-            return res.status(429).json({ error: 'Too many PIN attempts. Try again later.' });
-        }
-        if (!pinMatches(pin, rec)) {
-            attempts.count++;
-            return res.status(401).json({ error: 'Incorrect PIN' });
-        }
-        pinAttempts.delete(req.user.email);
-        if (!process.env.JWT_SECRET) {
-            return res.status(500).json({ error: 'JWT_SECRET is not configured' });
-        }
-        const token = jwt.sign({ email: req.user.email, scope: 'stepup' }, process.env.JWT_SECRET, { expiresIn: '10m' });
-        res.json({ success: true, token, expiresIn: 600 });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
+const { requireAdmin } = authMiddleware;
 
 // ============ SUPER ADMIN SETTINGS MANAGEMENT ============
 
@@ -193,10 +106,9 @@ router.get('/admins', authMiddleware, isSuperAdmin, async (req, res) => {
 
 // Add KURO Admin (stored in admin_emails; also removed from the legacy
 // super_admins list so the merged view never double-counts)
-router.post('/admins', authMiddleware, isSuperAdmin, requireStepUp, async (req, res) => {
+router.post('/admins', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email, addedBy } = req.body;
-        await createRestorePoint(`Before adding KURO Admin ${email}`, req.user.email);
         let setting = await Settings.findOne({ key: 'admin_emails' });
         let list = setting?.value || ['200520181@my.xu.edu.ph'];
         
@@ -230,11 +142,10 @@ router.post('/admins', authMiddleware, isSuperAdmin, requireStepUp, async (req, 
 });
 
 // Remove KURO Admin (from admin_emails and the legacy super_admins list)
-router.delete('/admins/:email', authMiddleware, isSuperAdmin, requireStepUp, async (req, res) => {
+router.delete('/admins/:email', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email } = req.params;
         const { removedBy } = req.body;
-        await createRestorePoint(`Before removing KURO Admin ${email}`, req.user.email);
         let setting = await Settings.findOne({ key: 'admin_emails' });
         let list = setting?.value || ['200520181@my.xu.edu.ph'];
         
@@ -284,7 +195,7 @@ router.get('/checker-roles', authMiddleware, requireAdmin, async (req, res) => {
 });
 
 // Update checker roles
-router.put('/checker-roles', authMiddleware, requireAdmin, requireStepUp, async (req, res) => {
+router.put('/checker-roles', authMiddleware, requireAdmin, async (req, res) => {
     try {
         const roles = { ...req.body };
         const { updatedBy } = req.body;
@@ -296,7 +207,6 @@ router.put('/checker-roles', authMiddleware, requireAdmin, requireStepUp, async 
         const beforeDoc = await Settings.findOne({ key: 'checker_roles' });
         const before = beforeDoc ? beforeDoc.value : { check1: '', check2: '', check3: '' };
 
-        await createRestorePoint('Before updating checker role assignments', req.user.email);
         
         await Settings.findOneAndUpdate(
             { key: 'checker_roles' },
@@ -333,7 +243,6 @@ router.get('/external-reviewers', authMiddleware, requireAdmin, async (req, res)
 router.post('/external-reviewers', authMiddleware, requireAdmin, async (req, res) => {
     try {
         const { email, name, addedBy } = req.body;
-        await createRestorePoint(`Before adding reviewer ${email} to pool`, req.user.email);
         
         let reviewer = await ExternalReviewer.findOne({ email });
         if (reviewer) {
@@ -367,7 +276,6 @@ router.delete('/external-reviewers/:email', authMiddleware, requireAdmin, async 
     try {
         const { email } = req.params;
         const { removedBy } = req.body;
-        await createRestorePoint(`Before removing reviewer ${email} from pool`, req.user.email);
         
         await ExternalReviewer.findOneAndUpdate(
             { email },
@@ -426,7 +334,7 @@ router.get('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
 
 // Add test email (protected). Accepts `roles` (array, preferred) or a
 // single legacy `role`; the first role is stored as the primary `role`.
-router.post('/test-emails', authMiddleware, isSuperAdmin, requireStepUp, async (req, res) => {
+router.post('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email, roles, role, name, description, addedBy, userEmail } = req.body;
 
@@ -441,7 +349,6 @@ router.post('/test-emails', authMiddleware, isSuperAdmin, requireStepUp, async (
         // Use addedBy from request body, or fallback to the authenticated user's email
         const createdBy = addedBy || userEmail;
 
-        await createRestorePoint(`Before adding test email ${email}`, req.user.email);
         
         // Check if email already exists
         const existing = await TestEmail.findOne({ email });
@@ -498,7 +405,7 @@ router.post('/test-emails', authMiddleware, isSuperAdmin, requireStepUp, async (
 });
 
 // Edit test email (protected)
-router.put('/test-emails/:id', authMiddleware, isSuperAdmin, requireStepUp, async (req, res) => {
+router.put('/test-emails/:id', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { email, roles, role, name, description } = req.body || {};
         const allowedTestRoles = ['student', 'faculty', 'admin', 'check1', 'check2', 'check3'];
@@ -527,7 +434,6 @@ router.put('/test-emails/:id', authMiddleware, isSuperAdmin, requireStepUp, asyn
             }
         }
 
-        await createRestorePoint(`Before editing test email ${before.email}`, req.user.email);
 
         doc.email = newEmail;
         if (name !== undefined) doc.name = name;
@@ -556,7 +462,7 @@ router.put('/test-emails/:id', authMiddleware, isSuperAdmin, requireStepUp, asyn
 });
 
 // Delete test email (protected)
-router.delete('/test-emails/:id', authMiddleware, isSuperAdmin, requireStepUp, async (req, res) => {
+router.delete('/test-emails/:id', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const { id } = req.params;
         const { removedBy, userEmail } = req.body;
@@ -570,7 +476,6 @@ router.delete('/test-emails/:id', authMiddleware, isSuperAdmin, requireStepUp, a
 
         const before = { email: testEmail.email, role: testEmail.role, roles: testEmail.roles || [], name: testEmail.name || '', isActive: testEmail.isActive };
         
-        await createRestorePoint(`Before deleting test email ${testEmail.email}`, req.user.email);
 
         testEmail.isActive = false;
         testEmail.updatedBy = deletedBy;

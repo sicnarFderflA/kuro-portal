@@ -293,25 +293,6 @@ async function getAuditLog(params = {}) {
     return apiRequest('/admin/audit-log' + suffix);
 }
 
-// ==================== ADMIN PIN (STEP-UP) API ====================
-async function getPinStatus() {
-    return apiRequest('/admin/settings/pin/status');
-}
-
-async function setAdminPin(currentPin, newPin) {
-    return apiRequest('/admin/settings/pin/set', {
-        method: 'POST',
-        body: JSON.stringify({ currentPin, newPin })
-    });
-}
-
-async function verifyAdminPin(pin) {
-    return apiRequest('/admin/settings/pin/verify', {
-        method: 'POST',
-        body: JSON.stringify({ pin })
-    });
-}
-
 // ==================== RESTORE POINTS API ====================
 async function getRestorePoints() {
     return apiRequest('/admin/restore-points');
@@ -629,8 +610,7 @@ window.KURO_API = {
     updateCheckerRoles,
     getAuditLog,
 
-    // Admin PIN (step-up) + Restore Points
-    getPinStatus, setAdminPin, verifyAdminPin,
+    // Restore Points
     getRestorePoints, getRestorePoint, createRestorePoint, restoreRestorePoint,
     
     // Signatures

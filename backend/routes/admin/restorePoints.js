@@ -7,7 +7,6 @@ const RestorePoint = require('../../models/RestorePoint');
 const AuditLog = require('../../models/AuditLog');
 const { isSuperAdmin } = require('./middleware');
 const authMiddleware = require('../../middleware/auth');
-const { requireStepUp } = authMiddleware;
 const { createRestorePoint, applySnapshot, summarizeSnapshot } = require('../../utils/restorePoints');
 
 router.get('/restore-points', authMiddleware, isSuperAdmin, async (req, res) => {
@@ -46,7 +45,7 @@ router.post('/restore-points', authMiddleware, isSuperAdmin, async (req, res) =>
     }
 });
 
-router.post('/restore-points/:id/restore', authMiddleware, isSuperAdmin, requireStepUp, async (req, res) => {
+router.post('/restore-points/:id/restore', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
         const point = await RestorePoint.findById(req.params.id);
         if (!point) return res.status(404).json({ error: 'Restore point not found' });
