@@ -36,6 +36,47 @@ router.get('/reviewer/tasks', authMiddleware, async (req, res) => {
     }
 });
 
+// Submit the digitized external review form (FORM G). The reviewer must be
+// an assigned reviewer on the application; identity comes from the token.
+router.post('/external-review/:appId/submit', authMiddleware, async (req, res) => {
+    try {
+        const { evaluation, recommendation, narrativeFeedback, signature, revisionReasons } = req.body || {};
+        const app = await Application.findOne({ id: req.params.appId });
+        if (!app) return res.status(404).json({ error: 'Application not found' });
+
+        const reviewer = (app.assignedReviewers || []).find(r => r.email === req.user.email)
+            || (app.externalReview?.reviewers || []).find(r => r.email === req.user.email);
+        if (!reviewer) {
+            return res.status(403).json({ error: 'You are not assigned to review this application' });
+        }
+
+        reviewer.evaluation = {
+            evaluations: evaluation || {},
+            recommendation: recommendation || '',
+            narrativeFeedback: narrativeFeedback || '',
+            signature: signature || '',
+            revisionReasons: revisionReasons || [],
+            submittedAt: new Date().toISOString()
+        };
+        reviewer.status = 'completed';
+        reviewer.reviewedAt = new Date().toISOString();
+
+        // Mirror into the legacy externalReview.reviewers shape if present.
+        const legacy = (app.externalReview?.reviewers || []).find(r => r.email === req.user.email);
+        if (legacy) {
+            legacy.evaluation = reviewer.evaluation;
+            legacy.status = 'completed';
+        }
+
+        app.updatedAt = new Date();
+        await app.save();
+        res.json({ success: true });
+    } catch (error) {
+        console.error('Error submitting external review:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
 router.put('/users/reviewer-name', authMiddleware, async (req, res) => {
     try {
         const { name } = req.body;

@@ -99,7 +99,11 @@ const applicationSchema = new mongoose.Schema({
         name: String,
         assignedAt: String,
         assignedBy: String,
-        status: { type: String, default: 'pending' }
+        status: { type: String, default: 'pending' },
+        reviewedAt: String,
+        // Digitized external review form submission (FORM G aligned):
+        // { evaluations, recommendation, narrativeFeedback, signature, revisionReasons, submittedAt }
+        evaluation: { type: mongoose.Schema.Types.Mixed }
     }],
 
     // CV Uploads - Data fields

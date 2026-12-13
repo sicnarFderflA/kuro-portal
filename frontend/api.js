@@ -441,10 +441,10 @@ async function getExternalReviewers() {
     return apiRequest('/admin/external-reviewers');
 }
 
-async function addExternalReviewerToPool(email, name) {
+async function addExternalReviewerToPool(email, name, department, expertise) {
     return apiRequest('/admin/external-reviewers', {
         method: 'POST',
-        body: JSON.stringify({ email, name, addedBy: getCurrentUserEmail() })
+        body: JSON.stringify({ email, name, department: department || '', expertise: expertise || [], addedBy: getCurrentUserEmail() })
     });
 }
 

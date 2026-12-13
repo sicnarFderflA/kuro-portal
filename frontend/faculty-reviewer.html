@@ -915,11 +915,10 @@ async function viewApplicationDetails(appId) {
         
         // Load existing review data if any
         let savedReview = null;
-        if (foundApp.externalReview?.reviewers) {
-            const myReview = foundApp.externalReview.reviewers.find(r => r.email === currentUser.email);
-            if (myReview && myReview.evaluation) {
-                savedReview = myReview.evaluation;
-            }
+        const myAssigned = (foundApp.assignedReviewers || []).find(r => r.email === currentUser.email)
+            || (foundApp.externalReview?.reviewers || []).find(r => r.email === currentUser.email);
+        if (myAssigned && myAssigned.evaluation) {
+            savedReview = myAssigned.evaluation;
         }
     
     // ========== DEFINE SECTIONS WITH MAPPED FIELDS ==========
@@ -928,10 +927,10 @@ async function viewApplicationDetails(appId) {
             id: "abstract",
             title: "<i class=\"fas fa-book-open\" style=\"color:#FFD93D;margin-right:8px;\"></i>1. ABSTRACT",
             criteria: [
-                "Accurately reflects the content of the research project",
-                "Clearly states the nature, scope, findings and conclusions",
-                "Is short (250-300 words) and informative enough to stand on its own",
-                "Contains keywords that are good descriptors of the content"
+                "Accurately reflects the content",
+                "Clearly states the nature, scope, findings and conclusions of the research project",
+                "Is short (250-300 words, single space, Arial 11) and informative enough to stand on its own",
+                "Contains keywords which are good descriptors of the content of the research project"
             ],
             mappedFields: [
                 { label: "Rationale / Abstract", content: foundApp.rationale || foundApp.abstract || "No abstract/rationale provided." }
@@ -941,12 +940,12 @@ async function viewApplicationDetails(appId) {
             id: "introduction",
             title: "<i class=\"fas fa-pen\" style=\"color:#FFD93D;margin-right:8px;\"></i>2. INTRODUCTION",
             criteria: [
-                "Rationale and clear background of the research project",
-                "Theoretical/Conceptual framework is clearly presented",
-                "Objectives are clearly stated",
-                "Hypothesis (if needed) is present",
+                "Rationale and clear background of the Research Project",
+                "Theoretical/Conceptual framework",
+                "Objectives",
+                "Hypothesis (if needed)",
                 "Significance and relevance of the research project",
-                "Definition of terms is provided"
+                "Definition of terms"
             ],
             mappedFields: [
                 { label: "Rationale & Background", content: foundApp.rationale || "No rationale provided." },
@@ -958,7 +957,7 @@ async function viewApplicationDetails(appId) {
             id: "literature",
             title: "<i class=\"fas fa-book\" style=\"color:#FFD93D;margin-right:8px;\"></i>3. LITERATURE REVIEW",
             criteria: [
-                "Provides enough literature citing sources that are original, authoritative, important, and recent"
+                "Provides enough literature by citing sources that are original, authoritative, important, and recent"
             ],
             mappedFields: [
                 { label: "Review of Literature", content: foundApp.litReview || "No literature review provided." },
@@ -969,10 +968,9 @@ async function viewApplicationDetails(appId) {
             id: "methodology",
             title: "<i class=\"fas fa-microscope\" style=\"color:#FFD93D;margin-right:8px;\"></i>4. RESEARCH DESIGN AND METHODS",
             criteria: [
-                "Provides sufficient information on design, sampling procedure, data collection, and data analysis",
-                "Clearly describes the subjects/unit of analysis and research instruments",
-                "Describes steps undertaken to address ethical concerns",
-                "If quantitative, states appropriate and robust statistics used"
+                "Provide sufficient information on design, sampling procedure, data collection, data analysis, and laboratory methods (e.g. for sciences, use of established protocols)",
+                "Clearly describe the subjects/unit of analysis and research instruments as used in the study; describe the steps undertaken to address ethical concerns",
+                "If quantitative, state the most appropriate and robust statistics used in the attainment of each research objective"
             ],
             mappedFields: [
                 { label: "Methodology", content: foundApp.methodology || "No methodology provided." }
@@ -982,14 +980,14 @@ async function viewApplicationDetails(appId) {
             id: "results",
             title: "<i class=\"fas fa-chart-bar\" style=\"color:#FFD93D;margin-right:8px;\"></i>5. RESULTS AND DISCUSSION",
             criteria: [
-                "Presents data in graphs/tables in same order with objectives; consistent with methodology",
-                "Graphs/tables are self-explanatory with captions that stand apart from text",
-                "Shows tables/figures valuable for conveying large amounts of information",
-                "Provides enough details and adequate statistical information",
-                "Clearly indicates findings with coherent evaluation and interpretation",
-                "Interprets results to build a case based on data and literature",
-                "Has strong support in terms of citations of other scientific studies",
-                "If qualitative, clearly defined approach or theory and linkage with primary material"
+                "Present scientific data in graphs and/or tables in the same order with the objectives; consistent with the methodology",
+                "Graphs and/or tables are self-explanatory with captions that can stand apart from the text",
+                "Show tables and/or figures that are valuable for conveying large amounts of information and for showing relationships among data",
+                "Provide enough details and adequate statistical information (for quantitative research)",
+                "Clearly indicate the findings of the study with coherent evaluation and interpretation of findings in the context of the research problem or objectives; contributes to a better understanding of the topic under scrutiny",
+                "Interprets results to build a case on the basis of the data presented and the literature",
+                "Has a strong support in terms of citations of other scientific studies",
+                "If qualitative, clearly defined approach or theory and linkage between approach and primary material"
             ],
             mappedFields: [
                 { label: "Methodology (for reference)", content: foundApp.methodology || "No methodology provided." },
@@ -1002,8 +1000,8 @@ async function viewApplicationDetails(appId) {
             id: "conclusion",
             title: "<i class=\"fas fa-check-circle\" style=\"color:#FFD93D;margin-right:8px;\"></i>6. SUMMARY AND CONCLUSION/S",
             criteria: [
-                "Provides brief summary of research results (by objective) and highlights of the study",
-                "Describes implications to theory, research or practice"
+                "Summary: provides brief summary of the research results (by objective) and highlights of the study",
+                "Conclusion: describes implications to theory, research or practice"
             ],
             mappedFields: [
                 { label: "Conclusion / Summary", content: foundApp.conclusion || "No conclusion provided." }
@@ -1013,7 +1011,7 @@ async function viewApplicationDetails(appId) {
             id: "recommendations",
             title: "<i class=\"fas fa-lightbulb\" style=\"color:#FFD93D;margin-right:8px;\"></i>7. RECOMMENDATIONS",
             criteria: [
-                "Briefly outlines recommendations based on the findings"
+                "This section briefly outlines the recommendations based on the findings"
             ],
             mappedFields: [
                 { label: "Recommendations", content: foundApp.recommendations || "No recommendations provided." }
@@ -1024,8 +1022,8 @@ async function viewApplicationDetails(appId) {
             title: "<i class=\"fas fa-thumbtack\" style=\"color:#FFD93D;margin-right:8px;\"></i>8. REFERENCES",
             criteria: [
                 "Are properly cited in the text",
-                "Are up-to-date (generally not earlier than 2000)",
-                "Follow consistent citation style (APA 6th or CSE/CBE 7th)"
+                "Are up-to-date, generally not earlier than 2000",
+                "Are written using author-year style following either APA style manual 6th edition or CSE/CBE style manual 7th edition"
             ],
             mappedFields: [
                 { label: "Literature Cited", content: (foundApp.references && foundApp.references.length) ? foundApp.references.join("\n") : "No references provided." }
@@ -1043,13 +1041,23 @@ async function viewApplicationDetails(appId) {
         }
     ];
     
-    // Load saved evaluations if they exist
+    // Load saved evaluations if they exist.
+    // Legacy mapping: saved 'partial' answers become 'no' (remarks kept),
+    // and the old 4-item methodology merges subjects+ethical into DOCX item 2.
     if (savedReview?.evaluations) {
         for (let section of evaluationSections) {
             const savedSection = savedReview.evaluations[section.id];
             if (savedSection) {
-                section.savedRatings = savedSection.ratings || [];
-                section.savedRemarks = savedSection.remarks || [];
+                let ratings = (savedSection.ratings || []).map(r => r === 'partial' ? 'no' : r);
+                let remarks = savedSection.remarks || [];
+                if (section.id === 'methodology' && ratings.length > 3) {
+                    const mergedRating = ratings[1] || ratings[2] || null;
+                    const mergedRemark = [remarks[1], remarks[2]].filter(Boolean).join(' ');
+                    ratings = [ratings[0] || null, mergedRating, ratings[3] || null];
+                    remarks = [remarks[0] || '', mergedRemark, remarks[3] || ''];
+                }
+                section.savedRatings = ratings;
+                section.savedRemarks = remarks;
             }
         }
     }
@@ -1105,10 +1113,6 @@ async function viewApplicationDetails(appId) {
                             <input type="radio" name="${section.id}_c${i}" value="no" class="rating-radio" data-section="${section.id}" data-criterion="${i}" ${savedRating === 'no' ? 'checked' : ''}> 
                             <span style="color: #DC2626;"><i class="fas fa-times-circle"></i> No</span>
                         </label>
-                        <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
-                            <input type="radio" name="${section.id}_c${i}" value="partial" class="rating-radio" data-section="${section.id}" data-criterion="${i}" ${savedRating === 'partial' ? 'checked' : ''}> 
-                            <span style="color: #D97706;"><i class="fas fa-exclamation-triangle"></i> Partial</span>
-                        </label>
                     </div>
                     <div>
                         <input type="text" class="remark-input" data-section="${section.id}" data-criterion="${i}" placeholder="Remarks / specific suggestions..." value="${escapeHtml(savedRemark)}" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.75rem;">
@@ -1122,7 +1126,7 @@ async function viewApplicationDetails(appId) {
                 <div class="section-header" style="background: var(--primary); color: white; padding: 0.8rem 1rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleReviewSection('${section.id}')">
                     <span style="font-weight: 600;">${section.title}</span>
                     <div style="display: flex; align-items: center; gap: 1rem;">
-                        <span id="${section.id}_status" style="font-size: 0.7rem; background: rgba(255,255,255,0.2); padding: 0.2rem 0.5rem; border-radius: 20px;">${ratings.filter(r => r === 'yes' || r === 'no' || r === 'partial').length}/${section.criteria.length}</span>
+                        <span id="${section.id}_status" style="font-size: 0.7rem; background: rgba(255,255,255,0.2); padding: 0.2rem 0.5rem; border-radius: 20px;">${ratings.filter(r => r === 'yes' || r === 'no').length}/${section.criteria.length}</span>
                         <i class="fas fa-chevron-down" id="${section.id}_icon" style="transition: transform 0.2s;"></i>
                     </div>
                 </div>
@@ -1168,11 +1172,24 @@ async function viewApplicationDetails(appId) {
                 <div><strong>Submitted:</strong> ${foundApp.submittedDate || 'N/A'}</div>
             </div>
             
+            <!-- Instructions (per FORM G) -->
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:0.8rem;padding:1rem;margin-bottom:1rem;font-size:0.78rem;line-height:1.55;color:#334155;">
+                <strong style="color:#92400e;"><i class="fas fa-info-circle"></i> Guidelines</strong>
+                <p style="margin-top:.4rem;">Fill out the checklist below by answering <strong>Yes</strong> or <strong>No</strong> for each identified criterion, and add comments/remarks detailing the specifics of your rating.</p>
+                <p style="margin-top:.4rem;">After completing your ratings and comments, please give your recommendation in Section II. A double-blind review process is adopted — author and reviewer identities are hidden from each other and held strictly confidential. Please disclose any potential conflict of interest to KURO, and point out areas in which you are not qualified or comfortable to critique. Line-by-line grammar comments are not necessary; a global comment suffices.</p>
+                ${myTask?.dueDate ? `<p style="margin-top:.4rem;"><strong>Kindly submit on or before ${escapeHtml(new Date(myTask.dueDate).toLocaleDateString())}.</strong></p>` : ''}
+            </div>
+
             <!-- Reviewer Info & Progress -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
-                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 0.8rem;">
-                    <div><strong><i class="fas fa-user-check"></i> Reviewer:</strong> ${escapeHtml(currentUser.name)}</div>
-                    <div><strong><i class="fas fa-calendar"></i> Date:</strong> ${new Date().toLocaleDateString()}</div>
+                <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 0.8rem; font-size:0.82rem;">
+                    <div style="font-weight:700;margin-bottom:.4rem;"><i class="fas fa-user-check"></i> Reviewer Information</div>
+                    <div><strong>Name of Reviewer:</strong> ${escapeHtml(currentUser.name)}</div>
+                    <div><strong>Title / Document Number:</strong> ${escapeHtml(foundApp.id || 'N/A')}</div>
+                    <div><strong>Date Received:</strong> ${myTask?.assignedDate ? escapeHtml(new Date(myTask.assignedDate).toLocaleDateString()) : 'N/A'}</div>
+                    <div><strong>Date Returned:</strong> ${new Date().toLocaleDateString()}</div>
+                    <div style="margin-top:.5rem;"><label style="font-weight:600;" for="reviewerSignature">Signature (type your full name):</label>
+                    <input id="reviewerSignature" type="text" placeholder="Type your full name to sign" value="${escapeHtml(savedReview?.signature || '')}" style="width:100%;padding:.5rem;border:1px solid #ddd;border-radius:6px;font-size:.8rem;margin-top:.3rem;"></div>
                 </div>
                 <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 0.8rem;">
                     <div><strong><i class="fas fa-chart-line"></i> Review Progress</strong></div>
@@ -1201,11 +1218,11 @@ async function viewApplicationDetails(appId) {
                         </label>
                         <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
                             <input type="radio" name="finalRecommendation" value="Accepted with minor changes" ${savedRecommendation === 'Accepted with minor changes' ? 'checked' : ''}> 
-                            <span><strong><i class="fas fa-pen" style="color:#A87D2A;margin-right:6px;"></i>Accepted with minor changes</strong> - Will NOT need another round of review</span>
+                            <span><strong><i class="fas fa-pen" style="color:#A87D2A;margin-right:6px;"></i>Accepted with minor changes as suggested in this form but will NOT have to be resubmitted for another round of review</strong></span>
                         </label>
                         <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
                             <input type="radio" name="finalRecommendation" value="Returned for revision" ${savedRecommendation === 'Returned for revision' ? 'checked' : ''}> 
-                            <span><strong><i class="fas fa-rotate-right" style="color:#0284C7;margin-right:6px;"></i>Returned for revision</strong> - Needs another round of review</span>
+                            <span><strong><i class="fas fa-rotate-right" style="color:#0284C7;margin-right:6px;"></i>Returned to the author/s for revision as noted in this form and subsequently resubmitted for another round of review</strong></span>
                         </label>
                     </div>
                     
@@ -1215,14 +1232,14 @@ async function viewApplicationDetails(appId) {
                         <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
                             <label><input type="checkbox" class="revision-reason" value="Objectives not clearly addressed"> Objectives were not clearly addressed in the findings</label>
                             <label><input type="checkbox" class="revision-reason" value="Inadequate writing, citation, and presentation"> Inadequate writing, citation, and presentation</label>
-                            <label><input type="checkbox" class="revision-reason" value="Others"> Others (please specify)</label>
+                            <label><input type="checkbox" class="revision-reason" value="Others"> Others (e.g., ethical issues, plagiarized) (please specify)</label>
                             <input type="text" id="revisionOtherText" placeholder="Specify other reasons..." style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 6px; margin-top: 0.3rem; display: none;">
                         </div>
                     </div>
                     
                     <div style="margin-top: 1rem;">
                         <label style="font-weight: 600; color: var(--primary);"><i class="fas fa-comment-dots"></i> III. Narrative Feedback for Author/s:</label>
-                        <textarea id="narrativeFeedback" rows="5" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 0.5rem; margin-top: 0.3rem; font-family: inherit;" placeholder="Please provide a straightforward assessment of the importance of the ideas and/or results presented. The author(s) will benefit from your thoughtful appraisal of the paper's strengths and weaknesses along with any specific suggestions for improvement.">${escapeHtml(savedNarrativeFeedback)}</textarea>
+                        <textarea id="narrativeFeedback" rows="5" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 0.5rem; margin-top: 0.3rem; font-family: inherit;" placeholder="This part will be transmitted to the author(s). Please give a straightforward assessment of the importance of the ideas and/or results presented in this paper. The author(s) will benefit from your thoughtful appraisal of the paper's strengths and weaknesses along with any specific suggestions on how the final manuscript can be further improved. Please write your reviews and comments on the space below.">${escapeHtml(savedNarrativeFeedback)}</textarea>
                         <small style="font-size: 0.65rem; color: #666;"><i class="fas fa-info-circle"></i> This feedback will be shared with the author(s).</small>
                     </div>
                 </div>
@@ -1281,13 +1298,11 @@ async function viewApplicationDetails(appId) {
                     for (let i = 0; i < section.criteria.length; i++) {
                         const radioYes = modal.querySelector(`input[name="${section.id}_c${i}"][value="yes"]`);
                         const radioNo = modal.querySelector(`input[name="${section.id}_c${i}"][value="no"]`);
-                        const radioPartial = modal.querySelector(`input[name="${section.id}_c${i}"][value="partial"]`);
                         const remarkInput = modal.querySelector(`.remark-input[data-section="${section.id}"][data-criterion="${i}"]`);
                         
                         let rating = null;
                         if (radioYes?.checked) rating = 'yes';
                         else if (radioNo?.checked) rating = 'no';
-                        else if (radioPartial?.checked) rating = 'partial';
                         ratings.push(rating);
                         remarks.push(remarkInput?.value || '');
                     }
@@ -1296,6 +1311,7 @@ async function viewApplicationDetails(appId) {
                 
                 const finalRecommendation = modal.querySelector('input[name="finalRecommendation"]:checked')?.value || '';
                 const narrativeFeedback = modal.querySelector('#narrativeFeedback')?.value || '';
+                const reviewerSignature = modal.querySelector('#reviewerSignature')?.value.trim() || '';
                 const revisionReasons = [];
                 if (finalRecommendation === 'Returned for revision') {
                     modal.querySelectorAll('.revision-reason:checked').forEach(cb => {
@@ -1315,7 +1331,7 @@ async function viewApplicationDetails(appId) {
                     for (let i = 0; i < section.criteria.length; i++) {
                         totalCriteria++;
                         const rating = evaluations[section.id].ratings[i];
-                        if (rating === 'yes' || rating === 'no' || rating === 'partial') completed++;
+                        if (rating === 'yes' || rating === 'no') completed++;
                     }
                 }
                 const progress = totalCriteria > 0 ? Math.round((completed / totalCriteria) * 100) : 0;
@@ -1328,7 +1344,7 @@ async function viewApplicationDetails(appId) {
                 for (let section of evaluationSections) {
                     const statusSpan = modal.querySelector(`#${section.id}_status`);
                     if (statusSpan) {
-                        const rated = evaluations[section.id].ratings.filter(r => r === 'yes' || r === 'no' || r === 'partial').length;
+                        const rated = evaluations[section.id].ratings.filter(r => r === 'yes' || r === 'no').length;
                         statusSpan.innerText = `${rated}/${section.criteria.length}`;
                     }
                 }
@@ -1339,6 +1355,7 @@ async function viewApplicationDetails(appId) {
                     finalRecommendation,
                     narrativeFeedback,
                     revisionReasons,
+                    signature: reviewerSignature,
                     lastSaved: new Date().toISOString()
                 };
             }
@@ -1360,6 +1377,8 @@ async function viewApplicationDetails(appId) {
                 if (narrative) narrative.addEventListener('input', saveHandler);
                 revisionCheckboxes.forEach(cb => cb.addEventListener('change', saveHandler));
                 if (revisionOther) revisionOther.addEventListener('input', saveHandler);
+                const signatureInput = modal.querySelector('#reviewerSignature');
+                if (signatureInput) signatureInput.addEventListener('input', saveHandler);
             };
             
             attachListeners();
@@ -1383,6 +1402,12 @@ async function viewApplicationDetails(appId) {
                 Swal.showValidationMessage('Please provide narrative feedback for the author(s)');
                 return false;
             }
+
+            const reviewerSignature = document.querySelector('#reviewerSignature')?.value.trim();
+            if (!reviewerSignature) {
+                Swal.showValidationMessage('Please type your full name as your signature');
+                return false;
+            }
             
             if (finalRecommendation === 'Returned for revision') {
                 const hasRevisionReason = document.querySelector('.revision-reason:checked');
@@ -1399,8 +1424,7 @@ async function viewApplicationDetails(appId) {
                 for (let i = 0; i < section.criteria.length; i++) {
                     const radioYes = document.querySelector(`input[name="${section.id}_c${i}"][value="yes"]`);
                     const radioNo = document.querySelector(`input[name="${section.id}_c${i}"][value="no"]`);
-                    const radioPartial = document.querySelector(`input[name="${section.id}_c${i}"][value="partial"]`);
-                    if (!radioYes?.checked && !radioNo?.checked && !radioPartial?.checked) {
+                    if (!radioYes?.checked && !radioNo?.checked) {
                         allRated = false;
                         if (!missingSections.includes(section.title)) missingSections.push(section.title);
                     }
@@ -1412,7 +1436,7 @@ async function viewApplicationDetails(appId) {
                 return false;
             }
             
-            return window.tempReviewData || { evaluations: {}, finalRecommendation, narrativeFeedback };
+            return window.tempReviewData || { evaluations: {}, finalRecommendation, narrativeFeedback, signature: reviewerSignature };
         }
     });
     
@@ -1429,6 +1453,7 @@ async function viewApplicationDetails(appId) {
                     evaluation: reviewData.evaluations,
                     recommendation: reviewData.finalRecommendation,
                     narrativeFeedback: reviewData.narrativeFeedback,
+                    signature: reviewData.signature || '',
                     revisionReasons: reviewData.revisionReasons || []
                 })
             });

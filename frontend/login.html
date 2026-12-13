@@ -33,6 +33,7 @@
     </script>
     <style>
         body { font-family: 'Inter', sans-serif; }
+        #googleButtonContainer.google-fallback-visible { position: static !important; width: auto !important; height: auto !important; opacity: 1 !important; overflow: visible !important; }
         /* Seamless waves: same background on body + left panel, fixed to viewport so they line up */
         .bg-seamless {
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cpath d='M-50 180 C200 130 420 230 720 180 C1020 130 1240 210 1490 160' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.35'/%3E%3Cpath d='M-50 300 C220 240 480 350 760 290 C1040 230 1260 330 1490 280' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.25'/%3E%3Cpath d='M-50 560 C240 500 500 620 780 550 C1060 480 1280 600 1490 540' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.3'/%3E%3Cpath d='M-50 700 C260 640 520 760 800 690 C1080 620 1300 740 1490 680' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.22'/%3E%3Cpath d='M-50 820 C280 760 540 870 820 800 C1100 730 1320 850 1490 790' fill='none' stroke='%23FFD93D' stroke-width='2' opacity='0.15'/%3E%3Ccircle cx='1180' cy='180' r='180' fill='%23FFD93D' opacity='0.06'/%3E%3Ccircle cx='220' cy='760' r='220' fill='%2338BDF8' opacity='0.07'/%3E%3C/svg%3E"), linear-gradient(135deg, #0B2B4F, #071E38, #0B2B4F);
@@ -237,10 +238,11 @@
             scope: 'profile email'
         });
 
-        // Render a hidden button so the Google iframe is available for prompt()
+        // Render a visuallyhidden button so the Google iframe is available
+        // for prompt(); revealed in the overlay as the iOS fallback tap target.
         const container = document.createElement('div');
         container.id = 'googleButtonContainer';
-        container.style.display = 'none';
+        container.className = 'absolute w-px h-px overflow-hidden opacity-0';
         document.body.appendChild(container);
 
         google.accounts.id.renderButton(container, {
@@ -311,6 +313,30 @@
         clearTimeout(loginLoadingTimer);
     }
 
+    function isIOSDevice() {
+        const ua = navigator.userAgent || '';
+        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    // Fallback when One Tap can't be shown (notably iOS Safari): reveal the
+    // rendered Google button inside the overlay so a real tap opens sign-in.
+    function revealGoogleFallback() {
+        const container = document.getElementById('googleButtonContainer');
+        const overlay = document.getElementById('loginOverlay');
+        const textEl = document.getElementById('loginLoadingText');
+        const subEl = document.getElementById('loginLoadingSub');
+        if (textEl) textEl.textContent = 'Tap the Google button to continue';
+        if (subEl) subEl.textContent = '';
+        if (container && overlay) {
+            overlay.appendChild(container);
+            container.classList.add('google-fallback-visible');
+            const btnEl = container.querySelector('div[role="button"], button');
+            if (btnEl) { try { btnEl.click(); } catch (e) { /* user can tap it directly */ } }
+        }
+        clearTimeout(loginLoadingTimer);
+        loginLoadingTimer = setTimeout(hideLoginLoading, 120000);
+    }
+
     async function signInWithRole(role) {
         sessionStorage.setItem('kuro_selected_role', role);
         if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) {
@@ -318,18 +344,20 @@
             return;
         }
         showLoginLoading('Choose your account in the Google panel…', '(top-right of the browser window)');
+        // One Tap is suppressed on iOS Safari — go straight to the button.
+        if (isIOSDevice()) {
+            revealGoogleFallback();
+            return;
+        }
         google.accounts.id.prompt((notification) => {
             if (!notification) return;
             const dismissed = typeof notification.isDismissedMoment === 'function' && notification.isDismissedMoment();
             const notDisplayed = typeof notification.isNotDisplayedMoment === 'function' && notification.isNotDisplayedMoment();
             const skipped = typeof notification.isSkippedMoment === 'function' && notification.isSkippedMoment();
-            if (dismissed || skipped) {
+            if (dismissed) {
                 if (!loginVerifying) hideLoginLoading();
-            } else if (notDisplayed) {
-                if (!loginVerifying) {
-                    hideLoginLoading();
-                    showError('Google sign-in prompt could not be displayed. Please try again.');
-                }
+            } else if (notDisplayed || skipped) {
+                if (!loginVerifying) revealGoogleFallback();
             }
         });
     }

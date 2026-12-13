@@ -242,17 +242,24 @@ router.get('/external-reviewers', authMiddleware, requireAdmin, async (req, res)
 // Add external reviewer to pool
 router.post('/external-reviewers', authMiddleware, requireAdmin, async (req, res) => {
     try {
-        const { email, name, addedBy } = req.body;
+        const { email, name, department, expertise, addedBy } = req.body;
+        const expertiseList = Array.isArray(expertise)
+            ? expertise.map(s => String(s).trim()).filter(Boolean)
+            : (typeof expertise === 'string' && expertise.trim() ? expertise.split(',').map(s => s.trim()).filter(Boolean) : []);
         
         let reviewer = await ExternalReviewer.findOne({ email });
         if (reviewer) {
             reviewer.isActive = true;
             reviewer.name = name || reviewer.name;
+            if (department !== undefined) reviewer.department = department;
+            if (expertiseList.length) reviewer.expertise = expertiseList;
             await reviewer.save();
         } else {
             reviewer = new ExternalReviewer({
                 email,
                 name: name || email.split('@')[0],
+                department: department || '',
+                expertise: expertiseList,
                 addedBy
             });
             await reviewer.save();
@@ -260,7 +267,7 @@ router.post('/external-reviewers', authMiddleware, requireAdmin, async (req, res
         
         await AuditLog.create({
             action: 'ADD_EXTERNAL_REVIEWER',
-            changes: { email, name },
+            changes: { email, name, department: department || '', expertise: expertiseList },
             performedBy: addedBy,
             timestamp: new Date()
         });

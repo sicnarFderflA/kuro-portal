@@ -1885,7 +1885,7 @@ function getGrantDistribution(apps) {
 function kuroSelectHtml(id, options, selected) {
     const selLabel = (options.find(o => o.value === selected) || {}).label || '— Select —';
     return `<div class="relative" id="${id}Wrap">
-        <button type="button" class="inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 hover:border-[#A87D2A] min-w-[210px]" id="${id}Btn"><span id="${id}Label">${escapeHtml(selLabel)}</span><i class="fas fa-chevron-down text-[10px] text-slate-400"></i></button>
+        <button type="button" class="inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 hover:border-[#A87D2A] w-[280px] max-w-full min-w-0" id="${id}Btn"><span id="${id}Label" class="min-w-0 truncate">${escapeHtml(selLabel)}</span><i class="fas fa-chevron-down text-[10px] text-slate-400 shrink-0"></i></button>
         <div class="hidden kuro-floating-panel rounded-xl border border-slate-200 bg-white shadow-xl p-1.5" id="${id}Panel">
             ${options.map(o => `<button type="button" class="flex items-center gap-2 w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 text-sm text-slate-700" data-value="${escapeHtml(o.value)}">${escapeHtml(o.label)}${o.value === selected ? '<span class="ml-auto text-[#A87D2A] font-bold">✓</span>' : ''}</button>`).join('')}
         </div>
@@ -1895,8 +1895,16 @@ function kuroSelectHtml(id, options, selected) {
 // Floating panels: portaled to <body> and fixed-positioned from the button
 // rect, so they overlay any overflow-clipping ancestor (tables/cards/modals)
 // instead of expanding or scrolling the page. Flip above near viewport bottom.
+function cleanupFloatingPanels() {
+    document.querySelectorAll('.kuro-floating-panel').forEach(p => {
+        if (!p._btn || !document.contains(p._btn)) p.remove();
+    });
+}
+
 function openFloatingPanel(btn, panel) {
-    // Opening one panel closes any others (only one dropdown at a time).
+    // Opening one panel closes any others (only one dropdown at a time) and
+    // prunes orphaned panels left in <body> by previous renders.
+    cleanupFloatingPanels();
     document.querySelectorAll('.kuro-floating-panel').forEach(p => { if (p !== panel) p.classList.add('hidden'); });
     panel._btn = btn;
     if (panel.parentElement !== document.body) document.body.appendChild(panel);
@@ -4497,7 +4505,7 @@ function reviewerRowHtml(r) {
     return `
         <tr class="border-b border-slate-100 hover:bg-slate-50 ${r._pending ? 'bg-amber-50/60' : ''}">
             <td class="px-4 py-3 text-sm text-slate-800"><span class="inline-flex flex-wrap items-center gap-1.5"><span>${escapeHtml(r.email)}</span>${pendingChip}</span></td>
-            <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(r.name || '-')}</td>
+            <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(r.name || '-')}${r.department ? `<div class="text-[11px] text-slate-400">${escapeHtml(r.department)}</div>` : ''}${(r.expertise && r.expertise.length) ? `<div class="mt-1">${r.expertise.map(x => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 border border-slate-200 text-slate-600 mr-1 whitespace-nowrap">${escapeHtml(x)}</span>`).join('')}</div>` : ''}</td>
             <td class="px-4 py-3 text-right">${btn}</td>
         </tr>`;
 }
@@ -4542,6 +4550,7 @@ function updateReviewersDirtyBar() {
 async function renderReviewersPage() {
     const mainEl = document.getElementById('mainContent');
     if (!mainEl) return;
+    cleanupFloatingPanels();
     stagedReviewerAdds = [];
     stagedReviewerRemoves.clear();
     mainEl.innerHTML = window.KURO_LOADING ? window.KURO_LOADING.html('Loading reviewers…', 'page') : '<div class="p-10 text-center text-sm text-slate-500">Loading reviewers…</div>';
@@ -4555,6 +4564,8 @@ async function renderReviewersPage() {
         <div class="flex flex-wrap gap-2 mb-5">
             <input type="email" id="newReviewerEmail" placeholder="reviewer@xu.edu.ph" autocomplete="off" class="flex-1 min-w-[200px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
             <input type="text" id="newReviewerName" placeholder="Full Name (optional)" autocomplete="off" class="flex-1 min-w-[180px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+            <input type="text" id="newReviewerDept" placeholder="Department (optional)" autocomplete="off" class="w-44 px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+            <input type="text" id="newReviewerExpertise" placeholder="Expertise, comma-separated (optional)" autocomplete="off" class="flex-1 min-w-[200px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
             <button id="addReviewerBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors"><i class="fas fa-plus"></i> Stage add</button>
         </div>
         <div class="overflow-x-auto rounded-xl border border-slate-100">
@@ -4570,16 +4581,21 @@ async function renderReviewersPage() {
     document.getElementById('addReviewerBtn')?.addEventListener('click', () => {
         const email = document.getElementById('newReviewerEmail').value.trim();
         const name = document.getElementById('newReviewerName').value.trim();
+        const department = document.getElementById('newReviewerDept')?.value.trim() || '';
+        const expertise = (document.getElementById('newReviewerExpertise')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
         if (!email) { showToast('Please enter an email', 'error'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Please enter a valid email address', 'error'); return; }
         if (stagedReviewerRemoves.has(email)) {
             stagedReviewerRemoves.delete(email);
         } else if (reviewersCache.some(r => r.email === email && !stagedReviewerRemoves.has(r.email)) || stagedReviewerAdds.some(r => r.email === email)) {
             showToast('That reviewer is already in the pool', 'error'); return;
         } else {
-            stagedReviewerAdds.push({ email, name });
+            stagedReviewerAdds.push({ email, name, department, expertise });
         }
         document.getElementById('newReviewerEmail').value = '';
         document.getElementById('newReviewerName').value = '';
+        const deptEl = document.getElementById('newReviewerDept'); if (deptEl) deptEl.value = '';
+        const expEl = document.getElementById('newReviewerExpertise'); if (expEl) expEl.value = '';
         refreshReviewersTable();
         updateReviewersDirtyBar();
     });
@@ -4615,7 +4631,7 @@ async function renderReviewersPage() {
         try {
             await KURO_API.createRestorePoint(`Before save: ${reviewersStagedSummary()}`);
             for (const r of stagedReviewerAdds) {
-                await KURO_API.addExternalReviewerToPool(r.email, r.name);
+                await KURO_API.addExternalReviewerToPool(r.email, r.name, r.department || '', r.expertise || []);
             }
             for (const email of stagedReviewerRemoves) {
                 await KURO_API.removeExternalReviewerFromPool(email);
@@ -4712,6 +4728,7 @@ function updateGrantsDirtyBar() {
 async function renderGrantsPage() {
     const mainEl = document.getElementById('mainContent');
     if (!mainEl) return;
+    cleanupFloatingPanels();
     stagedGrantAdds = [];
     stagedGrantEdits.clear();
     stagedGrantToggles.clear();
@@ -4903,6 +4920,7 @@ async function renderGrantsPage() {
 async function renderAdminSettingsPage() {
     const mainEl = document.getElementById('mainContent');
     if (!mainEl) return;
+    cleanupFloatingPanels();
     if (!isSuperAdmin) {
         mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-rose-100 p-10 text-center"><i class="fas fa-lock text-2xl text-rose-500 mb-3 block"></i><p class="text-sm text-slate-600">Admin Settings are restricted to KURO Administrators.</p></div>';
         return;
@@ -5000,10 +5018,23 @@ async function renderAdminSettingsPage() {
     const testRows = testRowsHtml();
 
     // Multi-select role dropdown (create form + edit modal share this).
-    const syncRoleSummary = (prefix) => {
-        const sel = [...document.querySelectorAll(`#${prefix}RolePanel input[type="checkbox"]:checked`)].map(i => roleNames[i.value] || i.value);
-        const s = document.getElementById(prefix + 'RoleSummary');
-        if (s) s.textContent = sel.length ? sel.join(', ') : 'Select roles';
+    const getLiveRolePanel = (prefix) => {
+        const candidates = [...document.querySelectorAll(`#${prefix}RolePanel`)];
+        return candidates.find(p => p._btn && document.contains(p._btn)) || candidates[0] || null;
+    };
+    const collectRoles = (prefix) => {
+        const p = getLiveRolePanel(prefix);
+        return p ? [...p.querySelectorAll('input[type="checkbox"]:checked')].map(i => i.value) : [];
+    };
+    const syncRoleSummary = (prefix, panelEl) => {
+        const panel = panelEl || getLiveRolePanel(prefix);
+        if (!panel) return;
+        const count = panel.querySelectorAll('input[type="checkbox"]:checked').length;
+        const badge = document.getElementById(prefix + 'RoleCount');
+        if (badge) {
+            badge.textContent = count;
+            badge.classList.toggle('hidden', count === 0);
+        }
     };
     const wireRoleDropdown = (prefix) => {
         const btn = document.getElementById(prefix + 'RoleBtn');
@@ -5011,25 +5042,25 @@ async function renderAdminSettingsPage() {
         if (!btn || !panel) return;
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (panel.classList.contains('hidden')) { openFloatingPanel(btn, panel); syncRoleSummary(prefix); }
+            if (panel.classList.contains('hidden')) { openFloatingPanel(btn, panel); syncRoleSummary(prefix, panel); }
             else panel.classList.add('hidden');
         });
         panel.addEventListener('click', (e) => {
             if (e.target.closest('[data-role-clear]')) {
                 panel.querySelectorAll('input[type="checkbox"]').forEach(i => { i.checked = false; });
-                syncRoleSummary(prefix);
+                syncRoleSummary(prefix, panel);
             } else if (e.target.closest('[data-role-done]')) {
                 panel.classList.add('hidden');
             } else if (e.target.closest('input')) {
-                syncRoleSummary(prefix);
+                syncRoleSummary(prefix, panel);
             }
         });
-        syncRoleSummary(prefix);
+        syncRoleSummary(prefix, panel);
     };
     const roleDropdownHtml = (prefix, selected) => `
         <div class="relative" id="${prefix}RoleDropdownWrap">
             <button type="button" id="${prefix}RoleBtn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 hover:border-[#A87D2A]">
-                <span id="${prefix}RoleSummary">${(selected || []).map(r => roleNames[r] || r).join(', ') || 'Select roles'}</span><i class="fas fa-chevron-down text-[10px] text-slate-400"></i>
+                <span>Role</span><span id="${prefix}RoleCount" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0B2B4F] text-white">${(selected || []).length}</span><i class="fas fa-chevron-down text-[10px] text-slate-400"></i>
             </button>
             <div id="${prefix}RolePanel" class="hidden kuro-floating-panel rounded-xl border border-slate-200 bg-white shadow-xl p-2">
                 ${['student', 'faculty', 'admin', 'check1', 'check2', 'check3'].map(r => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"><input type="checkbox" value="${r}" class="${prefix}-role-input rounded" ${(selected || []).includes(r) ? 'checked' : ''}> ${roleNames[r]}</label>`).join('')}
@@ -5322,7 +5353,7 @@ async function renderAdminSettingsPage() {
             didOpen: () => wireRoleDropdown('editTest'),
             preConfirm: () => {
                 const email = document.getElementById('et-email').value.trim();
-                const rolesSel = [...document.querySelectorAll('#editTestRolePanel input[type="checkbox"]:checked')].map(i => i.value);
+                const rolesSel = collectRoles('editTest');
                 if (!email) { Swal.showValidationMessage('Email is required'); return null; }
                 if (!rolesSel.length) { Swal.showValidationMessage('Select at least one role'); return null; }
                 return { email, name: document.getElementById('et-name').value.trim(), description: document.getElementById('et-description').value.trim(), roles: rolesSel };
@@ -5340,7 +5371,7 @@ async function renderAdminSettingsPage() {
 
     document.getElementById('addTestEmailBtn')?.addEventListener('click', () => {
         const email = document.getElementById('newTestEmail').value.trim();
-        const selectedRoles = [...document.querySelectorAll('#testRolePanel input[type="checkbox"]:checked')].map(i => i.value);
+        const selectedRoles = collectRoles('test');
         const name = document.getElementById('newTestName').value.trim();
         if (!email) { showToast('Please enter an email address', 'error'); return; }
         if (!selectedRoles.length) { showToast('Select at least one role', 'error'); return; }
