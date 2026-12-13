@@ -11,6 +11,48 @@
             : 'https://kuro-api-m4mb.onrender.com'
     };
 
+    // Shared loading-bar markup (component CSS lives in loading.css).
+    window.KURO_LOADING = {
+        html: function (message) {
+            return '<div class="kuro-loading-state" role="status" aria-live="polite">'
+                + '<div class="kuro-loading-track"><div class="kuro-loading-bar"></div></div>'
+                + (message ? '<div class="kuro-loading-text">' + message + '</div>' : '')
+                + '</div>';
+        },
+        show: function (el, message) {
+            if (!el) return;
+            el.setAttribute('aria-busy', 'true');
+            el.innerHTML = this.html(message);
+        },
+        hide: function (el) {
+            if (!el) return;
+            el.removeAttribute('aria-busy');
+        }
+    };
+
+    // Circular profile picture with initial-letter fallback.
+    window.KURO_AVATAR = {
+        apply: function (el, user) {
+            if (!el || !user) return;
+            el.style.borderRadius = '50%';
+            el.style.overflow = 'hidden';
+            var initial = ((user.name || '?').charAt(0) || '?').toUpperCase();
+            var fallback = function () {
+                el.innerHTML = '<span class="kuro-avatar-initial">' + initial + '</span>';
+            };
+            if (user.picture) {
+                var img = new Image();
+                img.alt = user.name || '';
+                img.className = 'kuro-avatar-img';
+                img.onload = function () { el.innerHTML = ''; el.appendChild(img); };
+                img.onerror = fallback;
+                img.src = user.picture;
+            } else {
+                fallback();
+            }
+        }
+    };
+
     // Attach the signed-in user's token to every API call, including pages
     // that use raw fetch() instead of api.js. Also carries userEmail (used by
     // the local-dev auth bypass; ignored by the API when a token is present).

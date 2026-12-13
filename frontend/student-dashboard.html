@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="config.js"></script>
+<link rel="stylesheet" href="loading.css">
     <title>KURO · Student Dashboard | Xavier University - Ateneo de Cagayan</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -239,7 +240,8 @@
             // Display user info
             document.getElementById('userName').innerText = currentUser.name || 'Student User';
             document.getElementById('userEmail').innerText = currentUser.email;
-            document.getElementById('userAvatar').innerText = (currentUser.name?.charAt(0) || 'S').toUpperCase();
+            if (window.KURO_AVATAR) window.KURO_AVATAR.apply(document.getElementById('userAvatar'), currentUser);
+            else document.getElementById('userAvatar').innerText = (currentUser.name?.charAt(0) || 'S').toUpperCase();
             
         } catch(e) {
             console.error('Session error:', e);
@@ -284,7 +286,9 @@
     }
 
     function renderLoading() {
-        document.getElementById('mainContent').innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm"><i class="fas fa-spinner fa-pulse text-xavier-gold-dark text-xl mb-2 block"></i> Loading your applications...</div>`;
+        const el = document.getElementById('mainContent');
+        if (window.KURO_LOADING) window.KURO_LOADING.show(el, 'Loading your applications…');
+        else el.innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm">Loading your applications…</div>`;
     }
 
     function showToast(msg) {

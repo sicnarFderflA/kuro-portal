@@ -314,10 +314,19 @@ router.get('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
     }
 });
 
-// Add test email (protected)
+// Add test email (protected). Accepts `roles` (array, preferred) or a
+// single legacy `role`; the first role is stored as the primary `role`.
 router.post('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
     try {
-        const { email, role, name, description, addedBy, userEmail } = req.body;
+        const { email, roles, role, name, description, addedBy, userEmail } = req.body;
+
+        const allowedTestRoles = ['student', 'faculty', 'admin', 'check1', 'check2', 'check3'];
+        const requestedRoles = Array.isArray(roles) && roles.length ? roles : (role ? [role] : []);
+        const effectiveRoles = [...new Set(requestedRoles.filter(r => allowedTestRoles.includes(r)))];
+        if (!email || !effectiveRoles.length) {
+            return res.status(400).json({ error: 'Email and at least one valid role are required' });
+        }
+        const primaryRole = effectiveRoles[0];
         
         // Use addedBy from request body, or fallback to the authenticated user's email
         const createdBy = addedBy || userEmail;
@@ -328,7 +337,8 @@ router.post('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
             // Reactivate if exists but inactive
             if (!existing.isActive) {
                 existing.isActive = true;
-                existing.role = role;
+                existing.role = primaryRole;
+                existing.roles = effectiveRoles;
                 existing.name = name || existing.name;
                 existing.description = description || existing.description;
                 existing.updatedBy = createdBy;
@@ -337,7 +347,7 @@ router.post('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
                 
                 await AuditLog.create({
                     action: 'REACTIVATE_TEST_EMAIL',
-                    changes: { email, role },
+                    changes: { email, roles: effectiveRoles },
                     performedBy: createdBy,
                     timestamp: new Date()
                 });
@@ -349,9 +359,10 @@ router.post('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
         
         const testEmail = new TestEmail({
             email,
-            role,
+            role: primaryRole,
+            roles: effectiveRoles,
             name: name || email.split('@')[0],
-            description: description || `Test ${role} account`,
+            description: description || `Test ${effectiveRoles.join(', ')} account`,
             createdBy: createdBy
         });
         
@@ -359,7 +370,7 @@ router.post('/test-emails', authMiddleware, isSuperAdmin, async (req, res) => {
         
         await AuditLog.create({
             action: 'ADD_TEST_EMAIL',
-            changes: { email, role, name },
+            changes: { email, roles: effectiveRoles, name },
             performedBy: createdBy,
             timestamp: new Date()
         });

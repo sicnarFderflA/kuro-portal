@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="config.js"></script>
+<link rel="stylesheet" href="loading.css">
     <script src="api.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -1310,29 +1311,10 @@ if (!userData) {
         const fullEmailEl = document.getElementById('userFullEmail');
         if (fullEmailEl) fullEmailEl.innerText = userEmail;
         
-        // Set avatar with profile picture support
+        // Set avatar: circular picture with initial fallback (shared helper)
         const avatarEl = document.getElementById('userAvatar');
-        if (avatarEl) {
-            // Clear existing content
-            avatarEl.innerHTML = '';
-            
-            if (profilePicture && profilePicture.trim() !== '') {
-                // Use profile picture
-                const img = document.createElement('img');
-                img.src = profilePicture;
-                img.alt = fullName;
-                img.onerror = function() {
-                    // Fallback to initial if image fails to load
-                    avatarEl.innerHTML = `<span class="avatar-initial">${userInitial}</span>`;
-                    avatarEl.classList.add('has-initial');
-                };
-                avatarEl.appendChild(img);
-                avatarEl.classList.remove('has-initial');
-            } else {
-                // Use initial with gradient background
-                avatarEl.innerHTML = `<span class="avatar-initial">${userInitial}</span>`;
-                avatarEl.classList.add('has-initial');
-            }
+        if (avatarEl && window.KURO_AVATAR) {
+            window.KURO_AVATAR.apply(avatarEl, { name: fullName, picture: profilePicture });
         }
         
         // Hide old elements for compatibility
@@ -2017,6 +1999,11 @@ function initNotificationSystem() {
 
 async function renderApplicant() {
     try {
+        // First load only: show the shared loading bar until data arrives.
+        const mc = document.getElementById('mainContent');
+        if (mc && !mc.dataset.loaded && window.KURO_LOADING) {
+            window.KURO_LOADING.show(mc, 'Loading your applications…');
+        }
         await loadFacultyGrants();
         const mySubs = await KURO_API.getFacultyApplications();
         const drafts = await KURO_API.getFacultyDrafts();
@@ -2115,7 +2102,10 @@ async function renderApplicant() {
         
         html += '<div class="mt-6 rounded-r-xl border-l-4 border-xavier-gold bg-amber-50 px-4 py-3 text-xs text-amber-800"><i class="fas fa-info-circle mr-1.5 text-xavier-gold-dark"></i> Faculty Research Grants: IR Award, MBHR Award, MR Award, MRR Award. For Publication Award and Madigan Award, please contact KURO directly.</div></div>';
         
-        document.getElementById('mainContent').innerHTML = html;
+        const mcEl = document.getElementById('mainContent');
+        mcEl.innerHTML = html;
+        mcEl.dataset.loaded = '1';
+        if (window.KURO_LOADING) window.KURO_LOADING.hide(mcEl);
         
         document.getElementById('newApplyBtn')?.addEventListener('click', () => { editDraftId = null; currentDraftData = null; isEditMode = false; editAppId = null; openGrantSelection(); });
         
@@ -2129,7 +2119,10 @@ async function renderApplicant() {
         
     } catch (error) {
         console.error('Failed to load dashboard:', error);
-        document.getElementById('mainContent').innerHTML = '<div class="bg-rose-50 border border-rose-100 rounded-2xl p-8 text-center text-rose-700 text-sm"><i class="fas fa-exclamation-triangle mb-2 block text-xl"></i> Failed to load applications. Please refresh the page.</div>';
+        const mcErr = document.getElementById('mainContent');
+        mcErr.innerHTML = '<div class="bg-rose-50 border border-rose-100 rounded-2xl p-8 text-center text-rose-700 text-sm"><i class="fas fa-exclamation-triangle mb-2 block text-xl"></i> Failed to load applications. Please refresh the page.</div>';
+        mcErr.dataset.loaded = '1';
+        if (window.KURO_LOADING) window.KURO_LOADING.hide(mcErr);
     }
 }
 

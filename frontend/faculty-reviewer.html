@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="config.js"></script>
+<link rel="stylesheet" href="loading.css">
     <script src="api.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -532,22 +533,8 @@ if (!userData) {
         if (fullEmailEl) fullEmailEl.innerText = userEmail;
         
         const avatarEl = document.getElementById('userAvatar');
-        if (avatarEl) {
-            avatarEl.innerHTML = '';
-            if (profilePicture && profilePicture.trim() !== '') {
-                const img = document.createElement('img');
-                img.src = profilePicture;
-                img.alt = fullName;
-                img.onerror = function() {
-                    avatarEl.innerHTML = `<span class="avatar-initial">${userInitial}</span>`;
-                    avatarEl.classList.add('has-initial');
-                };
-                avatarEl.appendChild(img);
-                avatarEl.classList.remove('has-initial');
-            } else {
-                avatarEl.innerHTML = `<span class="avatar-initial">${userInitial}</span>`;
-                avatarEl.classList.add('has-initial');
-            }
+        if (avatarEl && window.KURO_AVATAR) {
+            window.KURO_AVATAR.apply(avatarEl, { name: fullName, picture: profilePicture });
         }
         
         console.log('Reviewer logged in:', fullName, userEmail);
@@ -791,6 +778,10 @@ async function getMyAssignedTasks() {
 }
 
 async function renderDashboard() {
+    const mainEl = document.getElementById('mainContent');
+    if (mainEl && window.KURO_LOADING) {
+        window.KURO_LOADING.show(mainEl, 'Loading your assigned reviews…');
+    }
     const tasks = await getMyAssignedTasks();
     const pending = tasks.filter(t => t.status !== 'completed').length;
     const completed = tasks.filter(t => t.status === 'completed').length;
@@ -862,7 +853,9 @@ async function renderDashboard() {
         html += `</tbody></table></div></div>`;
     }
     
-    document.getElementById('mainContent').innerHTML = html;
+    const dashEl = document.getElementById('mainContent');
+    dashEl.innerHTML = html;
+    if (window.KURO_LOADING) window.KURO_LOADING.hide(dashEl);
     
     document.querySelectorAll('.review-task').forEach(btn => {
         btn.addEventListener('click', () => viewApplicationDetails(btn.getAttribute('data-id')));
@@ -871,6 +864,9 @@ async function renderDashboard() {
 
 async function viewApplicationDetails(appId) {
     try {
+        if (window.Swal && window.KURO_LOADING) {
+            Swal.fire({ html: window.KURO_LOADING.html('Loading application…'), showConfirmButton: false, allowOutsideClick: false });
+        }
         // Fetch application from API
         const response = await fetch(`${API_URL}/api/applications/${appId}`);
         const foundApp = await response.json();

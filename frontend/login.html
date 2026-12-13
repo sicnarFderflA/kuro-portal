@@ -38,6 +38,7 @@
         }
     </style>
     <script src="config.js"></script>
+    <link rel="stylesheet" href="loading.css">
     <script src="api.js"></script>
 </head>
 <body class="bg-seamless bg-xavier-navy-dark min-h-screen flex flex-col items-center p-4 sm:p-6 lg:p-8">
@@ -73,7 +74,7 @@
     </section>
 
     <!-- RIGHT: Account Selection -->
-    <section class="flex flex-col flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
+    <section id="loginPanel" class="relative flex flex-col flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
         <div class="flex items-center justify-between">
             <div class="leading-tight">
                 <span class="block text-sm font-bold text-xavier-navy font-poppins tracking-wide">KURO</span>
@@ -150,6 +151,15 @@
         <div class="flex justify-center mt-10">
             <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-12 sm:h-14 w-auto" onerror="this.style.display='none'">
         </div>
+
+        <!-- Signing-in overlay (shared loading bar from loading.css) -->
+        <div id="loginOverlay" class="absolute inset-0 z-20 hidden items-center justify-center rounded-3xl" style="background:rgba(255,255,255,.93)" role="status" aria-live="polite" aria-busy="true">
+            <div class="kuro-loading-state">
+                <div class="kuro-loading-track"><div class="kuro-loading-bar"></div></div>
+                <div id="loginLoadingText" class="kuro-loading-text font-semibold" style="color:#334155">Choose your account in the Google panel…</div>
+                <div id="loginLoadingSub" class="text-xs text-slate-400">(top-right of the browser window)</div>
+            </div>
+        </div>
     </section>
   </div>
 
@@ -167,6 +177,8 @@
         try {
             const payload = parseJwt(response.credential);
             if (!payload || !payload.email) throw new Error('Failed to get user information');
+
+            showLoginLoading('Verifying your account…', '');
 
             // The server verifies the credential, checks portal eligibility
             // (KURO Admins may enter any portal), and returns the session
@@ -195,6 +207,7 @@
 
         } catch (error) {
             console.error('Auth error:', error);
+            hideLoginLoading();
             showError(error.message || 'Authentication failed. Please try again.');
         }
     }
@@ -266,9 +279,51 @@
         window.__kuroErrTimer = setTimeout(() => errDiv.classList.add('hidden'), 6000);
     }
 
+    let loginLoadingTimer = null;
+
+    function showLoginLoading(text, sub) {
+        const overlay = document.getElementById('loginOverlay');
+        if (!overlay) return;
+        const textEl = document.getElementById('loginLoadingText');
+        const subEl = document.getElementById('loginLoadingSub');
+        if (textEl) textEl.textContent = text;
+        if (subEl) subEl.textContent = sub || '';
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        document.querySelectorAll('#loginPanel button').forEach(b => { b.disabled = true; });
+        clearTimeout(loginLoadingTimer);
+        loginLoadingTimer = setTimeout(hideLoginLoading, 60000);
+    }
+
+    function hideLoginLoading() {
+        const overlay = document.getElementById('loginOverlay');
+        if (overlay) {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+        document.querySelectorAll('#loginPanel button').forEach(b => { b.disabled = false; });
+        clearTimeout(loginLoadingTimer);
+    }
+
     async function signInWithRole(role) {
         sessionStorage.setItem('kuro_selected_role', role);
-        google.accounts.id.prompt();
+        if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) {
+            showError('Google sign-in failed to load. Please check your connection and try again.');
+            return;
+        }
+        showLoginLoading('Choose your account in the Google panel…', '(top-right of the browser window)');
+        google.accounts.id.prompt((notification) => {
+            if (!notification) return;
+            const dismissed = typeof notification.isDismissedMoment === 'function' && notification.isDismissedMoment();
+            const notDisplayed = typeof notification.isNotDisplayedMoment === 'function' && notification.isNotDisplayedMoment();
+            const skipped = typeof notification.isSkippedMoment === 'function' && notification.isSkippedMoment();
+            if (dismissed || skipped) {
+                hideLoginLoading();
+            } else if (notDisplayed) {
+                hideLoginLoading();
+                showError('Google sign-in prompt could not be displayed. Please try again.');
+            }
+        });
     }
 
     (async () => {

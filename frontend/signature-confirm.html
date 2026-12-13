@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://accounts.google.com/gsi/client" async></script>
     <script src="config.js"></script>
+<link rel="stylesheet" href="loading.css">
     <script src="api.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -320,7 +321,7 @@
         <i class="fas fa-signature"></i>
     </div>
     <h1>Digital Signature Request</h1>
-    <p id="statusMessage">Loading signature request...</p>
+    <div id="statusMessage"><div class="kuro-loading-track" style="margin-bottom:.8rem"><div class="kuro-loading-bar"></div></div><span class="kuro-loading-text">Loading signature request…</span></div>
     
     <div id="loginSection" style="display: none;">
         <div class="google-login">
@@ -607,6 +608,10 @@
                 <small>${escapeHtml(userEmail)}</small>
             </div>
         `;
+        if (window.KURO_AVATAR) {
+            const sigAvatar = document.querySelector('#userInfo .user-avatar');
+            if (sigAvatar) window.KURO_AVATAR.apply(sigAvatar, authenticatedUser);
+        }
         
         const app = request.application;
         document.getElementById('appDetails').innerHTML = `

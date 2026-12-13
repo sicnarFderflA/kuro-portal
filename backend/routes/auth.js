@@ -68,38 +68,37 @@ router.post('/auth/google', async (req, res) => {
         }
 
         if (testEmail) {
-            console.log(`📧 Test account login: ${email}, role from test email: ${testEmail.role}`);
+            // Multi-role test accounts: any configured role may be used as
+            // the session role by picking that portal card. No portal picked
+            // falls back to the primary role (roles[0] / legacy role).
+            const effectiveRoles = (testEmail.roles && testEmail.roles.length) ? testEmail.roles : [testEmail.role];
+            const allowedRoles = ['student', 'faculty', 'admin', 'check1', 'check2', 'check3'];
+            if (role && allowedRoles.includes(role) && !effectiveRoles.includes(role)) {
+                return res.status(403).json({
+                    error: `This test account is configured as ${effectiveRoles.join(', ')}. Please sign in as one of those.`
+                });
+            }
+            const sessionTestRole = (role && effectiveRoles.includes(role)) ? role : effectiveRoles[0];
+            const sessionCheckerRole = ['check1', 'check2', 'check3'].includes(sessionTestRole) ? sessionTestRole : null;
+            console.log(`📧 Test account login: ${email}, roles: ${effectiveRoles.join(', ')}, session role: ${sessionTestRole}`);
             if (!user) {
                 user = new User({
                     email,
                     name: testEmail.name || name,
                     picture,
-                    role: testEmail.role,
+                    role: sessionTestRole,
                     isSuperAdmin: false,
-                    checkerRole: testEmail.role === 'check1' ? 'check1' :
-                               (testEmail.role === 'check2' ? 'check2' :
-                               (testEmail.role === 'check3' ? 'check3' : null)),
+                    checkerRole: sessionCheckerRole,
                     isTestAccount: true
                 });
                 await user.save();
-                console.log(`✅ Created test user: ${email} with role ${testEmail.role}`);
+                console.log(`✅ Created test user: ${email} with role ${sessionTestRole}`);
             } else {
-                user.role = testEmail.role;
+                user.role = sessionTestRole;
                 user.isTestAccount = true;
-                if (testEmail.role === 'check1') user.checkerRole = 'check1';
-                else if (testEmail.role === 'check2') user.checkerRole = 'check2';
-                else if (testEmail.role === 'check3') user.checkerRole = 'check3';
+                user.checkerRole = sessionCheckerRole;
                 await user.save();
-                console.log(`✅ Updated test user: ${email} to role ${testEmail.role}`);
-            }
-
-            const allowedRoles = ['student', 'faculty', 'admin', 'check1', 'check2', 'check3'];
-            const requestedRoleMatches = (role === testEmail.role) ||
-                                       (role === 'admin' && testEmail.role === 'admin');
-            if (!requestedRoleMatches && allowedRoles.includes(role)) {
-                return res.status(403).json({
-                    error: `This test account is configured as ${testEmail.role}. Please sign in as ${testEmail.role}.`
-                });
+                console.log(`✅ Updated test user: ${email} to role ${sessionTestRole}`);
             }
         } else {
             if (!user) {

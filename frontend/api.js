@@ -434,14 +434,16 @@ async function getTestEmails() {
     return apiRequest(`/admin/test-emails?userEmail=${encodeURIComponent(user.email)}`);
 }
 
-async function addTestEmail(email, role, name, description) {
+async function addTestEmail(email, roles, name, description) {
     const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
+    const rolesArray = Array.isArray(roles) ? roles : [roles];
     return apiRequest('/admin/test-emails', {
         method: 'POST',
         body: JSON.stringify({ 
-            userEmail: user.email,  // ← ADD THIS
+            userEmail: user.email,
             email, 
-            role, 
+            roles: rolesArray,
+            role: rolesArray[0],
             name, 
             description, 
             addedBy: user.email 

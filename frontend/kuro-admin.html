@@ -31,6 +31,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="config.js"></script>
+<link rel="stylesheet" href="loading.css">
     <script src="api.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -1691,8 +1692,8 @@ try {
 document.getElementById('userShortName').innerText = currentUser.name?.split(' ')[0] || 'Admin';
 const adminFullNameEl = document.getElementById('userFullName'); if (adminFullNameEl) adminFullNameEl.innerText = currentUser.name || 'Admin User';
 document.getElementById('userFullEmail').innerText = currentUser.email;
-document.getElementById('userAvatar').innerHTML = `<span class="avatar-initial">${(currentUser.name?.charAt(0) || 'A').toUpperCase()}</span>`;
-document.getElementById('userAvatar').classList.add('has-initial');
+if (window.KURO_AVATAR) window.KURO_AVATAR.apply(document.getElementById('userAvatar'), currentUser);
+else document.getElementById('userAvatar').innerHTML = `<span class="avatar-initial">${(currentUser.name?.charAt(0) || 'A').toUpperCase()}</span>`;
 
 // Helper functions
 function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;'); }
@@ -2014,14 +2015,13 @@ let currentFilteredApps = [];
 async function renderDashboard() {
     // Show loading state immediately
     const mainContent = document.getElementById('mainContent');
-    mainContent.innerHTML = `
-        <div style="display: flex; justify-content: center; align-items: center; min-height: 400px;">
-            <div style="text-align: center;">
-                <i class="fas fa-spinner fa-pulse fa-3x" style="color: var(--gold);"></i>
-                <p style="margin-top: 1rem;">Loading dashboard...</p>
-            </div>
-        </div>
-    `;
+    if (window.KURO_LOADING) {
+        window.KURO_LOADING.show(mainContent, 'Loading dashboard…');
+        mainContent.firstElementChild.style.minHeight = '400px';
+        mainContent.firstElementChild.style.justifyContent = 'center';
+    } else {
+        mainContent.innerHTML = `<div style="text-align:center;padding:3rem 1rem;">Loading dashboard…</div>`;
+    }
     
     try {
         // Load grants first so filters/charts have data
@@ -4380,18 +4380,33 @@ async function resetCheckStage(appId, stage) {
 // ============ SUPER ADMIN SETTINGS ============
 // ==================== TAB VIEWS (Reviewers / Grants & Awards / Admin Settings) ====================
 
-async function renderReviewersPage() {
-    const mainEl = document.getElementById('mainContent');
-    if (!mainEl) return;
-    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm"><i class="fas fa-spinner fa-pulse text-[#A87D2A] text-xl mb-2 block"></i> Loading reviewers...</div>';
-    let reviewers = [];
-    try { reviewers = await KURO_API.getExternalReviewers(); } catch (e) { console.error('Failed to load reviewers:', e); }
-    const rows = (reviewers || []).map(r => `
+let reviewersCache = [];
+function reviewerRowHtml(r) {
+    return `
         <tr class="border-b border-slate-100 hover:bg-slate-50">
             <td class="px-4 py-3 text-sm text-slate-800">${escapeHtml(r.email)}</td>
             <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(r.name || '-')}</td>
             <td class="px-4 py-3 text-right"><button class="remove-reviewer-pool-btn px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors" data-email="${escapeHtml(r.email)}"><i class="fas fa-trash mr-1"></i>Remove</button></td>
-        </tr>`).join('');
+        </tr>`;
+}
+function reviewerRowsHtml(list) {
+    return (list && list.length)
+        ? list.map(reviewerRowHtml).join('')
+        : '<tr><td colspan="3" class="px-4 py-8 text-center text-sm text-slate-400">No external reviewers in the pool yet.</td></tr>';
+}
+function refreshReviewersTable() {
+    const tb = document.getElementById('reviewersTableBody');
+    if (tb) tb.innerHTML = reviewerRowsHtml(reviewersCache);
+}
+
+async function renderReviewersPage() {
+    const mainEl = document.getElementById('mainContent');
+    if (!mainEl) return;
+    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100">' + (window.KURO_LOADING ? window.KURO_LOADING.html('Loading reviewers…') : '<div class="p-10 text-center text-sm text-slate-500">Loading reviewers…</div>') + '</div>';
+    let reviewers = [];
+    try { reviewers = await KURO_API.getExternalReviewers(); } catch (e) { console.error('Failed to load reviewers:', e); }
+    reviewersCache = reviewers || [];
+    const rows = reviewerRowsHtml(reviewersCache);
     mainEl.innerHTML = `
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6">
         <h2 class="text-lg font-bold text-[#0B2B4F] flex items-center gap-2 mb-1" style="font-family:Poppins,sans-serif"><i class="fas fa-users text-[#A87D2A]"></i> External Reviewers Pool</h2>
@@ -4404,7 +4419,7 @@ async function renderReviewersPage() {
         <div class="overflow-x-auto rounded-xl border border-slate-100">
             <table class="w-full text-left">
                 <thead><tr class="bg-slate-50 border-b border-slate-100"><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Email</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Name</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide text-right">Actions</th></tr></thead>
-                <tbody>${rows || '<tr><td colspan="3" class="px-4 py-8 text-center text-sm text-slate-400">No external reviewers in the pool yet.</td></tr>'}</tbody>
+                <tbody id="reviewersTableBody">${rows}</tbody>
             </table>
         </div>
     </div>`;
@@ -4414,36 +4429,47 @@ async function renderReviewersPage() {
         const name = document.getElementById('newReviewerName').value.trim();
         if (!email) { showToast('Please enter an email', 'error'); return; }
         try {
-            await KURO_API.addExternalReviewerToPool(email, name);
+            const res = await KURO_API.addExternalReviewerToPool(email, name);
             showToast(`Added ${email} to reviewers pool`, 'success');
-            renderReviewersPage();
+            const created = res && (res.reviewer || res);
+            if (created && created.email) {
+                reviewersCache = reviewersCache.filter(r => r.email !== created.email).concat([created]);
+            } else {
+                try { reviewersCache = await KURO_API.getExternalReviewers(); } catch (e) { /* keep cache */ }
+            }
+            reviewersCache.sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
+            refreshReviewersTable();
+            document.getElementById('newReviewerEmail').value = '';
+            document.getElementById('newReviewerName').value = '';
         } catch (error) { showToast('Failed to add reviewer', 'error'); }
     });
-    mainEl.querySelectorAll('.remove-reviewer-pool-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-            const email = btn.getAttribute('data-email');
-            const result = await Swal.fire({ title: 'Remove Reviewer?', text: `Remove ${email} from pool?`, icon: 'warning', showCancelButton: true });
-            if (result.isConfirmed) {
+    // Event delegation: survives partial table re-renders.
+    document.getElementById('reviewersTableBody')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.remove-reviewer-pool-btn');
+        if (!btn) return;
+        const email = btn.getAttribute('data-email');
+        const result = await Swal.fire({ title: 'Remove Reviewer?', text: `Remove ${email} from pool?`, icon: 'warning', showCancelButton: true });
+        if (result.isConfirmed) {
+            try {
                 await KURO_API.removeExternalReviewerFromPool(email);
                 showToast(`Removed ${email}`, 'success');
-                renderReviewersPage();
-            }
-        });
+                reviewersCache = reviewersCache.filter(r => r.email !== email);
+                refreshReviewersTable();
+            } catch (error) { showToast('Failed to remove reviewer', 'error'); }
+        }
     });
 }
 
-async function renderGrantsPage() {
-    const mainEl = document.getElementById('mainContent');
-    if (!mainEl) return;
-    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm"><i class="fas fa-spinner fa-pulse text-[#A87D2A] text-xl mb-2 block"></i> Loading grants...</div>';
-    let grants = [];
-    try { grants = await KURO_API.getGrants(); } catch (e) { console.error('Failed to load grants:', e); }
-    const catChip = c => `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${c === 'award' ? 'bg-violet-100 text-violet-700 border-violet-200' : (c === 'fellowship' ? 'bg-sky-100 text-sky-700 border-sky-200' : 'bg-blue-100 text-blue-700 border-blue-200')}">${escapeHtml(c || 'grant')}</span>`;
-    const rows = (grants || []).map(g => `
+let grantsCache = [];
+function grantCatChip(c) {
+    return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${c === 'award' ? 'bg-violet-100 text-violet-700 border-violet-200' : (c === 'fellowship' ? 'bg-sky-100 text-sky-700 border-sky-200' : 'bg-blue-100 text-blue-700 border-blue-200')}">${escapeHtml(c || 'grant')}</span>`;
+}
+function grantRowHtml(g) {
+    return `
         <tr class="border-b border-slate-100 hover:bg-slate-50 ${g.isActive === false ? 'opacity-60' : ''}">
             <td class="px-4 py-3 text-sm font-bold text-[#0B2B4F]">${escapeHtml(g.grantCode)}</td>
             <td class="px-4 py-3 text-sm text-slate-800">${escapeHtml(g.grantName)}</td>
-            <td class="px-4 py-3">${catChip(g.category)}</td>
+            <td class="px-4 py-3">${grantCatChip(g.category)}</td>
             <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(g.amountRange || '-')}${g.budgetCap ? `<div class="text-[11px] text-slate-400">Allocation: Php ${Number(g.budgetCap).toLocaleString('en-PH')}</div>` : ''}</td>
             <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${g.isActive !== false ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-rose-100 text-rose-700 border-rose-200'}">${g.isActive !== false ? 'Active' : 'Inactive'}</span></td>
             <td class="px-4 py-3 text-right whitespace-nowrap">
@@ -4451,7 +4477,30 @@ async function renderGrantsPage() {
                 <button class="toggle-grant-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors ml-1" data-code="${escapeHtml(g.grantCode)}" data-active="${g.isActive !== false}">${g.isActive !== false ? 'Deactivate' : 'Activate'}</button>
                 <button class="delete-grant-btn px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors ml-1" data-code="${escapeHtml(g.grantCode)}">Delete</button>
             </td>
-        </tr>`).join('');
+        </tr>`;
+}
+function grantsTableHtml(list) {
+    return (list && list.length)
+        ? list.map(grantRowHtml).join('')
+        : '<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-400">No grants configured yet.</td></tr>';
+}
+function sortGrantsCache() {
+    grantsCache.sort((a, b) => String(a.category || '').localeCompare(String(b.category || '')) || String(a.grantCode || '').localeCompare(String(b.grantCode || '')));
+}
+function refreshGrantsTable() {
+    const tb = document.getElementById('grantsTableBody');
+    if (tb) tb.innerHTML = grantsTableHtml(grantsCache);
+}
+
+async function renderGrantsPage() {
+    const mainEl = document.getElementById('mainContent');
+    if (!mainEl) return;
+    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100">' + (window.KURO_LOADING ? window.KURO_LOADING.html('Loading grants…') : '<div class="p-10 text-center text-sm text-slate-500">Loading grants…</div>') + '</div>';
+    let grants = [];
+    try { grants = await KURO_API.getGrants(); } catch (e) { console.error('Failed to load grants:', e); }
+    grantsCache = grants || [];
+    sortGrantsCache();
+    const rows = grantsTableHtml(grantsCache);
     mainEl.innerHTML = `
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6">
         <h2 class="text-lg font-bold text-[#0B2B4F] flex items-center gap-2 mb-1" style="font-family:Poppins,sans-serif"><i class="fas fa-tag text-[#A87D2A]"></i> Grants &amp; Awards</h2>
@@ -4469,7 +4518,7 @@ async function renderGrantsPage() {
         <div class="overflow-x-auto rounded-xl border border-slate-100">
             <table class="w-full text-left">
                 <thead><tr class="bg-slate-50 border-b border-slate-100"><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Code</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Name</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Category</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Amount</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Status</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide text-right">Actions</th></tr></thead>
-                <tbody>${rows || '<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-400">No grants configured yet.</td></tr>'}</tbody>
+                <tbody id="grantsTableBody">${rows}</tbody>
             </table>
         </div>
     </div>`;
@@ -4482,19 +4531,28 @@ async function renderGrantsPage() {
         const isActive = document.getElementById('newGrantActive').checked;
         if (!code || !name) { showToast('Please enter grant code and name', 'error'); return; }
         try {
-            await KURO_API.createGrant({ grantCode: code, grantName: name, category, amountRange, isActive });
+            const res = await KURO_API.createGrant({ grantCode: code, grantName: name, category, amountRange, isActive });
             showToast(`Added ${name}`, 'success');
-            renderGrantsPage();
+            if (res && res.grant) { grantsCache.push(res.grant); sortGrantsCache(); }
+            refreshGrantsTable();
+            bindGrantRowActions();
+            document.getElementById('newGrantCode').value = '';
+            document.getElementById('newGrantName').value = '';
+            document.getElementById('newGrantAmount').value = '';
         } catch (error) { showToast(error.message || 'Failed to add grant', 'error'); }
     });
+    function bindGrantRowActions() {
     mainEl.querySelectorAll('.toggle-grant-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
             const code = btn.getAttribute('data-code');
             const isActive = btn.getAttribute('data-active') === 'true';
             try {
-                await KURO_API.toggleGrant(code, !isActive);
+                const res = await KURO_API.toggleGrant(code, !isActive);
                 showToast(`Grant ${isActive ? 'deactivated' : 'activated'}`, 'success');
-                renderGrantsPage();
+                const updated = (res && res.grant) || null;
+                grantsCache = grantsCache.map(g => g.grantCode === code ? (updated || { ...g, isActive: !isActive }) : g);
+                refreshGrantsTable();
+                bindGrantRowActions();
             } catch (error) { showToast('Failed to toggle grant', 'error'); }
         });
     });
@@ -4506,7 +4564,9 @@ async function renderGrantsPage() {
                 try {
                     await KURO_API.deleteGrant(code);
                     showToast(`Deactivated ${code}`, 'success');
-                    renderGrantsPage();
+                    grantsCache = grantsCache.map(g => g.grantCode === code ? { ...g, isActive: false } : g);
+                    refreshGrantsTable();
+                    bindGrantRowActions();
                 } catch (error) { showToast('Failed to deactivate grant', 'error'); }
             }
         });
@@ -4514,7 +4574,7 @@ async function renderGrantsPage() {
     mainEl.querySelectorAll('.edit-grant-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
             const code = btn.getAttribute('data-code');
-            const g = (grants || []).find(x => x.grantCode === code);
+            const g = grantsCache.find(x => x.grantCode === code);
             if (!g) { showToast('Grant not found', 'error'); return; }
             const inputCls = 'w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A] text-left';
             const { value: form } = await Swal.fire({
@@ -4567,12 +4627,19 @@ async function renderGrantsPage() {
             });
             if (!form) return;
             try {
-                await KURO_API.updateGrant(code, form);
+                const res = await KURO_API.updateGrant(code, form);
                 showToast(`Updated ${code}`, 'success');
-                renderGrantsPage();
+                if (res && res.grant) {
+                    grantsCache = grantsCache.map(x => x.grantCode === code ? res.grant : x);
+                    sortGrantsCache();
+                }
+                refreshGrantsTable();
+                bindGrantRowActions();
             } catch (e) { showToast(e.message || 'Failed to update grant', 'error'); }
         });
     });
+    }
+    bindGrantRowActions();
 }
 
 async function renderAdminSettingsPage() {
@@ -4582,7 +4649,7 @@ async function renderAdminSettingsPage() {
         mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-rose-100 p-10 text-center"><i class="fas fa-lock text-2xl text-rose-500 mb-3 block"></i><p class="text-sm text-slate-600">Admin Settings are restricted to KURO Administrators.</p></div>';
         return;
     }
-    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm"><i class="fas fa-spinner fa-pulse text-[#A87D2A] text-xl mb-2 block"></i> Loading settings...</div>';
+    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100">' + (window.KURO_LOADING ? window.KURO_LOADING.html('Loading settings…') : '<div class="p-10 text-center text-sm text-slate-500">Loading settings…</div>') + '</div>';
     let adminEmails = [], checkerRoles = { check1: '', check2: '', check3: '' }, testEmails = [], auditLogs = [];
     try {
         [adminEmails, checkerRoles, testEmails, auditLogs] = await Promise.all([
@@ -4593,7 +4660,7 @@ async function renderAdminSettingsPage() {
         ]);
     } catch (e) { console.error('Failed to load settings:', e); }
 
-    const roleNames = { student: 'Student', faculty: 'Faculty', admin: 'Admin', check1: 'Check 1', check2: 'Check 2', check3: 'Check 3' };
+    const roleNames = { student: 'Student', faculty: 'Faculty', admin: 'KURO Admin', check1: 'Check 1', check2: 'Check 2', check3: 'Check 3' };
     const th = 'px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide';
     const td = 'px-4 py-3 text-sm';
     const inp = 'flex-1 min-w-[180px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]';
@@ -4604,14 +4671,24 @@ async function renderAdminSettingsPage() {
             <h2 class="text-base font-bold text-[#0B2B4F] flex items-center gap-2 mb-4" style="font-family:Poppins,sans-serif"><i class="fas ${icon} text-[#A87D2A]"></i> ${title}</h2>
             ${inner}
         </div>`;
-    const tableWrap = (heads, bodyHtml, colspan) => `
+    const tableWrap = (heads, bodyHtml, colspan, tbodyId) => `
         <div class="overflow-x-auto rounded-xl border border-slate-100">
             <table class="w-full text-left"><thead><tr class="bg-slate-50 border-b border-slate-100">${heads}</tr></thead>
-            <tbody>${bodyHtml || `<tr><td colspan="${colspan}" class="px-4 py-8 text-center text-sm text-slate-400">Nothing here yet.</td></tr>`}</tbody></table>
+            <tbody${tbodyId ? ` id="${tbodyId}"` : ''}>${bodyHtml || `<tr><td colspan="${colspan}" class="px-4 py-8 text-center text-sm text-slate-400">Nothing here yet.</td></tr>`}</tbody></table>
         </div>`;
 
-    const adminRows = (adminEmails || []).map(email => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(email)}</td><td class="${td} text-right"><button class="remove-admin-btn ${delBtn()}" data-email="${escapeHtml(email)}">Remove</button></td></tr>`).join('');
-    const testRows = (testEmails || []).map(t => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(t.email)}</td><td class="${td}"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 border border-slate-200 text-slate-700">${roleNames[t.role] || escapeHtml(t.role)}</span></td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right"><button class="remove-test-email-btn ${delBtn()}" data-id="${t._id}" data-email="${escapeHtml(t.email)}">Remove</button></td></tr>`).join('');
+    const adminRowsHtml = list => (list && list.length)
+        ? list.map(email => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(email)}</td><td class="${td} text-right"><button class="remove-admin-btn ${delBtn()}" data-email="${escapeHtml(email)}">Remove</button></td></tr>`).join('')
+        : `<tr><td colspan="2" class="px-4 py-6 text-center text-sm text-slate-400">No KURO Admins yet.</td></tr>`;
+    const testRowsHtml = list => (list && list.length)
+        ? list.map(t => {
+            const roles = (t.roles && t.roles.length) ? t.roles : [t.role];
+            const chips = roles.map(r => `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 border border-slate-200 text-slate-700 mr-1">${roleNames[r] || escapeHtml(r)}</span>`).join('');
+            return `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(t.email)}</td><td class="${td}">${chips}</td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right"><button class="remove-test-email-btn ${delBtn()}" data-id="${t._id}" data-email="${escapeHtml(t.email)}">Remove</button></td></tr>`;
+        }).join('')
+        : `<tr><td colspan="4" class="px-4 py-6 text-center text-sm text-slate-400">No test accounts yet.</td></tr>`;
+    const adminRows = adminRowsHtml(adminEmails);
+    const testRows = testRowsHtml(testEmails);
     const checkerRow = (role, label, sub) => `
         <tr class="border-b border-slate-100 hover:bg-slate-50">
             <td class="${td}"><strong class="text-slate-800">${label}</strong><br><small class="text-slate-400">${sub}</small></td>
@@ -4625,60 +4702,134 @@ async function renderAdminSettingsPage() {
     mainEl.innerHTML =
         card('fa-user-shield', 'KURO Admin Accounts', `
             <div class="flex flex-wrap gap-2 mb-4"><input type="email" id="newAdminEmail" placeholder="email@xu.edu.ph" autocomplete="off" class="${inp}"><button id="addAdminBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button></div>
-            ${tableWrap(`<th class="${th}">Email</th><th class="${th} text-right">Actions</th>`, adminRows, 2)}`)
+            ${tableWrap(`<th class="${th}">Email</th><th class="${th} text-right">Actions</th>`, adminRows, 2, 'adminRowsBody')}`)
         + card('fa-check-double', 'Checker Roles', `
             ${tableWrap(`<th class="${th}">Stage</th><th class="${th}">Assigned Admin</th><th class="${th} text-right">Action</th>`,
                 checkerRow('check1', 'Check 1', 'Eligibility Review') + checkerRow('check2', 'Check 2', 'Secondary Review') + checkerRow('check3', 'Check 3', 'Final Review'), 3)}`)
         + card('fa-vial', 'Test Email Accounts', `
             <div class="flex flex-wrap gap-2 mb-4">
                 <input type="email" id="newTestEmail" placeholder="test@example.com" autocomplete="off" class="${inp}">
-                <select id="newTestRole" class="px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="student">Student</option><option value="faculty">Faculty</option><option value="admin">Admin</option><option value="check1">Check 1</option><option value="check2">Check 2</option><option value="check3">Check 3</option></select>
+                <div id="newTestRoles" class="flex flex-wrap items-center gap-1.5">
+                    ${['student', 'faculty', 'admin', 'check1', 'check2', 'check3'].map(r => `<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer hover:border-[#A87D2A]"><input type="checkbox" value="${r}" class="test-role-chip-input rounded" ${r === 'student' ? 'checked' : ''}> ${roleNames[r]}</label>`).join('')}
+                </div>
                 <input type="text" id="newTestName" placeholder="Name (optional)" autocomplete="off" class="flex-1 min-w-[150px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
                 <button id="addTestEmailBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button>
             </div>
-            ${tableWrap(`<th class="${th}">Email</th><th class="${th}">Role</th><th class="${th}">Name</th><th class="${th} text-right">Actions</th>`, testRows, 4)}
-            <p class="mt-3 text-[11px] text-slate-400"><i class="fas fa-info-circle mr-1 text-[#A87D2A]"></i> Test emails can log in without domain restrictions. Useful for testing different roles.</p>`)
-        + card('fa-history', 'Audit Log', `<div class="max-h-96 overflow-y-auto">${auditHtml}</div>`);
+            ${tableWrap(`<th class="${th}">Email</th><th class="${th}">Roles</th><th class="${th}">Name</th><th class="${th} text-right">Actions</th>`, testRows, 4, 'testRowsBody')}
+            <p class="mt-3 text-[11px] text-slate-400"><i class="fas fa-info-circle mr-1 text-[#A87D2A]"></i> Test emails can log in without domain restrictions. Tick every role this account should be able to sign in as.</p>`)
+        + card('fa-history', 'Audit Log', `<div id="auditLogList" class="max-h-96 overflow-y-auto">${auditHtml}</div>`);
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Partial-update helpers: mutate only the affected section, never the
+    // whole page (preserves scroll position and other sections' state).
+    const prependAudit = (action, changes) => {
+        const listEl = document.getElementById('auditLogList');
+        if (!listEl) return;
+        if (listEl.firstElementChild && listEl.firstElementChild.tagName === 'P') listEl.innerHTML = '';
+        const div = document.createElement('div');
+        div.className = 'border-b border-slate-100 py-3';
+        div.innerHTML = `<div class="text-xs"><strong class="text-[#0B2B4F]">${escapeHtml(action)}</strong> <span class="text-slate-500">by ${escapeHtml(currentUser.email)}</span> <span class="text-slate-400">· ${new Date().toLocaleString()}</span></div><div class="text-[11px] text-slate-400 break-all mt-0.5">${escapeHtml(JSON.stringify(changes))}</div>`;
+        listEl.prepend(div);
+    };
+    const refreshAdminSection = (list) => {
+        adminEmails = list || [];
+        const tb = document.getElementById('adminRowsBody');
+        if (tb) tb.innerHTML = adminRowsHtml(adminEmails);
+        ['check1', 'check2', 'check3'].forEach(role => {
+            const sel = document.getElementById('roleSelect_' + role);
+            if (!sel) return;
+            const cur = sel.value;
+            sel.innerHTML = '<option value="">-- Select --</option>' + adminEmails.map(e => `<option value="${escapeHtml(e)}" ${checkerRoles[role] === e ? 'selected' : ''}>${escapeHtml(e)}</option>`).join('');
+            if (adminEmails.includes(cur)) sel.value = cur;
+        });
+    };
+    const refreshTestSection = async () => {
+        try {
+            const list = await KURO_API.getTestEmails();
+            if (Array.isArray(list)) {
+                testEmails = list;
+                const tb = document.getElementById('testRowsBody');
+                if (tb) tb.innerHTML = testRowsHtml(testEmails);
+            }
+        } catch (e) { /* keep current rows */ }
+    };
 
     document.getElementById('addAdminBtn')?.addEventListener('click', async () => {
         const email = document.getElementById('newAdminEmail').value.trim();
         if (!email) { showToast('Please enter an email', 'error'); return; }
-        try { await KURO_API.addAdmin(email); showToast(`Added ${email} as KURO Admin`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to add', 'error'); }
+        try {
+            const res = await KURO_API.addAdmin(email);
+            showToast(`Added ${email} as KURO Admin`, 'success');
+            refreshAdminSection((res && res.admins) || adminEmails.concat([email]));
+            prependAudit('ADD_ADMIN', { email });
+            document.getElementById('newAdminEmail').value = '';
+        } catch (e) { showToast('Failed to add', 'error'); }
     });
-    mainEl.querySelectorAll('.remove-admin-btn').forEach(btn => btn.addEventListener('click', async () => {
+    document.getElementById('adminRowsBody')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.remove-admin-btn');
+        if (!btn) return;
         const email = btn.getAttribute('data-email');
         const result = await Swal.fire({ title: 'Remove KURO Admin?', text: `Remove ${email}?`, icon: 'warning', showCancelButton: true });
-        if (result.isConfirmed) { await KURO_API.removeAdmin(email); showToast(`Removed ${email}`, 'success'); renderAdminSettingsPage(); }
-    }));
+        if (result.isConfirmed) {
+            try {
+                const res = await KURO_API.removeAdmin(email);
+                showToast(`Removed ${email}`, 'success');
+                refreshAdminSection((res && res.admins) || adminEmails.filter(x => x !== email));
+                prependAudit('REMOVE_ADMIN', { email });
+            } catch (err) { showToast('Failed to remove', 'error'); }
+        }
+    });
     mainEl.querySelectorAll('.save-role-btn').forEach(btn => btn.addEventListener('click', async () => {
         const role = btn.getAttribute('data-role');
         const email = document.querySelector(`#roleSelect_${role}`)?.value || '';
         const roles = { check1: checkerRoles.check1, check2: checkerRoles.check2, check3: checkerRoles.check3 };
         roles[role] = email;
-        try { await KURO_API.updateCheckerRoles(roles); showToast(`Updated ${role.toUpperCase()} assignment`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to update', 'error'); }
+        try {
+            await KURO_API.updateCheckerRoles(roles);
+            checkerRoles[role] = email;
+            showToast(`Updated ${role.toUpperCase()} assignment`, 'success');
+            prependAudit('UPDATE_CHECKER_ROLES', { [role]: email });
+        } catch (e) { showToast('Failed to update', 'error'); }
     }));
     document.getElementById('addTestEmailBtn')?.addEventListener('click', async () => {
         const email = document.getElementById('newTestEmail').value.trim();
-        const role = document.getElementById('newTestRole').value;
+        const selectedRoles = [...document.querySelectorAll('.test-role-chip-input:checked')].map(i => i.value);
         const name = document.getElementById('newTestName').value.trim();
         if (!email) { showToast('Please enter an email address', 'error'); return; }
-        try { await KURO_API.addTestEmail(email, role, name, ''); showToast(`Added ${email} as test ${role} account`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to add test email', 'error'); }
+        if (!selectedRoles.length) { showToast('Select at least one role', 'error'); return; }
+        try {
+            await KURO_API.addTestEmail(email, selectedRoles, name, '');
+            showToast(`Added ${email} as test account (${selectedRoles.join(', ')})`, 'success');
+            await refreshTestSection();
+            prependAudit('ADD_TEST_EMAIL', { email, roles: selectedRoles });
+            document.getElementById('newTestEmail').value = '';
+            document.getElementById('newTestName').value = '';
+        } catch (e) { showToast('Failed to add test email', 'error'); }
     });
-    mainEl.querySelectorAll('.remove-test-email-btn').forEach(btn => btn.addEventListener('click', async () => {
+    document.getElementById('testRowsBody')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.remove-test-email-btn');
+        if (!btn) return;
         const id = btn.getAttribute('data-id');
         const emailText = btn.getAttribute('data-email');
         const result = await Swal.fire({ title: 'Remove Test Email?', text: `Remove ${emailText}?`, icon: 'warning', showCancelButton: true });
-        if (result.isConfirmed) { await KURO_API.deleteTestEmail(id); showToast(`Removed ${emailText}`, 'success'); renderAdminSettingsPage(); }
-    }));
+        if (result.isConfirmed) {
+            try {
+                await KURO_API.deleteTestEmail(id);
+                showToast(`Removed ${emailText}`, 'success');
+                await refreshTestSection();
+                prependAudit('DELETE_TEST_EMAIL', { email: emailText });
+            } catch (err) { showToast('Failed to remove test email', 'error'); }
+        }
+    });
 }
 
 // Initialize
 const superuserBtn = document.getElementById('superuserSettingsBtn');
 if (superuserBtn && isSuperAdmin) {
     superuserBtn.style.display = 'inline-flex';
-    superuserBtn.addEventListener('click', () => renderAdminSettingsPage());
+    // Click handling (with nav highlighting) is registered in the sidebar
+    // script below so setActive() is in scope there.
 }
 
 initNotificationSystem();
@@ -4690,14 +4841,15 @@ document.getElementById('logoutBtn').onclick = () => { sessionStorage.clear(); w
 <script>(function(){
   try{
     var links=document.querySelectorAll('.sidebar-link');
-    function setActive(el){links.forEach(function(a){a.classList.remove('bg-xavier-navy','text-white','shadow-sm');a.classList.add('text-slate-600');var sp=a.querySelector('span');if(sp)sp.className='w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0';});if(el){el.classList.remove('text-slate-600');el.classList.add('bg-xavier-navy','text-white','shadow-sm');var sp2=el.querySelector('span');if(sp2)sp2.className='w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0';}}
+    function setActive(el){links.forEach(function(a){a.classList.remove('bg-xavier-navy','text-white','shadow-sm');a.classList.add('text-slate-600');var sp=a.querySelector('span');if(sp)sp.className='w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0';});var sb0=document.getElementById('superuserSettingsBtn');if(sb0){sb0.classList.remove('bg-xavier-navy','text-white','shadow-sm');sb0.classList.add('text-rose-600','bg-rose-50');var sbs=sb0.querySelector('span');if(sbs)sbs.className='w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center flex-shrink-0';}if(el){el.classList.remove('text-slate-600','text-rose-600','bg-rose-50');el.classList.add('bg-xavier-navy','text-white','shadow-sm');var sp2=el.querySelector('span');if(sp2)sp2.className='w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0';}}
     var d=document.getElementById('navDashboard'); if(d)d.addEventListener('click',function(e){e.preventDefault();setActive(d);if(typeof renderDashboard==='function')renderDashboard();});
     var r=document.getElementById('navReviewers'); if(r)r.addEventListener('click',function(e){e.preventDefault();setActive(r);if(typeof renderReviewersPage==='function')renderReviewersPage();});
     var g=document.getElementById('navGrants'); if(g)g.addEventListener('click',function(e){e.preventDefault();setActive(g);if(typeof renderGrantsPage==='function')renderGrantsPage();});
+    var sb=document.getElementById('superuserSettingsBtn'); if(sb)sb.addEventListener('click',function(){setActive(sb);if(typeof renderAdminSettingsPage==='function')renderAdminSettingsPage();});
     var u=JSON.parse(sessionStorage.getItem('kuro_user')||'{}');
     var sn=document.getElementById('sidebarUserName'); if(sn)sn.textContent=u.name||'Administrator';
     var se=document.getElementById('sidebarUserEmail'); if(se)se.textContent=u.email||'';
-    var sa=document.getElementById('sidebarAvatar'); if(sa)sa.textContent=((u.name||'A').charAt(0)||'A').toUpperCase();
+    var sa=document.getElementById('sidebarAvatar'); if(sa&&window.KURO_AVATAR)window.KURO_AVATAR.apply(sa,u);else if(sa)sa.textContent=((u.name||'A').charAt(0)||'A').toUpperCase();
   }catch(e){console.warn('sidebar wiring',e);}
 })();</script>
 <script>(function(){var t=document.getElementById('sidebarToggle');var s=document.getElementById('adminSidebar');var b=document.getElementById('sidebarBackdrop');if(!t||!s)return;function setOpen(open){s.style.transform=open?'translateY(0)':'translateY(-12px)';s.style.opacity=open?'1':'0';s.style.pointerEvents=open?'auto':'none';s.style.display='flex';}t.addEventListener('click',function(){setOpen(s.style.transform!=='translateY(0px)'&&s.style.transform!=='translateY(0)');});if(b)b.addEventListener('click',function(){setOpen(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});s.addEventListener('click',function(e){if(e.target.closest('a,button'))setTimeout(function(){setOpen(false);},180);});})();</script>
