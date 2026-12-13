@@ -4,11 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KURO · Admin Dashboard | Xavier University - Ateneo de Cagayan</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        xavier: {
+                            navy: '#0B2B4F',
+                            'navy-dark': '#071E38',
+                            gold: '#C9A03D',
+                            'gold-dark': '#A87D2A',
+                            red: '#DC2626',
+                            sky: '#38BDF8',
+                        }
+                    },
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="config.js"></script>
     <script src="api.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .xavier-navy { color: #0B2B4F; }
+        .bg-xavier-navy { background-color: #0B2B4F; }
+        .bg-xavier-navy-dark { background-color: #071E38; }
+        .xavier-gold { color: #C9A03D; }
+        .bg-xavier-gold { background-color: #C9A03D; }
+        .border-xavier-gold { border-color: #C9A03D; }
+        .focus-xavier-gold:focus { ring-color: #C9A03D; border-color: #C9A03D; }
+        .text-xavier-navy { color: #0B2B4F; }
+        .bg-xavier-navy-50 { background-color: #F0F4FA; }
+        .poppins-font { font-family: 'Poppins', sans-serif; }
+    </style>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -29,7 +65,7 @@
             --radius-card: 20px;
         }
 
-        body { font-family: 'Inter', sans-serif; background: #f0f2f5; }
+        body { font-family: 'Inter', sans-serif; }
 
         /* ========== LAYOUT & CONTAINERS ========== */
         .main-content { padding: 2rem; max-width: 1400px; margin: 1.5rem auto; background: transparent; border-radius: 0; box-shadow: none; }
@@ -389,7 +425,8 @@
         .detail-field { margin-bottom: 0.3rem; font-size: 0.8rem; text-align: left; }
         .detail-field strong { color: var(--primary); display: inline-block; min-width: 180px; }
         
-        .modal-detail-tabs {
+        .swal2-popup .swal2-html-container { text-align: left; }
+.modal-detail-tabs {
             display: flex;
             gap: 0.3rem;
             margin-bottom: 1.5rem;
@@ -1409,60 +1446,235 @@
         }
 
     </style>
+<style>
+/* KURO seamless navy wave background (same as login) */
+.bg-seamless {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cpath d='M-50 180 C200 130 420 230 720 180 C1020 130 1240 210 1490 160' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.35'/%3E%3Cpath d='M-50 300 C220 240 480 350 760 290 C1040 230 1260 330 1490 280' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.25'/%3E%3Cpath d='M-50 560 C240 500 500 620 780 550 C1060 480 1280 600 1490 540' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.3'/%3E%3Cpath d='M-50 700 C260 640 520 760 800 690 C1080 620 1300 740 1490 680' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.22'/%3E%3Cpath d='M-50 820 C280 760 540 870 820 800 C1100 730 1320 850 1490 790' fill='none' stroke='%23FFD93D' stroke-width='2' opacity='0.15'/%3E%3Ccircle cx='1180' cy='180' r='180' fill='%23FFD93D' opacity='0.06'/%3E%3Ccircle cx='220' cy='760' r='220' fill='%2338BDF8' opacity='0.07'/%3E%3C/svg%3E"), linear-gradient(135deg, #0B2B4F, #071E38, #0B2B4F);
+            background-attachment: fixed;
+            background-size: cover;
+        }
+</style>
+<style>
+/* Styled listbox (shared) */
+.dd-wrap { position: relative; }
+.dd-native { position: absolute !important; top: 0; left: 0; width: 100% !important; height: 100% !important; opacity: 0; pointer-events: none; }
+.dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #F8FAFC; font-size: 14px; font-family: 'Inter', sans-serif; color: #1E293B; cursor: pointer; text-align: left; }
+.dd-btn:hover { border-color: #C9A03D; }
+.dd-btn.open { border-color: #C9A03D; box-shadow: 0 0 0 3px rgba(201,160,61,.22); background: #fff; }
+.dd-btn:disabled { background: #F1F5F9; color: #94A3B8; cursor: not-allowed; border-color: #E2E8F0; box-shadow: none; }
+.dd-chev { color: #0B2B4F; font-size: 12px; transition: transform .18s ease; flex-shrink: 0; }
+.dd-btn.open .dd-chev { transform: rotate(180deg); }
+.dd-menu { position: fixed; left: 0; top: 0; width: max-content; max-width: min(480px, calc(100vw - 2rem)); z-index: 2100; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+.dd-menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.dd-menu.flip-up { top: auto; bottom: calc(100% + 6px); }
+.dd-menu.align-right { left: auto; right: 0; }
+.dd-list { list-style: none; margin: 0; padding: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 14px 34px rgba(11,43,79,.16); max-height: min(340px, 60vh); overflow-y: auto; }
+.dd-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 9px; font-size: 14px; color: #334155; cursor: pointer; white-space: nowrap; }
+.dd-item:hover { background: #F1F5F9; }
+.dd-item.selected { background: #0B2B4F; color: #fff; font-weight: 600; }
+.dd-item .dd-check { opacity: 0; font-size: 12px; flex-shrink: 0; }
+.dd-item.selected .dd-check { opacity: 1; }
+</style>
+<style>
+/* Admin details/modal modern theme (P2) */
+.swal2-popup { border-radius: 24px !important; font-family: 'Inter', sans-serif !important; color: #1E293B; }
+.swal2-popup .swal2-title, .swal2-popup h1, .swal2-popup h2, .swal2-popup h3, .swal2-popup h4 { font-family: 'Poppins', sans-serif; color: #0B2B4F; }
+.swal2-popup .proposal-header h2, .swal2-popup .proposal-header h3 { color: #ffffff; }
+.swal2-popup label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #0B2B4F; }
+.swal2-popup input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]), .swal2-popup select, .swal2-popup textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #F8FAFC; font-size: 14px; font-family: 'Inter', sans-serif; color: #1E293B; }
+.swal2-popup input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):focus, .swal2-popup select:focus, .swal2-popup textarea:focus { outline: none; border-color: #C9A03D; box-shadow: 0 0 0 3px rgba(201,160,61,.22); background: #fff; }
+.swal2-popup table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.swal2-popup th { background: #F8FAFC; color: #0B2B4F; font-weight: 600; text-align: left; padding: 10px 12px; border-bottom: 1px solid #E2E8F0; }
+.swal2-popup td { padding: 10px 12px; border-bottom: 1px solid #F1F5F9; vertical-align: top; }
+.swal2-popup .swal2-html-container { text-align: left; }
+.modal-detail-tabs { display: flex; gap: 6px; background: #F1F5F9; border-radius: 14px; padding: 6px; border: none; margin-bottom: 16px; flex-wrap: wrap; }
+.modal-detail-tab { flex: 1; border: none; background: transparent; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; color: #64748B; font-family: 'Inter', sans-serif; cursor: pointer; }
+.modal-detail-tab.active { background: #0B2B4F; color: #fff; box-shadow: 0 4px 12px rgba(11,43,79,.25); }
+.content-section { border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; margin-bottom: 14px; background: #fff; }
+.section-header { background: #F8FAFC; border-bottom: 2px solid #C9A03D; }
+.section-header h3 { font-family: 'Poppins', sans-serif; color: #0B2B4F; }
+.section-content { font-size: 14px; line-height: 1.65; color: #334155; }
+.info-card { border: 1px solid #E2E8F0; border-radius: 16px; background: #F8FAFC; }
+.info-card:hover { border-color: #C9A03D; box-shadow: 0 6px 18px rgba(11,43,79,.08); transform: none; }
+.info-card-header span { color: #64748B; font-weight: 600; }
+.info-card-value { color: #0B2B4F; font-weight: 600; }
+.improved-section { border: 1px solid #E2E8F0; border-radius: 16px; overflow: hidden; }
+.improved-section-header { background: #F8FAFC; border-bottom: 2px solid #C9A03D; }
+.improved-section-header h3 { font-family: 'Poppins', sans-serif; color: #0B2B4F; }
+.signature-card { border: 1px solid #E2E8F0; border-left: 4px solid #C9A03D; border-radius: 14px; background: #F8FAFC; }
+.budget-table th { background: #F8FAFC !important; color: #0B2B4F !important; font-family: 'Poppins', sans-serif; }
+.team-member-card { border: 1px solid #E2E8F0; border-radius: 14px; background: #F8FAFC; }
+.cv-person-card { border: 1px solid #E2E8F0; border-radius: 16px; }
+.cv-person-name { font-family: 'Poppins', sans-serif; color: #0B2B4F; }
+.reviewer-card { border: 1px solid #E2E8F0; border-radius: 14px; }
+.swal2-popup .btn-sm { background: #F1F5F9; border: 1px solid #E2E8F0; color: #334155; border-radius: 10px; padding: 7px 12px; font-weight: 600; font-family: 'Inter', sans-serif; }
+.swal2-popup .btn-sm:hover { background: #0B2B4F; color: #fff; border-color: #0B2B4F; }
+.demo-note { background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid #C9A03D; border-radius: 8px 14px 14px 8px; color: #92400E; font-size: 12px; padding: 12px 16px; }
+.chart-card { border-radius: 20px; border: 1px solid #E2E8F0; }
+.chart-title { font-family: 'Poppins', sans-serif; color: #0B2B4F; }
+.progress-modern { border-radius: 16px; border: 1px solid #E2E8F0; }
+.swal2-confirm { background: #0B2B4F !important; font-family: 'Inter', sans-serif; }
+</style>
+<style>
+/* Swal restyle theme (tricolor seal accent) */
+.swal2-container { background: rgba(7,30,56,.55) !important; }
+.swal2-popup { border-radius: 28px !important; font-family: 'Inter', sans-serif !important; color: #1E293B; padding-top: 2rem !important; box-shadow: 0 30px 70px rgba(2,6,23,.45) !important; }
+.swal2-popup::before { content: ''; position: absolute; top: 0; left: 28px; right: 28px; height: 4px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, #EE2A24 0%, #EE2A24 28%, #F4D91F 28%, #F4D91F 62%, #21B7F7 62%, #21B7F7 100%); }
+.swal2-popup.swal2-show { animation: swalPopRestyled .22s ease-out; }
+@keyframes swalPopRestyled { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.swal2-title { font-family: 'Poppins', sans-serif !important; font-weight: 700 !important; color: #0B2B4F !important; font-size: 22px !important; }
+.swal2-title::after { content: ''; display: block; width: 44px; height: 3px; border-radius: 99px; background: #C9A03D; margin: 10px auto 0; }
+.swal2-html-container { font-family: 'Inter', sans-serif; color: #334155; }
+.swal2-html-container::-webkit-scrollbar { width: 8px; }
+.swal2-html-container::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+.swal2-icon.swal2-success { border-color: #10B981 !important; color: #059669 !important; background: #ECFDF5; }
+.swal2-icon.swal2-warning { border-color: #F59E0B !important; color: #D97706 !important; background: #FFFBEB; }
+.swal2-icon.swal2-error { border-color: #F43F5E !important; color: #E11D48 !important; background: #FFF1F2; }
+.swal2-icon.swal2-info { border-color: #38BDF8 !important; color: #0284C7 !important; background: #F0F9FF; }
+.swal2-icon.swal2-question { border-color: #0B2B4F !important; color: #0B2B4F !important; background: #F0F4FA; }
+.swal2-confirm { background: linear-gradient(135deg, #0B2B4F, #071E38) !important; color: #fff !important; border-radius: 12px !important; padding: 11px 24px !important; font-weight: 600 !important; font-size: 14px !important; box-shadow: 0 8px 20px rgba(11,43,79,.25) !important; transition: transform .15s ease, box-shadow .15s ease !important; font-family: 'Inter', sans-serif; }
+.swal2-confirm:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(11,43,79,.32) !important; }
+.swal2-cancel { background: #fff !important; color: #334155 !important; border: 1px solid #E2E8F0 !important; border-radius: 12px !important; padding: 11px 24px !important; font-weight: 600 !important; font-size: 14px !important; font-family: 'Inter', sans-serif; }
+.swal2-cancel:hover { background: #F8FAFC !important; }
+.swal2-close { width: 36px; height: 36px; border-radius: 50%; background: #F1F5F9; color: #64748B; font-size: 20px; transition: all .15s ease; }
+.swal2-close:hover { background: #FFF1F2; color: #E11D48; }
+.swal2-input, .swal2-select, .swal2-textarea { background: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 10px !important; font-family: 'Inter', sans-serif !important; font-size: 14px !important; padding: 10px 12px !important; }
+.swal2-input:focus, .swal2-select:focus, .swal2-textarea:focus { border-color: #C9A03D !important; box-shadow: 0 0 0 3px rgba(201,160,61,.22) !important; background: #fff !important; }
+</style>
 </head>
-<body>
-<div class="top-nav">
-    <div class="logo-area">
-        <img src="xu_logo.png" alt="Xavier University Logo" class="school-logo-header" style="height: 45px; width: auto;" onerror="this.onerror=null; this.style.display='none'">
-        <img src="kuro_logo.png" alt="KURO Logo" style="height: 40px; width: auto; margin-left: 0.5rem;" onerror="this.onerror=null; this.style.display='none'">
-        <h2><i class="fas fa-scroll"></i> KURO · Admin Console</h2>
-    </div>
-    
-    <div class="right-controls">
-        <div class="user-section">
-            <div class="user-avatar" id="userAvatar">A</div>
-            <span class="user-name-short" id="userShortName"></span>
-            <div class="user-hover-card">
-                <div class="user-full-name" id="userFullName"></div>
-                <div class="user-full-email" id="userFullEmail"></div>
-                <hr>
-                <div class="user-hover-role"><i class="fas fa-shield-alt"></i> System Administrator</div>
-            </div>
-        </div>
-        
-        <button id="superuserSettingsBtn" class="superuser-settings-btn" style="display: none;">
-            <i class="fas fa-shield-alt"></i> Admin Settings
-        </button>
+<body class="bg-seamless min-h-screen flex flex-col">
 
-        <div class="notification-wrapper">
-            <button id="notificationBell" class="notification-bell">
-                <i class="fas fa-bell"></i>
-                <span id="notificationBadge" class="notification-badge">0</span>
-            </button>
-            <div id="notificationDropdown" class="notification-dropdown" style="display: none;">
-                <div style="padding: 0.8rem 1rem; border-bottom: 1px solid #eef2f0; background: #f8f9fa;">
-                    <span style="font-weight: 600; color: #283871;">🔔 Notifications</span>
-                    <button id="markAllReadBtn" style="float: right; background: none; border: none; color: #999; font-size: 0.7rem; cursor: pointer;">Mark all read</button>
+    <!-- Top Navigation -->
+    <nav class="bg-white border-b-[3px] border-xavier-gold sticky top-0 z-50">
+        <div class="px-4 sm:px-6 lg:px-8 w-full">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <button id="sidebarToggle" class="p-2 -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors" aria-label="Toggle menu" title="Toggle menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block" onerror="this.style.display='none'">
+                    <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
+                    <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto" onerror="this.style.display='none'">
+                    <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
+                    <div>
+                        <h1 class="text-lg font-bold xavier-navy tracking-tight poppins-font">KURO Portal</h1>
+                        <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Admin Console</p>
+                    </div>
                 </div>
-                <div id="notificationList" style="max-height: 400px; overflow-y: auto;"></div>
-                <div style="padding: 0.5rem; border-top: 1px solid #eef2f0; text-align: center;">
-                    <a href="#" id="viewAllNotifications" style="font-size: 0.7rem; color: #D4AF37; text-decoration: none;">View all</a>
+
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 hidden sm:flex">
+                        <div class="text-right">
+                            <p id="userShortName" class="text-sm font-semibold xavier-navy">Admin</p>
+                            <p id="userFullEmail" class="text-xs text-slate-500 truncate max-w-[200px]">email@xu.edu.ph</p>
+                        </div>
+                        <div id="userAvatar" class="w-9 h-9 rounded-full bg-xavier-navy flex items-center justify-center text-white font-semibold shadow-md">
+                            A
+                        </div>
+                    </div>
+
+                    <div class="relative hidden sm:block">
+                        <button id="notificationBell" aria-label="Notifications" class="relative p-2 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span id="notificationBadge" class="absolute top-0 right-0 bg-rose-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                        </button>
+                        <div id="notificationDropdown" class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-100 hidden z-50">
+                            <div class="p-4 border-b border-slate-100 bg-slate-50">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h6 class="text-xs font-semibold xavier-navy uppercase tracking-wider"><i class="fas fa-bell" style="color:#A87D2A;margin-right:6px;"></i>Notifications</h6>
+                                    <button id="markAllReadBtn" class="text-xs text-slate-500 hover:text-xavier-navy">Mark all read</button>
+                                </div>
+                                <div id="notificationList" class="max-h-64 overflow-y-auto space-y-2"></div>
+                                <div class="pt-3 border-t border-slate-100">
+                                    <a href="#" id="viewAllNotifications" class="text-xs text-xavier-gold hover:underline">View all</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
                 </div>
             </div>
         </div>
-        
-        <button id="logoutBtn" class="logout-nav">
-            <i class="fas fa-sign-out-alt"></i> Logout
+    </nav>
+
+    <div class="flex flex-1">
+        <!-- Sidebar (hidden on mobile) -->
+                <aside id="adminSidebar" class="fixed left-4 top-[4.5rem] z-40 w-72 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl transition-all duration-300 ease-in-out overflow-hidden" style="transform:translateY(-12px);opacity:0;pointer-events:none;">
+    <nav class="p-3 flex flex-col gap-1">
+        <p class="px-3 pt-1 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-[0.14em]">Menu</p>
+        <a href="#" id="navDashboard" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl w-full bg-xavier-navy text-white font-medium shadow-sm transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0"><i class="fas fa-chart-pie text-sm"></i></span>
+            Dashboard
+        </a>
+        <a href="#" id="navReviewers" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-slate-600 hover:bg-slate-100 hover:text-xavier-navy font-medium transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0"><i class="fas fa-users text-sm"></i></span>
+            Reviewers
+        </a>
+        <a href="#" id="navGrants" class="sidebar-link flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-slate-600 hover:bg-slate-100 hover:text-xavier-navy font-medium transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0"><i class="fas fa-tag text-sm"></i></span>
+            Grants &amp; Awards
+        </a>
+        <button id="superuserSettingsBtn" class="hidden w-full items-center gap-3 px-3 py-2.5 rounded-xl text-rose-600 bg-rose-50 hover:bg-rose-100 font-medium transition-colors" style="text-align:left;">
+            <span class="w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center flex-shrink-0"><i class="fas fa-shield-alt text-sm"></i></span>
+            Admin Settings
         </button>
+    </nav>
+</aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 sm:p-8 lg:p-10">
+            <div class="max-w-7xl mx-auto" id="mainContent"></div>
+        </main>
     </div>
-</div>
-<div class="main-content" id="mainContent"></div>
-<footer><i class="fas fa-scroll"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</footer>
+
+    <footer style="border-top:none;" class="mt-auto px-4 py-4 text-center">
+        <p class="text-[10px] text-slate-400"><i class="fas fa-scroll mr-1 text-xavier-gold"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</p>
+    </footer>
+
 
 <script>
-const API_URL = 'https://kuro-api-m4mb.onrender.com';
-const ALL_GRANTS = ["INSTITUTIONAL RESEARCH (IR) AWARD", "MIGUEL BERNAD HUMANITIES RESEARCH (MBHR) AWARD", "MINDANAO RESEARCH (MR) AWARD", "MATTEO RICCI RESEARCH (MRR) AWARD", "Publication Award", "Madigan Award", "Kinaadman Student Research Award (KSRA)"];
+const API_URL = (window.KURO_CONFIG && window.KURO_CONFIG.API_BASE) || 'https://kuro-api-m4mb.onrender.com';
+// Grants loaded dynamically from API (populated on dashboard load)
+let ALL_GRANTS = [];
+let ALL_GRANTS_LOADED = false;
+
+async function loadAllGrants() {
+    if (ALL_GRANTS_LOADED) return ALL_GRANTS;
+    try {
+        const grants = await KURO_API.getGrants();
+        ALL_GRANTS = grants
+            .filter(g => g.isActive !== false)
+            .map(g => g.grantName)
+            .sort();
+        // Fallback to defaults if API returns nothing
+        if (ALL_GRANTS.length === 0) {
+            ALL_GRANTS = ["INSTITUTIONAL RESEARCH (IR) AWARD", "MIGUEL BERNAD HUMANITIES RESEARCH (MBHR) AWARD", "MINDANAO RESEARCH (MR) AWARD", "MATTEO RICCI RESEARCH (MRR) AWARD", "Kinaadman Student Research Award (KSRA)"];
+        }
+        ALL_GRANTS_LOADED = true;
+    } catch (error) {
+        console.warn('Failed to load grants from API, using defaults:', error);
+        ALL_GRANTS = ["INSTITUTIONAL RESEARCH (IR) AWARD", "MIGUEL BERNAD HUMANITIES RESEARCH (MBHR) AWARD", "MINDANAO RESEARCH (MR) AWARD", "MATTEO RICCI RESEARCH (MRR) AWARD", "Kinaadman Student Research Award (KSRA)"];
+        ALL_GRANTS_LOADED = true;
+    }
+    return ALL_GRANTS;
+}
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// TEMP DEV BYPASS — REMOVE when Google auth is configured: seed a demo super admin so this page opens without signing in.
+(function seedDevUser() {
+    if (!window.KURO_CONFIG || !window.KURO_CONFIG.DEV) return;
+    const demo = { name: 'Dev Admin', email: '200520181@my.xu.edu.ph', picture: null, role: 'admin', isAdmin: true, isSuperAdmin: true };
+    try {
+        const raw = sessionStorage.getItem('kuro_user');
+        const u = raw ? JSON.parse(raw) : null;
+        if (!u || !(u.role === 'admin' || u.email === '200520181@my.xu.edu.ph')) {
+            sessionStorage.setItem('kuro_user', JSON.stringify(demo));
+        }
+    } catch (e) { sessionStorage.setItem('kuro_user', JSON.stringify(demo)); }
+})();
 
 // Get current user
 const userData = sessionStorage.getItem('kuro_user');
@@ -1477,7 +1689,7 @@ try {
 
 // Set user info
 document.getElementById('userShortName').innerText = currentUser.name?.split(' ')[0] || 'Admin';
-document.getElementById('userFullName').innerText = currentUser.name || 'Admin User';
+const adminFullNameEl = document.getElementById('userFullName'); if (adminFullNameEl) adminFullNameEl.innerText = currentUser.name || 'Admin User';
 document.getElementById('userFullEmail').innerText = currentUser.email;
 document.getElementById('userAvatar').innerHTML = `<span class="avatar-initial">${(currentUser.name?.charAt(0) || 'A').toUpperCase()}</span>`;
 document.getElementById('userAvatar').classList.add('has-initial');
@@ -1488,7 +1700,7 @@ function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>
 function showToast(message, type = 'success') {
     const toast = document.createElement('div');
     toast.className = `toast-notification ${type}`;
-    toast.innerHTML = `<div class="toast-content"><div class="toast-icon">${type === 'success' ? '✅' : '❌'}</div><div class="toast-message">${message}</div><button class="toast-close">&times;</button></div>`;
+    toast.innerHTML = `<div class="toast-content"><div class="toast-icon">${type === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-times-circle"></i>'}</div><div class="toast-message">${message}</div><button class="toast-close">&times;</button></div>`;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 4000);
     toast.querySelector('.toast-close')?.addEventListener('click', () => toast.remove());
@@ -1544,6 +1756,16 @@ async function updateNotificationBadge() {
     } catch (error) { console.error('Failed to update badge:', error); }
 }
 
+const NOTIF_ICON_MAP = { '✅': 'fa-check-circle', '❌': 'fa-times-circle', '⏳': 'fa-clock', '⏰': 'fa-clock', '📋': 'fa-clipboard-list', '📧': 'fa-envelope', '🔔': 'fa-bell', '🎉': 'fa-trophy', '↩️': 'fa-undo-alt', '🔄': 'fa-sync-alt', '📄': 'fa-file-alt', '📝': 'fa-pen', '🔍': 'fa-search', '⭐': 'fa-star' };
+function notifIconHtml(icon, color) {
+    const key = (icon || '🔔').trim();
+    const cls = NOTIF_ICON_MAP[key];
+    if (cls) return '<i class="fas ' + cls + '" style="color:' + (color || '#0B2B4F') + ';"></i>';
+    return escapeHtml ? escapeHtml(key) : key;
+}
+function cleanNotifTitle(t) {
+    return (t || '').replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '');
+}
 async function renderNotificationDropdown() {
     try {
         const notifications = await KURO_API.getNotifications(currentUser.email);
@@ -1557,9 +1779,9 @@ async function renderNotificationDropdown() {
         notifications.slice(0, 10).forEach(notif => {
             html += `<div class="notification-item ${!notif.isRead ? 'unread' : ''}" data-id="${notif._id}" data-app-id="${notif.appId || ''}">
                 <div style="display: flex; gap: 0.8rem; align-items: flex-start;">
-                    <div class="notification-icon" style="background: ${notif.color}20;"><span>${notif.icon}</span></div>
+                    <div class="notification-icon" style="background: ${notif.color}20;"><span>${notifIconHtml(notif.icon, notif.color)}</span></div>
                     <div class="notification-content">
-                        <div class="notification-title">${escapeHtml(notif.title)}</div>
+                        <div class="notification-title">${escapeHtml(cleanNotifTitle(notif.title))}</div>
                         <div class="notification-message">${escapeHtml(notif.message)}</div>
                         <div class="notification-time">${getTimeAgo(notif.createdAt)}</div>
                     </div>
@@ -1608,7 +1830,7 @@ async function getAllApplications() {
     try {
         // Use the existing admin applications endpoint (not metadata)
         const applications = await KURO_API.getAdminApplications();
-        console.log(`✅ Loaded ${applications.length} applications`);
+        console.log(` Loaded ${applications.length} applications`);
         return applications;
     } catch (error) {
         console.error('Failed to load applications:', error);
@@ -1736,6 +1958,23 @@ async function getStats() {
     }
 }
 
+async function getAnalytics() {
+    const userEmail = getCurrentUserEmail();
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const response = await fetch(`${API_URL}/api/admin/analytics?userEmail=${encodeURIComponent(userEmail)}`, {
+            signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!response.ok) return null;
+        return await response.json();
+    } catch (error) {
+        console.warn('Analytics endpoint not available, falling back to client-side data');
+        return null;
+    }
+}
+
 // Role management
 let checkerRoles = { check1: '', check2: '', check3: '' };
 async function loadCheckerRoles() {
@@ -1783,14 +2022,18 @@ async function renderDashboard() {
     `;
     
     try {
+        // Load grants first so filters/charts have data
+        await loadAllGrants();
+        
         // Run ALL API calls in PARALLEL (not sequential)
         console.time('Dashboard Load Time');
         
-        const [allApps, checkerRolesData, notifications, statsData] = await Promise.all([
+        const [allApps, checkerRolesData, notifications, statsData, analyticsData] = await Promise.all([
             getAllApplications(),
             getCheckerRoles(),
             getNotifications(),
-            getStats()
+            getStats(),
+            getAnalytics()
         ]);
         
         console.timeEnd('Dashboard Load Time');
@@ -1813,37 +2056,70 @@ async function renderDashboard() {
         const roleLabel = isSuperAdmin ? 'Super Admin · Full access' : (userRole ? `${userRole.toUpperCase()} Reviewer` : 'View Only');
         
         let html = `<div class="dashboard-container">
-            <div class="welcome-header">
-                <div class="greeting">Welcome back, ${currentUser.name?.split(' ')[0] || 'Admin'}</div>
-                <div class="role-chip"><i class="fas ${isSuperAdmin ? 'fa-crown' : 'fa-user-tag'}"></i> ${roleLabel}</div>
-            </div>
-            <div class="stats-grid">
-                <div class="stat-card-new"><div class="stat-left"><h3>Total applications</h3><div class="stat-number">${total}</div><div class="stat-trend"><i class="fas fa-arrow-up"></i> All time</div></div><div class="stat-icon-new"><i class="fas fa-file-alt"></i></div></div>
-                <div class="stat-card-new"><div class="stat-left"><h3>Pending review</h3><div class="stat-number">${pending}</div><div class="stat-trend">Check 1: ${allApps.filter(a => a.status === 'Pending Eligibility Check').length} | Check 2: ${allApps.filter(a => a.status === 'Pending Secondary Check').length} | Check 3: ${allApps.filter(a => a.status === 'Pending Final Check').length}</div></div><div class="stat-icon-new"><i class="fas fa-hourglass-half"></i></div></div>
-                <div class="stat-card-new"><div class="stat-left"><h3>Approved</h3><div class="stat-number">${approved}</div><div class="stat-trend">Completion ${completionRate}%</div></div><div class="stat-icon-new"><i class="fas fa-check-circle"></i></div></div>
-                <div class="stat-card-new"><div class="stat-left"><h3>Returned</h3><div class="stat-number">${returned}</div><div class="stat-trend">Needs revision</div></div><div class="stat-icon-new"><i class="fas fa-undo-alt"></i></div></div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-6">
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-[#0B2B4F] text-white flex items-center justify-center text-lg font-bold flex-shrink-0">${(currentUser.name?.charAt(0) || 'A').toUpperCase()}</div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-500 font-medium">Welcome back</p>
+                        <h1 class="text-xl font-bold text-[#0B2B4F] tracking-tight leading-tight truncate" style="font-family:Poppins,sans-serif">${currentUser.name || 'Admin'}</h1>
+                        <p class="text-[11px] text-slate-400 truncate">${currentUser.email || ''}</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[#0B2B4F] text-[11px] font-semibold sm:ml-auto"><i class="fas ${isSuperAdmin ? 'fa-crown' : 'fa-user-tag'} text-[#A87D2A]"></i> ${roleLabel}</span>
+                </div>
+                <div class="border-t border-slate-100 mt-5 pt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Total Applications</p><p class="text-3xl font-bold text-[#0B2B4F] mt-1">${total}</p><p class="text-[11px] text-slate-400 mt-1"><i class="fas fa-arrow-up mr-1"></i>All time</p></div>
+                        <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-file-alt"></i></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Pending Review</p><p class="text-3xl font-bold text-[#0B2B4F] mt-1">${pending}</p><p class="text-[11px] text-slate-400 mt-1">Check 1: ${allApps.filter(a => a.status === 'Pending Eligibility Check').length} | Check 2: ${allApps.filter(a => a.status === 'Pending Secondary Check').length} | Check 3: ${allApps.filter(a => a.status === 'Pending Final Check').length}</p></div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-hourglass-half"></i></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Approved</p><p class="text-3xl font-bold text-[#0B2B4F] mt-1">${approved}</p><p class="text-[11px] text-slate-400 mt-1">Completion ${completionRate}%</p></div>
+                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-check-circle"></i></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Returned</p><p class="text-3xl font-bold text-[#0B2B4F] mt-1">${returned}</p><p class="text-[11px] text-slate-400 mt-1">Needs revision</p></div>
+                        <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-undo-alt"></i></div>
+                    </div>
+                </div>
             </div>
             <div class="progress-modern"><div class="progress-header"><span><i class="fas fa-chart-simple"></i> Overall completion rate</span><span>${completionRate}% (${approved}/${total} approved)</span></div><div class="progress-track"><div class="progress-fill" style="width:${completionRate}%"></div></div></div>
             <div class="charts-grid">
-                <div class="chart-card"><div class="chart-title"><span><i class="fas fa-chart-line"></i> Applications by Month</span><span class="chart-badge">${new Date().getFullYear()}</span></div><div class="chart-container-sm"><canvas id="trendChart"></canvas></div></div>
-                <div class="chart-card"><div class="chart-title"><span><i class="fas fa-chart-pie"></i> Status Distribution</span><span class="chart-badge">Total: ${total}</span></div><div class="chart-container-sm"><canvas id="statusChart"></canvas></div></div>
-                <div class="chart-card"><div class="chart-title"><span><i class="fas fa-chart-bar"></i> Applications by Grant</span><span class="chart-badge">${ALL_GRANTS.length} Grants</span></div><div class="chart-container-sm"><canvas id="grantChart"></canvas></div></div>
-                <div class="chart-card"><div class="chart-title"><span><i class="fas fa-chart-simple"></i> Grants Breakdown</span><span class="chart-badge">Distribution</span></div><div class="chart-container-sm"><canvas id="grantsBreakdownChart"></canvas></div></div>
+                <div class="chart-card"><div class="chart-title"><span><i class="fas fa-chart-line"></i> Applicant Flow</span><span class="chart-badge">${new Date().getFullYear()} · submitted vs approved</span></div><div class="chart-container-sm"><canvas id="trendChart"></canvas></div></div>
+                <div class="chart-card"><div class="chart-title"><span><i class="fas fa-hourglass-half"></i> Review Backlog by Stage</span><span class="chart-badge">${pending} pending</span></div><div class="chart-container-sm"><canvas id="statusChart"></canvas></div></div>
+                <div class="chart-card"><div class="chart-title"><span><i class="fas fa-chart-bar"></i> Grant Utilization</span><span class="chart-badge">Requested vs approved (Php)</span></div><div class="chart-container-sm"><canvas id="grantChart"></canvas></div><div id="utilizationNote" class="text-[11px] text-slate-400 mt-2"></div></div>
+                <div class="chart-card"><div class="chart-title"><span><i class="fas fa-bell"></i> Needs Attention</span><span class="chart-badge" id="needsAttentionBadge">—</span></div><div id="needsAttentionList"></div><p id="studentSummaryLine" class="text-[11px] text-slate-400 mt-3"></p></div>
             </div>
-            <div class="filter-bar-new">
-                <div class="filter-badge"><i class="fas fa-tag"></i> <select id="grantFilter"><option value="all">All Grants</option>${ALL_GRANTS.map(g => `<option value="${g}">${g.substring(0, 25)}</option>`).join('')}</select></div>
-                <div class="filter-badge"><i class="fas fa-flag-checkered"></i> <select id="statusFilter"><option value="all">All Status</option><option value="Pending Eligibility Check">🔍 Check 1</option><option value="Pending Secondary Check">📋 Check 2</option><option value="Pending Final Check">✅ Check 3</option><option value="Approved">🎉 Approved</option><option value="Returned">↩️ Returned</option></select></div>
-                <div class="filter-badge"><i class="fas fa-file-pdf"></i> <select id="cvFilter"><option value="all">CV Status</option><option value="pending">⏳ Pending</option><option value="eligible">✅ Eligible</option><option value="ineligible">❌ Ineligible</option><option value="missing">📄 Missing</option></select></div>
-                <div class="search-wrapper"><i class="fas fa-search"></i><input type="text" id="searchFilter" placeholder="Search by title or applicant..."></div>
-                <div class="filter-badge" style="background:var(--gold); color:var(--primary);"><i class="fas fa-sliders-h"></i> Advanced filters</div>
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-6 flex flex-wrap items-center gap-3">
+                <div class="relative">
+                    <i class="fas fa-tag absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none z-10"></i>
+                    <select id="grantFilter" class="pl-9 pr-8 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="all">All Grants</option>${ALL_GRANTS.map(g => `<option value="${g}">${g.substring(0, 25)}</option>`).join('')}</select>
+                </div>
+                <div class="relative">
+                    <i class="fas fa-flag-checkered absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none z-10"></i>
+                    <select id="statusFilter" class="pl-9 pr-8 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="all">All Status</option><option value="Pending Eligibility Check">Check 1</option><option value="Pending Secondary Check">Check 2</option><option value="Pending Final Check">Check 3</option><option value="Approved">Approved</option><option value="Returned">Returned</option></select>
+                </div>
+                <div class="relative">
+                    <i class="fas fa-file-pdf absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none z-10"></i>
+                    <select id="cvFilter" class="pl-9 pr-8 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="all">CV Status</option><option value="pending">Pending</option><option value="eligible">Eligible</option><option value="ineligible">Ineligible</option><option value="missing">Missing</option></select>
+                </div>
+                <div class="relative flex-1 min-w-[220px]">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none z-10"></i>
+                    <input type="text" id="searchFilter" placeholder="Search by title or applicant..." class="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+                </div>
             </div>
-            <div class="apps-section"><h3><i class="fas fa-list-ul"></i> Research Applications <span style="font-size:0.8rem; background:#EFF3F8; padding:0.2rem 0.6rem; border-radius:40px;">${total} total</span></h3><div id="applicationsList"></div><div id="paginationControls"></div></div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mt-6">
+                <div class="flex items-center gap-2 mb-4"><h3 class="text-lg font-bold text-[#0B2B4F]" style="font-family:Poppins,sans-serif"><i class="fas fa-list-ul text-[#A87D2A] mr-2"></i>Research Applications</h3><span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-semibold">${total} total</span></div>
+                <div id="applicationsList"></div><div id="paginationControls"></div>
+            </div>
         </div>`;
         
         document.getElementById('mainContent').innerHTML = html;
         
         // Render charts (same as before)
-        renderCharts(monthlyData, pending, approved, returned, grantData);
+        renderCharts(monthlyData, pending, approved, returned, grantData, analyticsData, allApps);
         
         // Render applications
         renderApplicationsListWithPagination(allApps);
@@ -1865,66 +2141,126 @@ async function renderDashboard() {
 }
 
 // Helper functions for charts
-function renderCharts(monthlyData, pending, approved, returned, grantData) {
-    // Chart 1: Monthly Trends
-    const trendCtx = document.getElementById('trendChart')?.getContext('2d');
-    if (trendCtx) {
-        new Chart(trendCtx, {
-            type: 'line',
-            data: {
-                labels: MONTHS,
-                datasets: [{
-                    label: 'Applications',
-                    data: monthlyData,
-                    borderColor: '#0B2B4F',
-                    backgroundColor: 'rgba(11, 43, 79, 0.05)',
-                    borderWidth: 2,
-                    pointBackgroundColor: '#C9A03D',
-                    fill: true,
-                    tension: 0.3
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-        });
+function renderCharts(monthlyData, pending, approved, returned, grantData, analyticsData, allApps) {
+    if (window._kuroAdminCharts) {
+        window._kuroAdminCharts.forEach(c => { try { c.destroy(); } catch (e) { /* already gone */ } });
     }
-    
-    // Chart 2: Status Distribution
-    const statusCtx = document.getElementById('statusChart')?.getContext('2d');
-    if (statusCtx) {
-        new Chart(statusCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Pending Check', 'Approved', 'Returned'],
-                datasets: [{ data: [pending, approved, returned], backgroundColor: ['#F59E0B', '#10B981', '#EF4444'], borderWidth: 0 }]
-            },
-            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 9 } } } }, cutout: '65%' }
+    window._kuroAdminCharts = [];
+
+    const fmtPhp = v => 'Php ' + Number(v || 0).toLocaleString('en-PH');
+    const makeChart = (id, config) => {
+        const ctx = document.getElementById(id)?.getContext('2d');
+        if (!ctx) return;
+        window._kuroAdminCharts.push(new Chart(ctx, config));
+    };
+
+    let analytics = analyticsData;
+    if (!analytics) {
+        // Fallback: compute the same shapes client-side from the loaded list.
+        const year = new Date().getFullYear();
+        const submitted = new Array(12).fill(0), approvedM = new Array(12).fill(0);
+        const list = allApps || [];
+        list.forEach(a => {
+            const d = new Date(a.submittedDate);
+            if (!isNaN(d) && d.getFullYear() === year) submitted[d.getMonth()]++;
+            if (a.status === 'Approved') {
+                const ad = new Date(a.approvedAt || a.updatedAt || a.submittedDate);
+                if (!isNaN(ad) && ad.getFullYear() === year) approvedM[ad.getMonth()]++;
+            }
         });
+        const stageOf = s => list.filter(a => a.status === s).length;
+        const grantsMap = {};
+        list.forEach(a => {
+            const k = a.grantTitle || 'Unassigned';
+            if (!grantsMap[k]) grantsMap[k] = { grantTitle: k, count: 0, requested: 0, approvedBudget: 0, approvedCount: 0, budgetCap: null, utilizationPct: null };
+            const r = grantsMap[k];
+            r.count++;
+            const amt = (a.budgetItems || []).reduce((sum, i) => sum + (Number(i.unitCost) || 0) * (Number(i.qty) || 0), 0);
+            r.requested += amt;
+            if (a.status === 'Approved') { r.approvedBudget += amt; r.approvedCount++; }
+        });
+        analytics = {
+            flow: { year, labels: MONTHS, submitted, approved: approvedM },
+            backlog: {
+                stages: [
+                    { status: 'Awaiting Signatures', label: 'Awaiting Signatures', count: stageOf('Awaiting Signatures') },
+                    { status: 'Pending Eligibility Check', label: 'Check 1 · Eligibility', count: stageOf('Pending Eligibility Check') },
+                    { status: 'Pending Secondary Check', label: 'Check 2 · Secondary', count: stageOf('Pending Secondary Check') },
+                    { status: 'Pending Final Check', label: 'Check 3 · Final', count: stageOf('Pending Final Check') }
+                ],
+                aging: {}
+            },
+            grants: Object.values(grantsMap),
+            needsAttention: [],
+            needsAttentionCount: 0,
+            students: { total: 0, underReview: 0, approved: 0, returned: 0 }
+        };
     }
-    
-    // Chart 3: Grant Distribution
-    const grantCtx = document.getElementById('grantChart')?.getContext('2d');
-    if (grantCtx) {
-        new Chart(grantCtx, {
-            type: 'bar',
-            data: {
-                labels: ALL_GRANTS.map(g => g.substring(0, 12)),
-                datasets: [{ label: 'Applications', data: grantData, backgroundColor: '#0B2B4F', borderRadius: 6, barPercentage: 0.7 }]
-            },
-            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true }, x: { ticks: { font: { size: 9 }, rotation: -15 } } } }
-        });
+
+    // Chart 1: Applicant flow — submitted (bars) vs approved (line) per month
+    makeChart('trendChart', {
+        type: 'bar',
+        data: {
+            labels: analytics.flow.labels,
+            datasets: [
+                { label: 'Submitted', data: analytics.flow.submitted, backgroundColor: 'rgba(11, 43, 79, 0.85)', borderRadius: 5, barPercentage: 0.7 },
+                { type: 'line', label: 'Approved', data: analytics.flow.approved, borderColor: '#2E7D64', backgroundColor: '#2E7D64', borderWidth: 2, pointBackgroundColor: '#C9A03D', tension: 0.3 }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 12 } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    // Chart 2: Review backlog by stage
+    const stageLabelsShort = { 'Awaiting Signatures': 'Awaiting Signatures', 'Pending Eligibility Check': 'Check 1', 'Pending Secondary Check': 'Check 2', 'Pending Final Check': 'Check 3' };
+    makeChart('statusChart', {
+        type: 'bar',
+        data: {
+            labels: analytics.backlog.stages.map(s => stageLabelsShort[s.status] || s.label),
+            datasets: [{ label: 'Applications', data: analytics.backlog.stages.map(s => s.count), backgroundColor: ['#7FB3D5', '#E3B341', '#C9A03D', '#0B2B4F'], borderRadius: 6, barPercentage: 0.65 }]
+        },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y} application(s)` } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { ticks: { font: { size: 10 } } } } }
+    });
+
+    // Chart 3: Grant utilization — requested vs approved budget (Php)
+    const gRows = analytics.grants || [];
+    makeChart('grantChart', {
+        type: 'bar',
+        data: {
+            labels: gRows.map(g => g.grantCode || (g.grantTitle || '').substring(0, 14)),
+            datasets: [
+                { label: 'Requested', data: gRows.map(g => g.requested), backgroundColor: 'rgba(11, 43, 79, 0.75)', borderRadius: 5 },
+                { label: 'Approved', data: gRows.map(g => g.approvedBudget), backgroundColor: '#C9A03D', borderRadius: 5 }
+            ]
+        },
+        options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 12 } }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmtPhp(c.parsed.x)}` } } },
+            scales: { x: { beginAtZero: true, ticks: { callback: v => 'Php ' + (v >= 1000000 ? (v / 1000000) + 'M' : (v >= 1000 ? (v / 1000) + 'k' : v)), font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } }
+        }
+    });
+    const utilNote = document.getElementById('utilizationNote');
+    if (utilNote) {
+        const withCap = gRows.filter(g => g.budgetCap);
+        const parts = withCap.map(g => `${g.grantCode || g.grantTitle} ${g.utilizationPct}% of ${fmtPhp(g.budgetCap)} allocation`);
+        const unset = gRows.length - withCap.length;
+        utilNote.textContent = (parts.join(' · ') || 'No allocations set yet') + (unset > 0 ? ` · ${unset} grant(s) without allocation (requested vs approved shown).` : '.');
     }
-    
-    // Chart 4: Grants Breakdown
-    const breakdownCtx = document.getElementById('grantsBreakdownChart')?.getContext('2d');
-    if (breakdownCtx) {
-        new Chart(breakdownCtx, {
-            type: 'bar',
-            data: {
-                labels: ALL_GRANTS.map(g => g.substring(0, 15)),
-                datasets: [{ label: 'Applications', data: grantData, backgroundColor: ['#0B2B4F', '#C9A03D', '#2E7D64', '#8B5CF6', '#F59E0B', '#EF4444', '#10B981'], borderRadius: 6 }]
-            },
-            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true }, y: { ticks: { font: { size: 9 } } } } }
-        });
+
+    // Panel 4: Needs attention (HTML list, not a chart)
+    const badgeEl = document.getElementById('needsAttentionBadge');
+    if (badgeEl) badgeEl.textContent = analytics.needsAttentionCount != null ? String(analytics.needsAttentionCount) : String((analytics.needsAttention || []).length);
+    const listEl = document.getElementById('needsAttentionList');
+    if (listEl) {
+        const items = analytics.needsAttention || [];
+        if (!items.length) {
+            listEl.innerHTML = `<div class="flex items-center gap-2 text-sm text-slate-500 py-4"><i class="fas fa-check-circle text-emerald-500"></i> All caught up — no stale reviews, unsigned applications, or missing CVs flagged.</div>`;
+        } else {
+            listEl.innerHTML = `<ul class="divide-y divide-slate-100">${items.map(n => `<li class="py-2.5 flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(n.proposalTitle || 'Untitled')}</p><p class="text-[11px] text-slate-500">${escapeHtml(n.reason)} · ${escapeHtml(n.grantTitle || '')}</p></div><span class="flex-shrink-0 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${n.days >= 14 ? 'bg-rose-100 text-rose-700 border-rose-200' : 'bg-amber-100 text-amber-700 border-amber-200'}">${n.days}d</span></li>`).join('')}</ul>`;
+        }
+    }
+    const stuEl = document.getElementById('studentSummaryLine');
+    if (stuEl && analytics.students && analytics.students.total > 0) {
+        stuEl.textContent = `${analytics.students.total} student award application(s) in the portal (${analytics.students.underReview} under review · ${analytics.students.approved} awarded · ${analytics.students.returned} returned).`;
     }
 }
 
@@ -2845,10 +3181,10 @@ function renderCVReviewContent(app) {
     
     function getCVStatusText(status) {
         switch(status) {
-            case 'eligible': return '✅ Eligible';
-            case 'ineligible': return '❌ Ineligible';
-            case 'pending': return '⏳ Pending';
-            default: return '📄 Missing';
+            case 'eligible': return 'Eligible';
+            case 'ineligible': return 'Ineligible';
+            case 'pending': return 'Pending';
+            default: return 'Missing';
         }
     }
     
@@ -2897,9 +3233,9 @@ function renderCVReviewContent(app) {
                 <div class="cv-filename">${escapeHtml(app.piCVName || 'No CV uploaded')}</div>
                 <div class="cv-file-actions">
                     <select class="cv-status-change cv-select" data-type="pi" data-idx="0" data-old-status="${app.piCVStatus || 'pending'}">
-                        <option value="pending" ${app.piCVStatus === 'pending' ? 'selected' : ''}>⏳ Pending</option>
-                        <option value="eligible" ${app.piCVStatus === 'eligible' ? 'selected' : ''}>✅ Eligible</option>
-                        <option value="ineligible" ${app.piCVStatus === 'ineligible' ? 'selected' : ''}>❌ Ineligible</option>
+                        <option value="pending" ${app.piCVStatus === 'pending' ? 'selected' : ''}>Pending</option>
+                        <option value="eligible" ${app.piCVStatus === 'eligible' ? 'selected' : ''}>Eligible</option>
+                        <option value="ineligible" ${app.piCVStatus === 'ineligible' ? 'selected' : ''}>Ineligible</option>
                     </select>
                     ${app.piCVName ? `<button class="cv-view-btn" data-type="pi" data-idx="0" data-cv-name="${escapeHtml(app.piCVName)}"><i class="fas fa-eye"></i> View CV</button>` : ''}
                 </div>
@@ -2940,9 +3276,9 @@ function renderCVReviewContent(app) {
                         <div class="cv-file-actions">
                             ${hasCV ? `
                                 <select class="cv-status-change cv-select" data-type="team" data-idx="${i}" data-old-status="${cv?.status || 'pending'}">
-                                    <option value="pending" ${cv?.status === 'pending' ? 'selected' : ''}>⏳ Pending</option>
-                                    <option value="eligible" ${cv?.status === 'eligible' ? 'selected' : ''}>✅ Eligible</option>
-                                    <option value="ineligible" ${cv?.status === 'ineligible' ? 'selected' : ''}>❌ Ineligible</option>
+                                    <option value="pending" ${cv?.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="eligible" ${cv?.status === 'eligible' ? 'selected' : ''}>Eligible</option>
+                                    <option value="ineligible" ${cv?.status === 'ineligible' ? 'selected' : ''}>Ineligible</option>
                                 </select>
                                 <button class="cv-view-btn" data-type="team" data-idx="${i}" data-cv-name="${escapeHtml(cv.name)}"><i class="fas fa-eye"></i> View CV</button>
                             ` : ''}
@@ -3124,9 +3460,9 @@ function renderCheckStagesContent(app) {
     const progressPercent = (completedCount / 3) * 100;
     
     const stages = [
-        { num: 1, name: 'Eligibility Review', status: 'Pending Eligibility Check', checker: 'Check 1', icon: '🔍', description: 'CV verification & eligibility check' },
-        { num: 2, name: 'Secondary Review', status: 'Pending Secondary Check', checker: 'Check 2', icon: '📋', description: 'Technical & methodology review' },
-        { num: 3, name: 'Final Review', status: 'Pending Final Check', checker: 'Check 3', icon: '⭐', description: 'Final approval & external reviewers' }
+        { num: 1, name: 'Eligibility Review', status: 'Pending Eligibility Check', checker: 'Check 1', icon: '<i class="fas fa-search"></i>', description: 'CV verification & eligibility check' },
+        { num: 2, name: 'Secondary Review', status: 'Pending Secondary Check', checker: 'Check 2', icon: '<i class="fas fa-clipboard-list"></i>', description: 'Technical & methodology review' },
+        { num: 3, name: 'Final Review', status: 'Pending Final Check', checker: 'Check 3', icon: '<i class="fas fa-star"></i>', description: 'Final approval & external reviewers' }
     ];
     
     let html = `
@@ -3159,7 +3495,7 @@ function renderCheckStagesContent(app) {
                 <div class="stage-label">${stage.checker}</div>
                 <div class="stage-label" style="font-size: 0.7rem;">${stage.name}</div>
                 <div class="stage-status">
-                    ${isCompleted ? '✅ Completed' : (isCurrent ? '🔄 In Progress' : '⏳ Pending')}
+                    ${isCompleted ? '<i class="fas fa-check-circle" style="color:#059669;margin-right:4px;"></i>Completed' : (isCurrent ? '<i class="fas fa-sync-alt" style="color:#D97706;margin-right:4px;"></i>In Progress' : '<i class="fas fa-clock" style="color:#D97706;margin-right:4px;"></i>Pending')}
                 </div>
             </div>
         `;
@@ -3187,7 +3523,7 @@ function renderCheckStagesContent(app) {
                 <i class="fas fa-search"></i>
                 <h3>Check 1: Eligibility Review</h3>
                 <span class="signature-status ${isCheck1Completed ? 'signed' : (isCheck1Current ? 'current' : 'pending')}" style="${isCheck1Current ? 'background:#cce5ff;color:#004085;' : ''}">
-                    ${isCheck1Completed ? '✅ Completed' : (isCheck1Current ? '🔄 In Progress' : '⏳ Pending')}
+                    ${isCheck1Completed ? '<i class="fas fa-check-circle" style="color:#059669;margin-right:4px;"></i>Completed' : (isCheck1Current ? '<i class="fas fa-sync-alt" style="color:#D97706;margin-right:4px;"></i>In Progress' : '<i class="fas fa-clock" style="color:#D97706;margin-right:4px;"></i>Pending')}
                 </span>
             </div>
             <div class="improved-section-content">
@@ -3217,7 +3553,7 @@ function renderCheckStagesContent(app) {
                         <button class="btn-sm reset-check1" data-app-id="${app.id}" style="background: #e74c3c; color: white;">
                             <i class="fas fa-undo-alt"></i> Reset Check 1 (Reopen Eligibility Review)
                         </button>
-                        <small style="display: block; margin-top: 0.3rem; color: #999;">⚠️ This will reset Check 1, Check 2, Check 3, and remove external reviewers</small>
+                        <small style="display: block; margin-top: 0.3rem; color: #999;"><i class="fas fa-exclamation-triangle" style="color:#D97706;margin-right:4px;"></i>This will reset Check 1, Check 2, Check 3, and remove external reviewers</small>
                     </div>
                 ` : ''}
             </div>
@@ -3235,7 +3571,7 @@ function renderCheckStagesContent(app) {
                 <i class="fas fa-clipboard-list"></i>
                 <h3>Check 2: Secondary Review</h3>
                 <span class="signature-status ${isCheck2Completed ? 'signed' : (isCheck2Current ? 'current' : 'pending')}" style="${isCheck2Current ? 'background:#cce5ff;color:#004085;' : ''}">
-                    ${isCheck2Completed ? '✅ Completed' : (isCheck2Current ? '🔄 In Progress' : '⏳ Pending')}
+                    ${isCheck2Completed ? '<i class="fas fa-check-circle" style="color:#059669;margin-right:4px;"></i>Completed' : (isCheck2Current ? '<i class="fas fa-sync-alt" style="color:#D97706;margin-right:4px;"></i>In Progress' : '<i class="fas fa-clock" style="color:#D97706;margin-right:4px;"></i>Pending')}
                 </span>
             </div>
             <div class="improved-section-content">
@@ -3265,7 +3601,7 @@ function renderCheckStagesContent(app) {
                         <button class="btn-sm reset-check2" data-app-id="${app.id}" style="background: #e74c3c; color: white;">
                             <i class="fas fa-undo-alt"></i> Reset Check 2 (Reopen Secondary Review)
                         </button>
-                        <small style="display: block; margin-top: 0.3rem; color: #999;">⚠️ This will reset Check 2 and Check 3</small>
+                        <small style="display: block; margin-top: 0.3rem; color: #999;"><i class="fas fa-exclamation-triangle" style="color:#D97706;margin-right:4px;"></i>This will reset Check 2 and Check 3</small>
                     </div>
                 ` : ''}
             </div>
@@ -3283,7 +3619,7 @@ function renderCheckStagesContent(app) {
                 <i class="fas fa-check-double"></i>
                 <h3>Check 3: Final Review</h3>
                 <span class="signature-status ${isCheck3Completed ? 'signed' : (isCheck3Current ? 'current' : 'pending')}" style="${isCheck3Current ? 'background:#cce5ff;color:#004085;' : ''}">
-                    ${isCheck3Completed ? '✅ Completed' : (isCheck3Current ? '🔄 In Progress' : '⏳ Pending')}
+                    ${isCheck3Completed ? '<i class="fas fa-check-circle" style="color:#059669;margin-right:4px;"></i>Completed' : (isCheck3Current ? '<i class="fas fa-sync-alt" style="color:#D97706;margin-right:4px;"></i>In Progress' : '<i class="fas fa-clock" style="color:#D97706;margin-right:4px;"></i>Pending')}
                 </span>
             </div>
             <div class="improved-section-content">
@@ -3313,7 +3649,7 @@ function renderCheckStagesContent(app) {
                         <button class="btn-sm reset-check3" data-app-id="${app.id}" style="background: #e74c3c; color: white;">
                             <i class="fas fa-undo-alt"></i> Reset Final Approval
                         </button>
-                        <small style="display: block; margin-top: 0.3rem; color: #999;">⚠️ This will reopen Final Review</small>
+                        <small style="display: block; margin-top: 0.3rem; color: #999;"><i class="fas fa-exclamation-triangle" style="color:#D97706;margin-right:4px;"></i>This will reopen Final Review</small>
                     </div>
                 ` : ''}
             </div>
@@ -3478,7 +3814,7 @@ function attachCVHandlersInModal(modal, email, appId) {
                     // Update the data-OLD-status attribute
                     this.setAttribute('data-old-status', newStatus);
                     
-                    // ✅ FORCE the select to show the correct selected option
+                    //  FORCE the select to show the correct selected option
                     this.value = newStatus;
                     const options = this.querySelectorAll('option');
                     options.forEach(opt => {
@@ -3507,9 +3843,9 @@ function attachCVHandlersInModal(modal, email, appId) {
                     const statusBadge = this.closest('.cv-person-card')?.querySelector('.cv-person-status');
                     if (statusBadge) {
                         let statusText = '';
-                        if (newStatus === 'eligible') statusText = '✅ Eligible';
-                        else if (newStatus === 'ineligible') statusText = '❌ Ineligible';
-                        else statusText = '⏳ Pending';
+                        if (newStatus === 'eligible') statusText = '<i class="fas fa-check-circle" style="color:#059669;margin-right:4px;"></i>Eligible';
+                        else if (newStatus === 'ineligible') statusText = '<i class="fas fa-times-circle" style="color:#DC2626;margin-right:4px;"></i>Ineligible';
+                        else statusText = '<i class="fas fa-clock" style="color:#D97706;margin-right:4px;"></i>Pending';
                         statusBadge.textContent = statusText;
                         statusBadge.className = `cv-person-status cv-status-${newStatus}`;
                     }
@@ -3523,7 +3859,7 @@ function attachCVHandlersInModal(modal, email, appId) {
                 
             } catch (error) {
                 console.error('Failed to update CV status:', error);
-                showToast('❌ Failed to update CV status: ' + error.message, 'error');
+                showToast('<i class="fas fa-times-circle"></i> Failed to update CV status: ' + error.message, 'error');
                 // Revert the select value
                 this.value = oldStatus;
                 // Also revert the option selection
@@ -4023,10 +4359,10 @@ async function resetCheckStage(appId, stage) {
         await KURO_API.createNotification({
             userEmail: app.userEmail,
             type: 'stage_reset',
-            title: '🔄 Review Stage Reset',
+            title: 'Review Stage Reset',
             message: `Your application "${app.proposalTitle?.substring(0, 50)}" has been sent back for ${stage === 'check1' ? 'Eligibility Review' : (stage === 'check2' ? 'Secondary Review' : 'Final Review')}. Please address any feedback.`,
             appId: appId,
-            icon: '🔄',
+            icon: 'warning',
             color: '#f39c12'
         });
         
@@ -4040,325 +4376,471 @@ async function resetCheckStage(appId, stage) {
 }
 
 // ============ SUPER ADMIN SETTINGS ============
-async function openSuperuserSettings() {
+// ==================== TAB VIEWS (Reviewers / Grants & Awards / Admin Settings) ====================
+
+async function renderReviewersPage() {
+    const mainEl = document.getElementById('mainContent');
+    if (!mainEl) return;
+    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm"><i class="fas fa-spinner fa-pulse text-[#A87D2A] text-xl mb-2 block"></i> Loading reviewers...</div>';
+    let reviewers = [];
+    try { reviewers = await KURO_API.getExternalReviewers(); } catch (e) { console.error('Failed to load reviewers:', e); }
+    const rows = (reviewers || []).map(r => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+            <td class="px-4 py-3 text-sm text-slate-800">${escapeHtml(r.email)}</td>
+            <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(r.name || '-')}</td>
+            <td class="px-4 py-3 text-right"><button class="remove-reviewer-pool-btn px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors" data-email="${escapeHtml(r.email)}"><i class="fas fa-trash mr-1"></i>Remove</button></td>
+        </tr>`).join('');
+    mainEl.innerHTML = `
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-[#0B2B4F] flex items-center gap-2 mb-1" style="font-family:Poppins,sans-serif"><i class="fas fa-users text-[#A87D2A]"></i> External Reviewers Pool</h2>
+        <p class="text-xs text-slate-500 mb-5">Manage the pool of external reviewers available for assignment to applications.</p>
+        <div class="flex flex-wrap gap-2 mb-5">
+            <input type="email" id="newReviewerEmail" placeholder="reviewer@xu.edu.ph" autocomplete="off" class="flex-1 min-w-[200px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+            <input type="text" id="newReviewerName" placeholder="Full Name (optional)" autocomplete="off" class="flex-1 min-w-[180px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+            <button id="addReviewerBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-100">
+            <table class="w-full text-left">
+                <thead><tr class="bg-slate-50 border-b border-slate-100"><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Email</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Name</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide text-right">Actions</th></tr></thead>
+                <tbody>${rows || '<tr><td colspan="3" class="px-4 py-8 text-center text-sm text-slate-400">No external reviewers in the pool yet.</td></tr>'}</tbody>
+            </table>
+        </div>
+    </div>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('addReviewerBtn')?.addEventListener('click', async () => {
+        const email = document.getElementById('newReviewerEmail').value.trim();
+        const name = document.getElementById('newReviewerName').value.trim();
+        if (!email) { showToast('Please enter an email', 'error'); return; }
+        try {
+            await KURO_API.addExternalReviewerToPool(email, name);
+            showToast(`Added ${email} to reviewers pool`, 'success');
+            renderReviewersPage();
+        } catch (error) { showToast('Failed to add reviewer', 'error'); }
+    });
+    mainEl.querySelectorAll('.remove-reviewer-pool-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const email = btn.getAttribute('data-email');
+            const result = await Swal.fire({ title: 'Remove Reviewer?', text: `Remove ${email} from pool?`, icon: 'warning', showCancelButton: true });
+            if (result.isConfirmed) {
+                await KURO_API.removeExternalReviewerFromPool(email);
+                showToast(`Removed ${email}`, 'success');
+                renderReviewersPage();
+            }
+        });
+    });
+}
+
+async function renderGrantsPage() {
+    const mainEl = document.getElementById('mainContent');
+    if (!mainEl) return;
+    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm"><i class="fas fa-spinner fa-pulse text-[#A87D2A] text-xl mb-2 block"></i> Loading grants...</div>';
+    let grants = [];
+    try { grants = await KURO_API.getGrants(); } catch (e) { console.error('Failed to load grants:', e); }
+    const catChip = c => `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${c === 'award' ? 'bg-violet-100 text-violet-700 border-violet-200' : (c === 'fellowship' ? 'bg-sky-100 text-sky-700 border-sky-200' : 'bg-blue-100 text-blue-700 border-blue-200')}">${escapeHtml(c || 'grant')}</span>`;
+    const rows = (grants || []).map(g => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50 ${g.isActive === false ? 'opacity-60' : ''}">
+            <td class="px-4 py-3 text-sm font-bold text-[#0B2B4F]">${escapeHtml(g.grantCode)}</td>
+            <td class="px-4 py-3 text-sm text-slate-800">${escapeHtml(g.grantName)}</td>
+            <td class="px-4 py-3">${catChip(g.category)}</td>
+            <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(g.amountRange || '-')}${g.budgetCap ? `<div class="text-[11px] text-slate-400">Allocation: Php ${Number(g.budgetCap).toLocaleString('en-PH')}</div>` : ''}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${g.isActive !== false ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-rose-100 text-rose-700 border-rose-200'}">${g.isActive !== false ? 'Active' : 'Inactive'}</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+                <button class="edit-grant-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors" data-code="${escapeHtml(g.grantCode)}"><i class="fas fa-pen mr-1"></i>Edit</button>
+                <button class="toggle-grant-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors ml-1" data-code="${escapeHtml(g.grantCode)}" data-active="${g.isActive !== false}">${g.isActive !== false ? 'Deactivate' : 'Activate'}</button>
+                <button class="delete-grant-btn px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors ml-1" data-code="${escapeHtml(g.grantCode)}">Delete</button>
+            </td>
+        </tr>`).join('');
+    mainEl.innerHTML = `
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-[#0B2B4F] flex items-center gap-2 mb-1" style="font-family:Poppins,sans-serif"><i class="fas fa-tag text-[#A87D2A]"></i> Grants &amp; Awards</h2>
+        <p class="text-xs text-slate-500 mb-5">Create and manage the grants and awards available in the portal. Deactivating a grant hides it from new applications but keeps existing ones intact.</p>
+        <div class="flex flex-wrap items-end gap-2 mb-5">
+            <input type="text" id="newGrantCode" placeholder="Code (e.g. IR)" autocomplete="off" class="w-32 px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+            <input type="text" id="newGrantName" placeholder="Grant / Award Name" autocomplete="off" class="flex-1 min-w-[220px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+            <select id="newGrantCategory" class="px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+                <option value="grant">Grant</option><option value="award">Award</option><option value="fellowship">Fellowship</option><option value="other">Other</option>
+            </select>
+            <input type="text" id="newGrantAmount" placeholder="Amount Range" autocomplete="off" class="w-44 px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-600 pb-2.5"><input type="checkbox" id="newGrantActive" checked class="rounded"> Active</label>
+            <button id="addGrantBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-100">
+            <table class="w-full text-left">
+                <thead><tr class="bg-slate-50 border-b border-slate-100"><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Code</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Name</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Category</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Amount</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Status</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide text-right">Actions</th></tr></thead>
+                <tbody>${rows || '<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-400">No grants configured yet.</td></tr>'}</tbody>
+            </table>
+        </div>
+    </div>`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('addGrantBtn')?.addEventListener('click', async () => {
+        const code = document.getElementById('newGrantCode').value.trim();
+        const name = document.getElementById('newGrantName').value.trim();
+        const category = document.getElementById('newGrantCategory').value;
+        const amountRange = document.getElementById('newGrantAmount').value.trim();
+        const isActive = document.getElementById('newGrantActive').checked;
+        if (!code || !name) { showToast('Please enter grant code and name', 'error'); return; }
+        try {
+            await KURO_API.createGrant({ grantCode: code, grantName: name, category, amountRange, isActive });
+            showToast(`Added ${name}`, 'success');
+            renderGrantsPage();
+        } catch (error) { showToast(error.message || 'Failed to add grant', 'error'); }
+    });
+    mainEl.querySelectorAll('.toggle-grant-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const code = btn.getAttribute('data-code');
+            const isActive = btn.getAttribute('data-active') === 'true';
+            try {
+                await KURO_API.toggleGrant(code, !isActive);
+                showToast(`Grant ${isActive ? 'deactivated' : 'activated'}`, 'success');
+                renderGrantsPage();
+            } catch (error) { showToast('Failed to toggle grant', 'error'); }
+        });
+    });
+    mainEl.querySelectorAll('.delete-grant-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const code = btn.getAttribute('data-code');
+            const result = await Swal.fire({ title: 'Deactivate Grant?', text: `Deactivate ${code}? Applications using this grant will still show it.`, icon: 'warning', showCancelButton: true });
+            if (result.isConfirmed) {
+                try {
+                    await KURO_API.deleteGrant(code);
+                    showToast(`Deactivated ${code}`, 'success');
+                    renderGrantsPage();
+                } catch (error) { showToast('Failed to deactivate grant', 'error'); }
+            }
+        });
+    });
+    mainEl.querySelectorAll('.edit-grant-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const code = btn.getAttribute('data-code');
+            const g = (grants || []).find(x => x.grantCode === code);
+            if (!g) { showToast('Grant not found', 'error'); return; }
+            const inputCls = 'w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A] text-left';
+            const { value: form } = await Swal.fire({
+                title: `Edit Grant — ${escapeHtml(g.grantCode)}`,
+                width: '620px',
+                html: `
+                <div style="text-align:left;display:flex;flex-direction:column;gap:10px;">
+                    <div><label style="font-size:11px;font-weight:700;color:#0B2B4F;text-transform:uppercase;letter-spacing:.06em;">Grant / Award Name</label>
+                    <input id="eg-name" class="${inputCls}" value="${escapeHtml(g.grantName || '')}"></div>
+                    <div style="display:flex;gap:10px;">
+                        <div style="flex:1;"><label style="font-size:11px;font-weight:700;color:#0B2B4F;text-transform:uppercase;letter-spacing:.06em;">Category</label>
+                        <select id="eg-category" class="${inputCls}">
+                            <option value="grant" ${g.category === 'grant' ? 'selected' : ''}>Grant</option>
+                            <option value="award" ${g.category === 'award' ? 'selected' : ''}>Award</option>
+                            <option value="fellowship" ${g.category === 'fellowship' ? 'selected' : ''}>Fellowship</option>
+                            <option value="other" ${g.category === 'other' ? 'selected' : ''}>Other</option>
+                        </select></div>
+                        <div style="flex:1;"><label style="font-size:11px;font-weight:700;color:#0B2B4F;text-transform:uppercase;letter-spacing:.06em;">Amount Range</label>
+                        <input id="eg-amount" class="${inputCls}" value="${escapeHtml(g.amountRange || '')}" placeholder="e.g. up to Php 80,000"></div>
+                    </div>
+                    <div><label style="font-size:11px;font-weight:700;color:#0B2B4F;text-transform:uppercase;letter-spacing:.06em;">Allocation (PHP) — optional</label>
+                    <input id="eg-cap" type="number" min="0" step="any" class="${inputCls}" value="${g.budgetCap ? Number(g.budgetCap) : ''}" placeholder="Leave blank if not set"></div>
+                    <div><label style="font-size:11px;font-weight:700;color:#0B2B4F;text-transform:uppercase;letter-spacing:.06em;">Focus</label>
+                    <textarea id="eg-focus" rows="3" class="${inputCls}">${escapeHtml(g.focus || '')}</textarea></div>
+                    <div><label style="font-size:11px;font-weight:700;color:#0B2B4F;text-transform:uppercase;letter-spacing:.06em;">Eligibility</label>
+                    <textarea id="eg-eligibility" rows="3" class="${inputCls}">${escapeHtml(g.eligibility || '')}</textarea></div>
+                    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#334155;"><input type="checkbox" id="eg-active" ${g.isActive !== false ? 'checked' : ''}> Active (visible to applicants)</label>
+                </div>`,
+                showCancelButton: true,
+                confirmButtonText: 'Save Changes',
+                confirmButtonColor: '#0B2B4F',
+                cancelButtonText: 'Cancel',
+                focusConfirm: false,
+                preConfirm: () => {
+                    const name = document.getElementById('eg-name').value.trim();
+                    if (!name) { Swal.showValidationMessage('Grant name is required'); return null; }
+                    const capRaw = document.getElementById('eg-cap').value.trim();
+                    const budgetCap = capRaw === '' ? null : Number(capRaw);
+                    if (budgetCap !== null && (isNaN(budgetCap) || budgetCap < 0)) { Swal.showValidationMessage('Allocation must be a valid amount'); return null; }
+                    return {
+                        grantName: name,
+                        category: document.getElementById('eg-category').value,
+                        amountRange: document.getElementById('eg-amount').value.trim(),
+                        budgetCap,
+                        focus: document.getElementById('eg-focus').value,
+                        eligibility: document.getElementById('eg-eligibility').value,
+                        isActive: document.getElementById('eg-active').checked
+                    };
+                }
+            });
+            if (!form) return;
+            try {
+                await KURO_API.updateGrant(code, form);
+                showToast(`Updated ${code}`, 'success');
+                renderGrantsPage();
+            } catch (e) { showToast(e.message || 'Failed to update grant', 'error'); }
+        });
+    });
+}
+
+async function renderAdminSettingsPage() {
+    const mainEl = document.getElementById('mainContent');
+    if (!mainEl) return;
     if (!isSuperAdmin) {
-        Swal.fire({ icon: 'error', title: 'Access Denied', text: 'Only Super Admin can access these settings.' });
+        mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-rose-100 p-10 text-center"><i class="fas fa-lock text-2xl text-rose-500 mb-3 block"></i><p class="text-sm text-slate-600">Admin Settings are restricted to super administrators.</p></div>';
         return;
     }
-    
-    // Show loading
-    Swal.fire({ title: 'Loading Settings...', allowOutsideClick: false, didOpen: () => { Swal.showLoading(); } });
-    
-    // Load data
-    let superAdmins = [], adminEmails = [], checkerRoles = {}, externalReviewers = [], auditLogs = [], testEmails = [];
+    mainEl.innerHTML = '<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm"><i class="fas fa-spinner fa-pulse text-[#A87D2A] text-xl mb-2 block"></i> Loading settings...</div>';
+    let superAdmins = [], adminEmails = [], checkerRoles = { check1: '', check2: '', check3: '' }, testEmails = [], auditLogs = [];
     try {
-        [superAdmins, adminEmails, checkerRoles, externalReviewers, auditLogs, testEmails] = await Promise.all([
+        [superAdmins, adminEmails, checkerRoles, testEmails, auditLogs] = await Promise.all([
             KURO_API.getSuperAdmins().catch(() => []),
             KURO_API.getAdmins().catch(() => []),
             KURO_API.getCheckerRoles().catch(() => ({ check1: '', check2: '', check3: '' })),
-            KURO_API.getExternalReviewers().catch(() => []),
-            KURO_API.getAuditLog().catch(() => []),
-            KURO_API.getTestEmails().catch(() => [])
+            KURO_API.getTestEmails().catch(() => []),
+            KURO_API.getAuditLog().catch(() => [])
         ]);
-    } catch(e) { console.error('Failed to load settings:', e); }
-    
-    Swal.close();
-    
-    // Helper function to render test emails table
-    const renderTestEmailsTable = () => {
-        const roleNames = {
-            student: '🎓 Student',
-            faculty: '👨‍🏫 Faculty',
-            admin: '👑 Admin',
-            check1: '🔍 Check 1',
-            check2: '📋 Check 2',
-            check3: '✅ Check 3'
-        };
-        
-        if (testEmails.length === 0) {
-            return '<tr><td colspan="4" class="empty-state">No test emails configured</td></tr>';
-        }
-        
-        return testEmails.map(email => `
-            <tr>
-                <td>${escapeHtml(email.email)}</td>
-                <td><span style="background: var(--primary); color: white; padding: 0.2rem 0.6rem; border-radius: 20px;">${roleNames[email.role] || email.role}</span></td>
-                <td>${escapeHtml(email.name || '-')}</td>
-                <td><button class="remove-test-email-btn btn-danger" data-id="${email._id}" data-email="${escapeHtml(email.email)}">Remove</button></td>
-            </tr>
-        `).join('');
-    };
-    
-    const modalHtml = `
-        <div style="max-height: 70vh; overflow-y: auto; padding-right: 0.5rem;">
-            <div style="display: flex; gap: 0.5rem; border-bottom: 2px solid #eef2f0; margin-bottom: 1.5rem; flex-wrap: wrap; padding: 0 0.5rem;">
-                <button class="settings-tab-btn active" data-tab="superadmins" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--primary); border-bottom: 3px solid var(--gold);"><i class="fas fa-crown"></i> Super Admins</button>
-                <button class="settings-tab-btn" data-tab="admins" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; background: none; border: none; cursor: pointer; font-weight: 600; color: #666; border-bottom: 3px solid transparent;"><i class="fas fa-user-shield"></i> Admin Users</button>
-                <button class="settings-tab-btn" data-tab="checkers" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; background: none; border: none; cursor: pointer; font-weight: 600; color: #666; border-bottom: 3px solid transparent;"><i class="fas fa-check-double"></i> Checker Roles</button>
-                <button class="settings-tab-btn" data-tab="reviewers" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; background: none; border: none; cursor: pointer; font-weight: 600; color: #666; border-bottom: 3px solid transparent;"><i class="fas fa-users"></i> Reviewers Pool</button>
-                <button class="settings-tab-btn" data-tab="audit" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; background: none; border: none; cursor: pointer; font-weight: 600; color: #666; border-bottom: 3px solid transparent;"><i class="fas fa-history"></i> Audit Log</button>
-                <button class="settings-tab-btn" data-tab="testaccounts" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.2rem; background: none; border: none; cursor: pointer; font-weight: 600; color: #666; border-bottom: 3px solid transparent;"><i class="fas fa-vial"></i> Test Accounts</button>
+    } catch (e) { console.error('Failed to load settings:', e); }
+
+    const roleNames = { student: 'Student', faculty: 'Faculty', admin: 'Admin', check1: 'Check 1', check2: 'Check 2', check3: 'Check 3' };
+    const th = 'px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide';
+    const td = 'px-4 py-3 text-sm';
+    const inp = 'flex-1 min-w-[180px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]';
+    const addBtn = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors';
+    const delBtn = cls => `px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors ${cls || ''}`;
+    const card = (icon, title, inner) => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-6">
+            <h2 class="text-base font-bold text-[#0B2B4F] flex items-center gap-2 mb-4" style="font-family:Poppins,sans-serif"><i class="fas ${icon} text-[#A87D2A]"></i> ${title}</h2>
+            ${inner}
+        </div>`;
+    const tableWrap = (heads, bodyHtml, colspan) => `
+        <div class="overflow-x-auto rounded-xl border border-slate-100">
+            <table class="w-full text-left"><thead><tr class="bg-slate-50 border-b border-slate-100">${heads}</tr></thead>
+            <tbody>${bodyHtml || `<tr><td colspan="${colspan}" class="px-4 py-8 text-center text-sm text-slate-400">Nothing here yet.</td></tr>`}</tbody></table>
+        </div>`;
+
+    const superRows = (superAdmins || []).map(email => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(email)}</td><td class="${td} text-right"><button class="remove-superadmin-btn ${delBtn()}" data-email="${escapeHtml(email)}">Remove</button></td></tr>`).join('');
+    const adminRows = (adminEmails || []).map(email => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(email)}</td><td class="${td} text-right"><button class="remove-admin-btn ${delBtn()}" data-email="${escapeHtml(email)}">Remove</button></td></tr>`).join('');
+    const testRows = (testEmails || []).map(t => `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="${td} text-slate-800">${escapeHtml(t.email)}</td><td class="${td}"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 border border-slate-200 text-slate-700">${roleNames[t.role] || escapeHtml(t.role)}</span></td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right"><button class="remove-test-email-btn ${delBtn()}" data-id="${t._id}" data-email="${escapeHtml(t.email)}">Remove</button></td></tr>`).join('');
+    const checkerRow = (role, label, sub) => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+            <td class="${td}"><strong class="text-slate-800">${label}</strong><br><small class="text-slate-400">${sub}</small></td>
+            <td class="${td}"><select id="roleSelect_${role}" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="">-- Select --</option>${(adminEmails || []).map(e => `<option value="${escapeHtml(e)}" ${checkerRoles[role] === e ? 'selected' : ''}>${escapeHtml(e)}</option>`).join('')}</select></td>
+            <td class="${td} text-right"><button class="save-role-btn px-3 py-1.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-xs font-semibold transition-colors" data-role="${role}">Save</button></td>
+        </tr>`;
+    const auditHtml = (auditLogs || []).length
+        ? auditLogs.map(log => `<div class="border-b border-slate-100 py-3"><div class="text-xs"><strong class="text-[#0B2B4F]">${escapeHtml(log.action)}</strong> <span class="text-slate-500">by ${escapeHtml(log.performedBy || '-')}</span> <span class="text-slate-400">· ${new Date(log.timestamp).toLocaleString()}</span></div><div class="text-[11px] text-slate-400 break-all mt-0.5">${escapeHtml(JSON.stringify(log.changes))}</div></div>`).join('')
+        : '<p class="text-sm text-slate-400 py-4 text-center">No audit logs available</p>';
+
+    mainEl.innerHTML =
+        card('fa-crown', 'Super Admin Accounts', `
+            <div class="flex flex-wrap gap-2 mb-4"><input type="email" id="newSuperAdminEmail" placeholder="email@xu.edu.ph" autocomplete="off" class="${inp}"><button id="addSuperAdminBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button></div>
+            ${tableWrap(`<th class="${th}">Email</th><th class="${th} text-right">Actions</th>`, superRows, 2)}`)
+        + card('fa-user-shield', 'Admin Users', `
+            <div class="flex flex-wrap gap-2 mb-4"><input type="email" id="newAdminEmail" placeholder="email@xu.edu.ph" autocomplete="off" class="${inp}"><button id="addAdminBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button></div>
+            ${tableWrap(`<th class="${th}">Email</th><th class="${th} text-right">Actions</th>`, adminRows, 2)}`)
+        + card('fa-check-double', 'Checker Roles', `
+            ${tableWrap(`<th class="${th}">Stage</th><th class="${th}">Assigned Admin</th><th class="${th} text-right">Action</th>`,
+                checkerRow('check1', 'Check 1', 'Eligibility Review') + checkerRow('check2', 'Check 2', 'Secondary Review') + checkerRow('check3', 'Check 3', 'Final Review'), 3)}`)
+        + card('fa-vial', 'Test Email Accounts', `
+            <div class="flex flex-wrap gap-2 mb-4">
+                <input type="email" id="newTestEmail" placeholder="test@example.com" autocomplete="off" class="${inp}">
+                <select id="newTestRole" class="px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="student">Student</option><option value="faculty">Faculty</option><option value="admin">Admin</option><option value="check1">Check 1</option><option value="check2">Check 2</option><option value="check3">Check 3</option></select>
+                <input type="text" id="newTestName" placeholder="Name (optional)" autocomplete="off" class="flex-1 min-w-[150px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+                <button id="addTestEmailBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button>
             </div>
-            
-            <div id="tabSuperadmins" class="settings-tab-pane" style="display: block;">
-                <div class="settings-card"><div class="settings-card-header"><i class="fas fa-crown"></i> Super Admin Accounts</div><div class="settings-card-body">
-                    <div class="add-item-bar">
-                        <input type="email" id="newSuperAdminEmail" placeholder="email@xu.edu.ph" autocomplete="off">
-                        <button id="addSuperAdminBtn" class="btn-primary"><i class="fas fa-plus"></i> Add</button>
-                    </div>
-                    <table class="settings-table"><thead><tr><th>Email</th><th>Actions</th></tr></thead><tbody id="superAdminsList">${superAdmins.map(email => `<tr><td>${escapeHtml(email)}</td><td><button class="remove-superadmin-btn btn-danger" data-email="${escapeHtml(email)}">Remove</button></td></tr>`).join('')}${superAdmins.length === 0 ? '<tr><td colspan="2" class="empty-state">No super admins</td></tr>' : ''}</tbody></table>
-                </div></div></div>
-            
-            <div id="tabAdmins" class="settings-tab-pane" style="display: none;">
-                <div class="settings-card"><div class="settings-card-header"><i class="fas fa-user-shield"></i> Admin Users</div><div class="settings-card-body">
-                    <div class="add-item-bar">
-                        <input type="email" id="newAdminEmail" placeholder="email@xu.edu.ph" autocomplete="off">
-                        <button id="addAdminBtn" class="btn-primary"><i class="fas fa-plus"></i> Add</button>
-                    </div>
-                    <table class="settings-table"><thead><tr><th>Email</th><th>Actions</th></tr></thead><tbody id="adminsList">${adminEmails.map(email => `<tr><td>${escapeHtml(email)}</td><td><button class="remove-admin-btn btn-danger" data-email="${escapeHtml(email)}">Remove</button></td></tr>`).join('')}${adminEmails.length === 0 ? '<tr><td colspan="2" class="empty-state">No admin users</td></tr>' : ''}</tbody></table>
-                </div></div></div>
-            
-            <div id="tabCheckers" class="settings-tab-pane" style="display: none;">
-                <div class="settings-card"><div class="settings-card-header"><i class="fas fa-check-double"></i> Checker Roles</div><div class="settings-card-body">
-                    <table class="settings-table"><thead><tr><th>Stage</th><th>Assigned Admin</th><th>Action</th></tr></thead><tbody>
-                        <tr><td><strong>🔍 Check 1</strong><br><small>Eligibility Review</small></td><td><select id="roleSelect_check1" class="role-select"><option value="">-- Select --</option>${adminEmails.map(e => `<option value="${e}" ${checkerRoles.check1 === e ? 'selected' : ''}>${e}</option>`).join('')}</select></td><td><button class="save-role-btn btn-primary" data-role="check1">Save</button></td></tr>
-                        <tr><td><strong>📋 Check 2</strong><br><small>Secondary Review</small></td><td><select id="roleSelect_check2" class="role-select"><option value="">-- Select --</option>${adminEmails.map(e => `<option value="${e}" ${checkerRoles.check2 === e ? 'selected' : ''}>${e}</option>`).join('')}</select></td><td><button class="save-role-btn btn-primary" data-role="check2">Save</button></td></tr>
-                        <tr><td><strong>✅ Check 3</strong><br><small>Final Review</small></td><td><select id="roleSelect_check3" class="role-select"><option value="">-- Select --</option>${adminEmails.map(e => `<option value="${e}" ${checkerRoles.check3 === e ? 'selected' : ''}>${e}</option>`).join('')}</select></td><td><button class="save-role-btn btn-primary" data-role="check3">Save</button></td></tr>
-                    </tbody></table>
-                </div></div></div>
-            
-            <div id="tabReviewers" class="settings-tab-pane" style="display: none;">
-                <div class="settings-card"><div class="settings-card-header"><i class="fas fa-users"></i> External Reviewers Pool</div><div class="settings-card-body">
-                    <div class="add-item-bar">
-                        <input type="email" id="newReviewerEmail" placeholder="reviewer@xu.edu.ph" autocomplete="off">
-                        <input type="text" id="newReviewerName" placeholder="Full Name (optional)" autocomplete="off">
-                        <button id="addReviewerBtn" class="btn-primary"><i class="fas fa-plus"></i> Add</button>
-                    </div>
-                    <table class="settings-table"><thead><tr><th>Email</th><th>Name</th><th>Actions</th></tr></thead><tbody id="reviewersList">${externalReviewers.map(r => `<tr><td>${escapeHtml(r.email)}</td><td>${escapeHtml(r.name || '')}</td><td><button class="remove-reviewer-pool-btn btn-danger" data-email="${escapeHtml(r.email)}">Remove</button></td></tr>`).join('')}${externalReviewers.length === 0 ? '<tr><td colspan="3" class="empty-state">No external reviewers</td></tr>' : ''}</tbody></table>
-                </div></div></div>
-            
-            <div id="tabAudit" class="settings-tab-pane" style="display: none;">
-                <div class="settings-card"><div class="settings-card-header"><i class="fas fa-history"></i> Audit Log</div><div class="settings-card-body" style="max-height: 500px; overflow-y: auto;">
-                    ${auditLogs.map(log => `<div class="audit-item"><div><strong>${escapeHtml(log.action)}</strong> by ${escapeHtml(log.performedBy)}</div><div class="time">${new Date(log.timestamp).toLocaleString()}</div><div class="details">${JSON.stringify(log.changes)}</div></div>`).join('')}
-                    ${auditLogs.length === 0 ? '<div class="empty-state">No audit logs available</div>' : ''}
-                </div></div></div>
-            
-            <div id="tabTestaccounts" class="settings-tab-pane" style="display: none;">
-                <div class="settings-card"><div class="settings-card-header"><i class="fas fa-vial"></i> Test Email Accounts</div>
-                <div class="settings-card-body">
-                    <div class="add-item-bar">
-                        <input type="email" id="newTestEmail" placeholder="test@example.com" autocomplete="off" style="flex: 2;">
-                        <select id="newTestRole" style="padding: 0.6rem 1rem; border: 1px solid #ddd; border-radius: 40px;">
-                            <option value="student">Student</option>
-                            <option value="faculty">Faculty</option>
-                            <option value="admin">Admin</option>
-                            <option value="check1">Check 1</option>
-                            <option value="check2">Check 2</option>
-                            <option value="check3">Check 3</option>
-                        </select>
-                        <input type="text" id="newTestName" placeholder="Name (optional)" autocomplete="off" style="flex: 1;">
-                        <button id="addTestEmailBtn" class="btn-primary"><i class="fas fa-plus"></i> Add</button>
-                    </div>
-                    <table class="settings-table">
-                        <thead>
-                            <tr>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Name</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="testEmailsList">
-                            ${renderTestEmailsTable()}
-                        </tbody>
-                    </table>
-                    <div class="demo-note" style="margin-top: 1rem;">
-                        <i class="fas fa-info-circle"></i> Test emails can log in without domain restrictions. Useful for testing different roles.
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    const result = await Swal.fire({
-        title: '<i class="fas fa-shield-alt"></i> System Administration',
-        html: modalHtml,
-        width: '950px',
-        showConfirmButton: true,
-        confirmButtonText: 'Close',
-        confirmButtonColor: '#D4AF37',
-        didOpen: (modal) => {
-            const tabBtns = modal.querySelectorAll('.settings-tab-btn');
-            const tabPanes = modal.querySelectorAll('.settings-tab-pane');
-            
-            function switchTab(tabId) {
-                tabPanes.forEach(pane => pane.style.display = 'none');
-                const selectedPane = modal.querySelector(`#tab${tabId.charAt(0).toUpperCase() + tabId.slice(1)}`);
-                if (selectedPane) selectedPane.style.display = 'block';
-                tabBtns.forEach(btn => {
-                    const btnTabId = btn.getAttribute('data-tab');
-                    if (btnTabId === tabId) {
-                        btn.style.color = 'var(--primary)';
-                        btn.style.borderBottom = '3px solid var(--gold)';
-                    } else {
-                        btn.style.color = '#666';
-                        btn.style.borderBottom = '3px solid transparent';
-                    }
-                });
-            }
-            
-            tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'))));
-            
-            // Add Super Admin
-            modal.querySelector('#addSuperAdminBtn')?.addEventListener('click', async () => {
-                const email = modal.querySelector('#newSuperAdminEmail').value;
-                if (!email) { Swal.fire('Error', 'Please enter an email', 'error'); return; }
-                try {
-                    await KURO_API.addSuperAdmin(email);
-                    showToast(`Added ${email} as Super Admin`, 'success');
-                    modal.querySelector('#newSuperAdminEmail').value = '';
-                    Swal.close();
-                    openSuperuserSettings();
-                } catch (error) { showToast('Failed to add', 'error'); }
-            });
-            
-            modal.querySelectorAll('.remove-superadmin-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const email = btn.getAttribute('data-email');
-                    const result = await Swal.fire({ title: 'Remove Super Admin?', text: `Remove ${email}?`, icon: 'warning', showCancelButton: true });
-                    if (result.isConfirmed) {
-                        await KURO_API.removeSuperAdmin(email);
-                        showToast(`Removed ${email}`, 'success');
-                        Swal.close();
-                        openSuperuserSettings();
-                    }
-                });
-            });
-            
-            // Add Admin
-            modal.querySelector('#addAdminBtn')?.addEventListener('click', async () => {
-                const email = modal.querySelector('#newAdminEmail').value;
-                if (!email) { Swal.fire('Error', 'Please enter an email', 'error'); return; }
-                try {
-                    await KURO_API.addAdmin(email);
-                    showToast(`Added ${email} as Admin`, 'success');
-                    modal.querySelector('#newAdminEmail').value = '';
-                    Swal.close();
-                    openSuperuserSettings();
-                } catch (error) { showToast('Failed to add', 'error'); }
-            });
-            
-            modal.querySelectorAll('.remove-admin-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const email = btn.getAttribute('data-email');
-                    const result = await Swal.fire({ title: 'Remove Admin?', text: `Remove ${email}?`, icon: 'warning', showCancelButton: true });
-                    if (result.isConfirmed) {
-                        await KURO_API.removeAdmin(email);
-                        showToast(`Removed ${email}`, 'success');
-                        Swal.close();
-                        openSuperuserSettings();
-                    }
-                });
-            });
-            
-            // Save Checker Roles
-            modal.querySelectorAll('.save-role-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const role = btn.getAttribute('data-role');
-                    const select = modal.querySelector(`#roleSelect_${role}`);
-                    const email = select.value;
-                    let roles = { check1: checkerRoles.check1, check2: checkerRoles.check2, check3: checkerRoles.check3 };
-                    roles[role] = email;
-                    try {
-                        await KURO_API.updateCheckerRoles(roles);
-                        showToast(`Updated ${role.toUpperCase()} assignment`, 'success');
-                        Swal.close();
-                        openSuperuserSettings();
-                    } catch (error) { showToast('Failed to update', 'error'); }
-                });
-            });
-            
-            // Add External Reviewer
-            modal.querySelector('#addReviewerBtn')?.addEventListener('click', async () => {
-                const email = modal.querySelector('#newReviewerEmail').value;
-                const name = modal.querySelector('#newReviewerName').value;
-                if (!email) { Swal.fire('Error', 'Please enter an email', 'error'); return; }
-                try {
-                    await KURO_API.addExternalReviewerToPool(email, name);
-                    showToast(`Added ${email} to reviewers pool`, 'success');
-                    modal.querySelector('#newReviewerEmail').value = '';
-                    modal.querySelector('#newReviewerName').value = '';
-                    Swal.close();
-                    openSuperuserSettings();
-                } catch (error) { showToast('Failed to add', 'error'); }
-            });
-            
-            modal.querySelectorAll('.remove-reviewer-pool-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const email = btn.getAttribute('data-email');
-                    const result = await Swal.fire({ title: 'Remove Reviewer?', text: `Remove ${email} from pool?`, icon: 'warning', showCancelButton: true });
-                    if (result.isConfirmed) {
-                        await KURO_API.removeExternalReviewerFromPool(email);
-                        showToast(`Removed ${email}`, 'success');
-                        Swal.close();
-                        openSuperuserSettings();
-                    }
-                });
-            });
-            
-            // ========== TEST EMAILS HANDLERS ==========
-            // Add Test Email
-            modal.querySelector('#addTestEmailBtn')?.addEventListener('click', async () => {
-                const email = modal.querySelector('#newTestEmail').value;
-                const role = modal.querySelector('#newTestRole').value;
-                const name = modal.querySelector('#newTestName').value;
-                
-                if (!email) {
-                    Swal.fire('Error', 'Please enter an email address', 'error');
-                    return;
-                }
-                
-                try {
-                    await KURO_API.addTestEmail(email, role, name, '');
-                    showToast(`Added ${email} as test ${role} account`, 'success');
-                    modal.querySelector('#newTestEmail').value = '';
-                    modal.querySelector('#newTestName').value = '';
-                    Swal.close();
-                    openSuperuserSettings();
-                } catch (error) {
-                    showToast('Failed to add test email', 'error');
-                }
-            });
-            
-            // Remove Test Email
-            modal.querySelectorAll('.remove-test-email-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const id = btn.getAttribute('data-id');
-                    const emailText = btn.getAttribute('data-email');
-                    const result = await Swal.fire({ title: 'Remove Test Email?', text: `Remove ${emailText}?`, icon: 'warning', showCancelButton: true });
-                    if (result.isConfirmed) {
-                        await KURO_API.deleteTestEmail(id);
-                        showToast(`Removed ${emailText}`, 'success');
-                        Swal.close();
-                        openSuperuserSettings();
-                    }
-                });
-            });
-        }
+            ${tableWrap(`<th class="${th}">Email</th><th class="${th}">Role</th><th class="${th}">Name</th><th class="${th} text-right">Actions</th>`, testRows, 4)}
+            <p class="mt-3 text-[11px] text-slate-400"><i class="fas fa-info-circle mr-1 text-[#A87D2A]"></i> Test emails can log in without domain restrictions. Useful for testing different roles.</p>`)
+        + card('fa-history', 'Audit Log', `<div class="max-h-96 overflow-y-auto">${auditHtml}</div>`);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    document.getElementById('addSuperAdminBtn')?.addEventListener('click', async () => {
+        const email = document.getElementById('newSuperAdminEmail').value.trim();
+        if (!email) { showToast('Please enter an email', 'error'); return; }
+        try { await KURO_API.addSuperAdmin(email); showToast(`Added ${email} as Super Admin`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to add', 'error'); }
     });
+    mainEl.querySelectorAll('.remove-superadmin-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-email');
+        const result = await Swal.fire({ title: 'Remove Super Admin?', text: `Remove ${email}?`, icon: 'warning', showCancelButton: true });
+        if (result.isConfirmed) { await KURO_API.removeSuperAdmin(email); showToast(`Removed ${email}`, 'success'); renderAdminSettingsPage(); }
+    }));
+    document.getElementById('addAdminBtn')?.addEventListener('click', async () => {
+        const email = document.getElementById('newAdminEmail').value.trim();
+        if (!email) { showToast('Please enter an email', 'error'); return; }
+        try { await KURO_API.addAdmin(email); showToast(`Added ${email} as Admin`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to add', 'error'); }
+    });
+    mainEl.querySelectorAll('.remove-admin-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-email');
+        const result = await Swal.fire({ title: 'Remove Admin?', text: `Remove ${email}?`, icon: 'warning', showCancelButton: true });
+        if (result.isConfirmed) { await KURO_API.removeAdmin(email); showToast(`Removed ${email}`, 'success'); renderAdminSettingsPage(); }
+    }));
+    mainEl.querySelectorAll('.save-role-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const role = btn.getAttribute('data-role');
+        const email = document.querySelector(`#roleSelect_${role}`)?.value || '';
+        const roles = { check1: checkerRoles.check1, check2: checkerRoles.check2, check3: checkerRoles.check3 };
+        roles[role] = email;
+        try { await KURO_API.updateCheckerRoles(roles); showToast(`Updated ${role.toUpperCase()} assignment`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to update', 'error'); }
+    }));
+    document.getElementById('addTestEmailBtn')?.addEventListener('click', async () => {
+        const email = document.getElementById('newTestEmail').value.trim();
+        const role = document.getElementById('newTestRole').value;
+        const name = document.getElementById('newTestName').value.trim();
+        if (!email) { showToast('Please enter an email address', 'error'); return; }
+        try { await KURO_API.addTestEmail(email, role, name, ''); showToast(`Added ${email} as test ${role} account`, 'success'); renderAdminSettingsPage(); } catch (e) { showToast('Failed to add test email', 'error'); }
+    });
+    mainEl.querySelectorAll('.remove-test-email-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        const emailText = btn.getAttribute('data-email');
+        const result = await Swal.fire({ title: 'Remove Test Email?', text: `Remove ${emailText}?`, icon: 'warning', showCancelButton: true });
+        if (result.isConfirmed) { await KURO_API.deleteTestEmail(id); showToast(`Removed ${emailText}`, 'success'); renderAdminSettingsPage(); }
+    }));
 }
 
 // Initialize
 const superuserBtn = document.getElementById('superuserSettingsBtn');
 if (superuserBtn && isSuperAdmin) {
     superuserBtn.style.display = 'inline-flex';
-    superuserBtn.addEventListener('click', openSuperuserSettings);
+    superuserBtn.addEventListener('click', () => renderAdminSettingsPage());
 }
 
 initNotificationSystem();
 loadCheckerRoles();
 renderDashboard();
 document.getElementById('logoutBtn').onclick = () => { sessionStorage.clear(); window.location.href = "login.html"; };
+</script>
+<button id="scrollTopBtn" aria-label="Back to top" title="Back to top" style="position:fixed;right:20px;bottom:20px;z-index:1200;width:42px;height:42px;border-radius:9999px;border:none;background:#FFD93D;color:#0B2B4F;box-shadow:0 8px 20px rgba(0,0,0,0.25);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-arrow-up"></i></button>
+<script>(function(){
+  try{
+    var links=document.querySelectorAll('.sidebar-link');
+    function setActive(el){links.forEach(function(a){a.classList.remove('bg-xavier-navy','text-white','shadow-sm');a.classList.add('text-slate-600');var sp=a.querySelector('span');if(sp)sp.className='w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0';});if(el){el.classList.remove('text-slate-600');el.classList.add('bg-xavier-navy','text-white','shadow-sm');var sp2=el.querySelector('span');if(sp2)sp2.className='w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0';}}
+    var d=document.getElementById('navDashboard'); if(d)d.addEventListener('click',function(e){e.preventDefault();setActive(d);if(typeof renderDashboard==='function')renderDashboard();});
+    var r=document.getElementById('navReviewers'); if(r)r.addEventListener('click',function(e){e.preventDefault();setActive(r);if(typeof renderReviewersPage==='function')renderReviewersPage();});
+    var g=document.getElementById('navGrants'); if(g)g.addEventListener('click',function(e){e.preventDefault();setActive(g);if(typeof renderGrantsPage==='function')renderGrantsPage();});
+    var u=JSON.parse(sessionStorage.getItem('kuro_user')||'{}');
+    var sn=document.getElementById('sidebarUserName'); if(sn)sn.textContent=u.name||'Administrator';
+    var se=document.getElementById('sidebarUserEmail'); if(se)se.textContent=u.email||'';
+    var sa=document.getElementById('sidebarAvatar'); if(sa)sa.textContent=((u.name||'A').charAt(0)||'A').toUpperCase();
+  }catch(e){console.warn('sidebar wiring',e);}
+})();</script>
+<script>(function(){var t=document.getElementById('sidebarToggle');var s=document.getElementById('adminSidebar');var b=document.getElementById('sidebarBackdrop');if(!t||!s)return;function setOpen(open){s.style.transform=open?'translateY(0)':'translateY(-12px)';s.style.opacity=open?'1':'0';s.style.pointerEvents=open?'auto':'none';s.style.display='flex';}t.addEventListener('click',function(){setOpen(s.style.transform!=='translateY(0px)'&&s.style.transform!=='translateY(0)');});if(b)b.addEventListener('click',function(){setOpen(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});s.addEventListener('click',function(e){if(e.target.closest('a,button'))setTimeout(function(){setOpen(false);},180);});})();</script>
+<script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.style.display=window.scrollY>400?'flex':'none';},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();</script>
+<script>
+/* Styled listbox enhancer: wraps native selects with a floating custom list.
+   The native select remains the value store (hidden), so existing onchange/collector logic is unchanged. */
+(function () {
+    function closeAll(except) {
+        document.querySelectorAll('.dd-menu.open').forEach(function (m) { if (m !== except) m.classList.remove('open'); });
+        document.querySelectorAll('.dd-btn.open').forEach(function (b) { b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
+    }
+    function buildMenu(select, listEl, labelEl, btn, menu) {
+        listEl.innerHTML = '';
+        Array.from(select.options).forEach(function (opt) {
+            var li = document.createElement('li');
+            li.className = 'dd-item' + (opt.value === select.value ? ' selected' : '');
+            li.innerHTML = '<span></span><span class="dd-check"><i class="fas fa-check"></i></span>';
+            li.firstChild.textContent = opt.text;
+            li.addEventListener('click', function () {
+                select.value = opt.value;
+                labelEl.textContent = opt.text || 'Select';
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                closeAll();
+            });
+            listEl.appendChild(li);
+        });
+    }
+    function enhanceSelect(select) {
+        if (select.dataset.enhanced || !select.parentNode || select.classList.contains('swal2-select')) return;
+        select.dataset.enhanced = '1';
+        var wrap = document.createElement('div');
+        wrap.className = 'dd-wrap';
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        select.classList.add('dd-native');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dd-btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        var label = document.createElement('span');
+        label.className = 'dd-btn-label';
+        var chev = document.createElement('span');
+        chev.className = 'dd-chev';
+        chev.innerHTML = '<i class="fas fa-chevron-down"></i>';
+        btn.appendChild(label);
+        btn.appendChild(chev);
+        var menu = document.createElement('div');
+        menu.className = 'dd-menu';
+        var list = document.createElement('ul');
+        list.className = 'dd-list';
+        list.setAttribute('role', 'listbox');
+        menu.appendChild(list);
+        wrap.appendChild(btn);
+        document.body.appendChild(menu);
+        function syncLabel() {
+            var o = select.options[select.selectedIndex];
+            label.textContent = o ? o.text : 'Select';
+            btn.disabled = select.disabled;
+        }
+        syncLabel();
+        select.addEventListener('change', syncLabel);
+        new MutationObserver(syncLabel).observe(select, { attributes: true, attributeFilter: ['disabled'], childList: true });
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (select.disabled) return;
+            var willOpen = !menu.classList.contains('open');
+            closeAll(menu);
+            if (willOpen) {
+                buildMenu(select, list, label, btn, menu);
+                menu.classList.add('open');
+                btn.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+                var r = btn.getBoundingClientRect();
+                var menuW = menu.offsetWidth;
+                var menuH = menu.offsetHeight;
+                var topPos = r.bottom + 6;
+                if (topPos + menuH > window.innerHeight - 12) topPos = Math.max(8, r.top - menuH - 6);
+                var leftPos = r.left;
+                if (leftPos + menuW > window.innerWidth - 12) leftPos = Math.max(8, r.right - menuW);
+                menu.style.minWidth = r.width + 'px';
+                menu.style.top = topPos + 'px';
+                menu.style.left = leftPos + 'px';
+            } else {
+                menu.classList.remove('open');
+                btn.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+    function enhanceScope(root) {
+        if (!root || !root.querySelectorAll) return;
+        var scope = root.classList && root.classList.contains('swal2-popup') ? (root.querySelector('.swal2-html-container') || root) : root;
+        scope.querySelectorAll('select').forEach(function (s) {
+            if (!s.closest('.dd-wrap') && !s.classList.contains('swal2-select')) enhanceSelect(s);
+        });
+    }
+    enhanceScope(document.body);
+    var scheduled = false;
+    var pendingRoots = new Set();
+    new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+            m.addedNodes.forEach(function (n) {
+                if (n.nodeType !== 1) return;
+                var popup = null;
+                if (n.classList && n.classList.contains('swal2-popup')) popup = n;
+                else if (n.closest && n.closest('.swal2-popup')) popup = n.closest('.swal2-popup');
+                else if (n.querySelector && n.querySelector('.swal2-popup')) popup = n.querySelector('.swal2-popup');
+                if (popup) pendingRoots.add(popup);
+            });
+        });
+        if (pendingRoots.size && !scheduled) {
+            scheduled = true;
+            requestAnimationFrame(function () {
+                scheduled = false;
+                pendingRoots.forEach(function (p) { enhanceScope(p); });
+                pendingRoots.clear();
+            });
+        }
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.dd-wrap') && !e.target.closest('.dd-menu')) closeAll();
+    }, true);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll();
+    });
+    window.addEventListener('scroll', function () { closeAll(); }, true);
+    window.addEventListener('resize', function () { closeAll(); });
+})();
 </script>
 </body>
 </html>

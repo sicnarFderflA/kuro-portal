@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Digital Signature Confirmation | KURO</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://accounts.google.com/gsi/client" async></script>
+    <script src="config.js"></script>
     <script src="api.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -238,9 +239,83 @@
             animation: fadeIn 0.3s ease;
         }
     </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    xavier: {
+                        navy: '#0B2B4F',
+                        'navy-dark': '#071E38',
+                        gold: '#C9A03D',
+                        'gold-dark': '#A87D2A',
+                        red: '#DC2626',
+                        sky: '#38BDF8',
+                    }
+                },
+                fontFamily: {
+                    poppins: ['Poppins', 'sans-serif'],
+                }
+            }
+        }
+    }
+</script>
+<style>
+/* KURO seamless navy wave background (same as login) */
+.bg-seamless {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cpath d='M-50 180 C200 130 420 230 720 180 C1020 130 1240 210 1490 160' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.35'/%3E%3Cpath d='M-50 300 C220 240 480 350 760 290 C1040 230 1260 330 1490 280' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.25'/%3E%3Cpath d='M-50 560 C240 500 500 620 780 550 C1060 480 1280 600 1490 540' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.3'/%3E%3Cpath d='M-50 700 C260 640 520 760 800 690 C1080 620 1300 740 1490 680' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.22'/%3E%3Cpath d='M-50 820 C280 760 540 870 820 800 C1100 730 1320 850 1490 790' fill='none' stroke='%23FFD93D' stroke-width='2' opacity='0.15'/%3E%3Ccircle cx='1180' cy='180' r='180' fill='%23FFD93D' opacity='0.06'/%3E%3Ccircle cx='220' cy='760' r='220' fill='%2338BDF8' opacity='0.07'/%3E%3C/svg%3E"), linear-gradient(135deg, #0B2B4F, #071E38, #0B2B4F);
+            background-attachment: fixed;
+            background-size: cover;
+        }
+</style>
+<style>
+/* Faculty-dashboard shell style for the signature page */
+.signature-card { border-radius: 24px; border-top: 6px solid #C9A03D; box-shadow: 0 24px 60px rgba(0,0,0,.28); padding: 2rem; }
+.signature-card { text-align: left; }
+.signature-card h1 { font-family: 'Poppins', sans-serif; color: #0B2B4F; }
+.signature-field { border: 1.5px dashed #CBD5E1; border-radius: 14px; background: #F8FAFC; }
+.btn-confirm { background: #0B2B4F; border-radius: 12px; font-family: 'Inter', sans-serif; font-weight: 600; }
+.btn-confirm:hover:not(:disabled) { background: #071E38; }
+.user-info, .application-details { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; font-size: 13px; color: #334155; text-align: left; }
+.google-login { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 14px; padding: 14px 16px; font-size: 13px; color: #92400E; }
+</style>
+<style>
+/* Styled listbox (shared) */
+.dd-wrap { position: relative; }
+.dd-native { position: absolute !important; top: 0; left: 0; width: 100% !important; height: 100% !important; opacity: 0; pointer-events: none; }
+.dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #F8FAFC; font-size: 14px; font-family: 'Inter', sans-serif; color: #1E293B; cursor: pointer; text-align: left; }
+.dd-btn:hover { border-color: #C9A03D; }
+.dd-btn.open { border-color: #C9A03D; box-shadow: 0 0 0 3px rgba(201,160,61,.22); background: #fff; }
+.dd-btn:disabled { background: #F1F5F9; color: #94A3B8; cursor: not-allowed; border-color: #E2E8F0; box-shadow: none; }
+.dd-chev { color: #0B2B4F; font-size: 12px; transition: transform .18s ease; flex-shrink: 0; }
+.dd-btn.open .dd-chev { transform: rotate(180deg); }
+.dd-menu { position: fixed; left: 0; top: 0; width: max-content; max-width: min(480px, calc(100vw - 2rem)); z-index: 2100; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+.dd-menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.dd-menu.flip-up { top: auto; bottom: calc(100% + 6px); }
+.dd-menu.align-right { left: auto; right: 0; }
+.dd-list { list-style: none; margin: 0; padding: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 14px 34px rgba(11,43,79,.16); max-height: min(340px, 60vh); overflow-y: auto; }
+.dd-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 9px; font-size: 14px; color: #334155; cursor: pointer; white-space: nowrap; }
+.dd-item:hover { background: #F1F5F9; }
+.dd-item.selected { background: #0B2B4F; color: #fff; font-weight: 600; }
+.dd-item .dd-check { opacity: 0; font-size: 12px; flex-shrink: 0; }
+.dd-item.selected .dd-check { opacity: 1; }
+</style>
 </head>
-<body>
-<div class="signature-card" id="signatureCard">
+<body class="bg-seamless" style="padding-top:84px;display:flex;flex-direction:column;align-items:center;">
+<header style="position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,0.96);border-bottom:3px solid #C9A03D;display:flex;align-items:center;justify-content:space-between;padding:0.55rem 1.25rem;">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+        <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" style="height:36px;width:auto;" onerror="this.style.display='none'">
+        <div style="height:32px;width:1px;background:#e2e8f0;"></div>
+        <img src="kuro_logo.png" alt="KURO" style="height:40px;width:auto;" onerror="this.style.display='none'">
+        <div style="height:32px;width:1px;background:#e2e8f0;"></div>
+        <div>
+            <div style="font-family:Poppins,sans-serif;font-weight:700;color:#0B2B4F;font-size:18px;line-height:1.1;">KURO Portal</div>
+            <div style="font-size:10px;color:#64748b;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">Research Grants &amp; Awards</div>
+        </div>
+    </div>
+</header>
+<div class="signature-card" id="signatureCard" style="margin-top:auto;margin-bottom:24px;">
     <div class="signature-icon" id="signatureIcon">
         <i class="fas fa-signature"></i>
     </div>
@@ -266,7 +341,7 @@
             </div>
         </div>
         
-        <button class="btn-confirm" id="confirmBtn" disabled>✍️ Confirm & Sign</button>
+        <button class="btn-confirm" id="confirmBtn" disabled><i class="fas fa-pen-nib" style="margin-right:6px;"></i>Confirm &amp; Sign</button>
     </div>
     
     <footer><i class="fas fa-lock"></i> This is a legally binding digital signature</footer>
@@ -316,7 +391,7 @@
     }
 
     // ==================== DOM ELEMENTS ====================
-    const API_URL = 'https://kuro-api-m4mb.onrender.com';
+    const API_URL = (window.KURO_CONFIG && window.KURO_CONFIG.API_BASE) || 'https://kuro-api-m4mb.onrender.com';
     const urlParams = new URLSearchParams(window.location.search);
     const token = urlParams.get('token');
     const role = urlParams.get('role');
@@ -385,7 +460,7 @@
                     body: JSON.stringify({
                         userEmail: application.userEmail,
                         type: 'signature_expired',
-                        title: '⏰ Signature Link Expired',
+                        title: 'Signature Link Expired',
                         message: `${role === 'chair' ? 'Department Chair' : 'Dean'} ${signerName || 'Someone'} attempted to sign but the link has expired. Please resend signature requests.`,
                         appId: appId,
                         icon: '⏰',
@@ -421,7 +496,7 @@
                 body: JSON.stringify({
                     userEmail: application.userEmail,
                     type: 'resend_requested',
-                    title: '📧 Signature Link Request',
+                    title: 'Signature Link Request',
                     message: `${role === 'chair' ? 'Department Chair' : 'Dean'} requested a new signature link. Please resend the signature request.`,
                     appId: appId,
                     icon: '📧',
@@ -478,7 +553,7 @@
                     setTimeout(tryInit, 500);
                 } else {
                     console.error('Google failed to load');
-                    document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;">❌ Unable to load Google Sign-In. Please refresh the page.</span>';
+                    document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;"><i class="fas fa-times-circle"></i> Unable to load Google Sign-In. Please refresh the page.</span>';
                 }
             }
         }
@@ -579,7 +654,7 @@
             document.getElementById('statusMessage').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Recording your signature...';
             
             try {
-                // ✅ FIXED: Use the correct endpoint - Direct API call to backend
+                //  FIXED: Use the correct endpoint - Direct API call to backend
                 const response = await fetch(`${API_URL}/api/signatures/${token}/complete`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
@@ -627,7 +702,7 @@
                 this.disabled = false;
                 this.innerHTML = originalHTML;
                 icon.classList.remove('loading');
-                document.getElementById('statusMessage').innerHTML = `<span style="color: #e74c3c;">❌ Failed to save signature: ${error.message}</span>`;
+                document.getElementById('statusMessage').innerHTML = `<span style="color: #e74c3c;"><i class="fas fa-times-circle"></i> Failed to save signature: ${error.message}</span>`;
                 showError('Failed to save signature. Please try again.');
                 isProcessing = false;
             }
@@ -637,7 +712,7 @@
     // ==================== INITIAL VALIDATION ====================
     async function validateAndInit() {
         if (!token || !role || !appId) {
-            document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;">❌ Invalid signature link. Missing parameters.</span>';
+            document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;"><i class="fas fa-times-circle"></i> Invalid signature link. Missing parameters.</span>';
             document.getElementById('signatureIcon').style.background = '#e74c3c';
             return;
         }
@@ -647,17 +722,17 @@
             
             if (!response.ok) {
                 if (response.status === 404) {
-                    document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;">❌ This signature link is invalid.</span><br><br>Please contact the KURO office for assistance.';
+                    document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;"><i class="fas fa-times-circle"></i> This signature link is invalid.</span><br><br>Please contact the KURO office for assistance.';
                 } else if (response.status === 410) {
                     document.getElementById('statusMessage').innerHTML = `
                         <div class="warning">
                             <i class="fas fa-hourglass-end" style="color: #e74c3c;"></i> 
-                            <strong>⏰ This signature link has expired!</strong><br><br>
+                            <strong><i class="fas fa-clock" style="margin-right:6px;"></i>This signature link has expired!</strong><br><br>
                             Please contact the faculty member to request a new link.
                         </div>
                     `;
                 } else {
-                    document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;">❌ Error validating signature link.</span><br><br>Please try again later.';
+                    document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;"><i class="fas fa-times-circle"></i> Error validating signature link.</span><br><br>Please try again later.';
                 }
                 document.getElementById('signatureIcon').style.background = '#e74c3c';
                 return;
@@ -666,7 +741,7 @@
             const signatureData = await response.json();
             console.log('Signature data received:', signatureData);
             
-            // ✅ FIXED: Use the correct property names from the API response
+            //  FIXED: Use the correct property names from the API response
             const isChair = role === 'chair';
             
             // Check if already signed - we need to check the signature request status
@@ -681,7 +756,7 @@
                     document.getElementById('statusMessage').innerHTML = `
                         <div class="success">
                             <i class="fas fa-check-circle"></i> 
-                            <strong>✅ Signature Already Completed!</strong><br><br>
+                            <strong><i class="fas fa-check-circle" style="margin-right:6px;"></i>Signature Already Completed!</strong><br><br>
                             You have already signed this document.
                         </div>
                     `;
@@ -695,7 +770,7 @@
                 document.getElementById('statusMessage').innerHTML = `
                     <div class="warning">
                         <i class="fas fa-hourglass-end" style="color: #e74c3c;"></i> 
-                        <strong>⏰ This signature link has expired!</strong><br><br>
+                        <strong><i class="fas fa-clock" style="margin-right:6px;"></i>This signature link has expired!</strong><br><br>
                         Please contact the faculty member to request a new link.
                     </div>
                 `;
@@ -703,7 +778,7 @@
                 return;
             }
             
-            // ✅ Store the request data using the correct property names from the API
+            //  Store the request data using the correct property names from the API
             request = {
                 signerEmail: signatureData.signerEmail,  // This comes directly from the API
                 signerName: signatureData.signerName,    // This comes directly from the API
@@ -721,7 +796,7 @@
             
         } catch (error) {
             console.error('Error validating signature:', error);
-            document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;">❌ Error validating signature link. Please try again.</span>';
+            document.getElementById('statusMessage').innerHTML = '<span style="color: #e74c3c;"><i class="fas fa-times-circle"></i> Error validating signature link. Please try again.</span>';
             document.getElementById('signatureIcon').style.background = '#e74c3c';
         }
     }
@@ -736,6 +811,136 @@
         }
     `;
     document.head.appendChild(style);
+</script>
+<footer style="margin-top:auto;width:100%;text-align:center;padding:16px;font-size:10px;color:#94a3b8;"><i class="fas fa-scroll" style="color:#C9A03D;margin-right:4px;"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</footer>
+<button id="scrollTopBtn" aria-label="Back to top" title="Back to top" style="position:fixed;right:20px;bottom:20px;z-index:1200;width:42px;height:42px;border-radius:9999px;border:none;background:#FFD93D;color:#0B2B4F;box-shadow:0 8px 20px rgba(0,0,0,0.25);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-arrow-up"></i></button>
+<script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.style.display=window.scrollY>400?'flex':'none';},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();</script>
+<script>
+/* Styled listbox enhancer: wraps native selects with a floating custom list.
+   The native select remains the value store (hidden), so existing onchange/collector logic is unchanged. */
+(function () {
+    function closeAll(except) {
+        document.querySelectorAll('.dd-menu.open').forEach(function (m) { if (m !== except) m.classList.remove('open'); });
+        document.querySelectorAll('.dd-btn.open').forEach(function (b) { b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
+    }
+    function buildMenu(select, listEl, labelEl, btn, menu) {
+        listEl.innerHTML = '';
+        Array.from(select.options).forEach(function (opt) {
+            var li = document.createElement('li');
+            li.className = 'dd-item' + (opt.value === select.value ? ' selected' : '');
+            li.innerHTML = '<span></span><span class="dd-check"><i class="fas fa-check"></i></span>';
+            li.firstChild.textContent = opt.text;
+            li.addEventListener('click', function () {
+                select.value = opt.value;
+                labelEl.textContent = opt.text || 'Select';
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                closeAll();
+            });
+            listEl.appendChild(li);
+        });
+    }
+    function enhanceSelect(select) {
+        if (select.dataset.enhanced || !select.parentNode || select.classList.contains('swal2-select')) return;
+        select.dataset.enhanced = '1';
+        var wrap = document.createElement('div');
+        wrap.className = 'dd-wrap';
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        select.classList.add('dd-native');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dd-btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        var label = document.createElement('span');
+        label.className = 'dd-btn-label';
+        var chev = document.createElement('span');
+        chev.className = 'dd-chev';
+        chev.innerHTML = '<i class="fas fa-chevron-down"></i>';
+        btn.appendChild(label);
+        btn.appendChild(chev);
+        var menu = document.createElement('div');
+        menu.className = 'dd-menu';
+        var list = document.createElement('ul');
+        list.className = 'dd-list';
+        list.setAttribute('role', 'listbox');
+        menu.appendChild(list);
+        wrap.appendChild(btn);
+        document.body.appendChild(menu);
+        function syncLabel() {
+            var o = select.options[select.selectedIndex];
+            label.textContent = o ? o.text : 'Select';
+            btn.disabled = select.disabled;
+        }
+        syncLabel();
+        select.addEventListener('change', syncLabel);
+        new MutationObserver(syncLabel).observe(select, { attributes: true, attributeFilter: ['disabled'], childList: true });
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (select.disabled) return;
+            var willOpen = !menu.classList.contains('open');
+            closeAll(menu);
+            if (willOpen) {
+                buildMenu(select, list, label, btn, menu);
+                menu.classList.add('open');
+                btn.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+                var r = btn.getBoundingClientRect();
+                var menuW = menu.offsetWidth;
+                var menuH = menu.offsetHeight;
+                var topPos = r.bottom + 6;
+                if (topPos + menuH > window.innerHeight - 12) topPos = Math.max(8, r.top - menuH - 6);
+                var leftPos = r.left;
+                if (leftPos + menuW > window.innerWidth - 12) leftPos = Math.max(8, r.right - menuW);
+                menu.style.minWidth = r.width + 'px';
+                menu.style.top = topPos + 'px';
+                menu.style.left = leftPos + 'px';
+            } else {
+                menu.classList.remove('open');
+                btn.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+    function enhanceScope(root) {
+        if (!root || !root.querySelectorAll) return;
+        var scope = root.classList && root.classList.contains('swal2-popup') ? (root.querySelector('.swal2-html-container') || root) : root;
+        scope.querySelectorAll('select').forEach(function (s) {
+            if (!s.closest('.dd-wrap') && !s.classList.contains('swal2-select')) enhanceSelect(s);
+        });
+    }
+    enhanceScope(document.body);
+    var scheduled = false;
+    var pendingRoots = new Set();
+    new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+            m.addedNodes.forEach(function (n) {
+                if (n.nodeType !== 1) return;
+                var popup = null;
+                if (n.classList && n.classList.contains('swal2-popup')) popup = n;
+                else if (n.closest && n.closest('.swal2-popup')) popup = n.closest('.swal2-popup');
+                else if (n.querySelector && n.querySelector('.swal2-popup')) popup = n.querySelector('.swal2-popup');
+                if (popup) pendingRoots.add(popup);
+            });
+        });
+        if (pendingRoots.size && !scheduled) {
+            scheduled = true;
+            requestAnimationFrame(function () {
+                scheduled = false;
+                pendingRoots.forEach(function (p) { enhanceScope(p); });
+                pendingRoots.clear();
+            });
+        }
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.dd-wrap') && !e.target.closest('.dd-menu')) closeAll();
+    }, true);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll();
+    });
+    window.addEventListener('scroll', function () { closeAll(); }, true);
+    window.addEventListener('resize', function () { closeAll(); });
+})();
 </script>
 </body>
 </html>

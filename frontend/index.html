@@ -3,19 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="config.js"></script>
+    <script>
+        // On the deployed site, go straight to login. Locally the splash stays
+        // on screen for design review.
+        if (!window.KURO_CONFIG || !window.KURO_CONFIG.DEV) {
+            window.location.replace('login.html');
+        }
+    </script>
     <title>KURO · Redirecting...</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #1b2352 0%, #283871 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -24,99 +27,114 @@
             padding: 1rem;
         }
 
-        /* Simple Clean Container */
-        .redirect-container {
-            text-align: center;
-            max-width: 400px;
+        /* Transparent bordered card, like the login left panel */
+        .loading-card {
+            margin-top: auto;
+            margin-bottom: 24px;
             width: 100%;
+            max-width: 440px;
+            text-align: center;
+            background: transparent;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.30);
+            padding: 2.25rem 2rem;
         }
 
-        /* Logos - Simple Side by Side, No Filters */
-        .logos {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .logos img {
-            height: 65px;
+        .card-kuro-logo {
+            height: 132px;
             width: auto;
+            filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
         }
 
-        /* Clean Spinner */
-        .spinner {
-            width: 48px;
-            height: 48px;
-            border: 3px solid rgba(255,255,255,0.2);
-            border-top-color: #D4AF37;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin: 0 auto 1.5rem auto;
+        .card-xu-logo {
+            height: 52px;
+            width: auto;
+            margin-top: 1.4rem;
+            filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
         }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Simple Text */
-        h1 {
-            color: white;
-            font-size: 1.8rem;
-            font-weight: 600;
+        .loading-card h1 {
+            font-family: 'Poppins', sans-serif;
+            color: #ffffff;
+            font-size: 1.7rem;
+            font-weight: 700;
             letter-spacing: -0.5px;
-            margin-bottom: 0.3rem;
+            margin-top: 1.1rem;
+            margin-bottom: 0.35rem;
         }
 
-        .subtitle {
-            color: rgba(255,255,255,0.7);
-            font-size: 0.8rem;
-            margin-bottom: 1rem;
+        .card-subtitle {
+            color: #C9A03D;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
         }
 
-        .redirect-link {
-            margin-top: 1.5rem;
+        .loading-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+            max-width: 260px;
+            margin: 1.6rem auto 0 auto;
         }
 
+        .loading-bar {
+            height: 100%;
+            width: 38%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #C9A03D, #38BDF8);
+            animation: loadingSlide 1.4s ease-in-out infinite;
+        }
+
+        @keyframes loadingSlide {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(280%); }
+        }
+
+        .card-loading-text {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 0.78rem;
+            margin-top: 0.8rem;
+        }
+
+        .redirect-link { margin-top: 1.1rem; }
         .redirect-link a {
-            color: #D4AF37;
+            color: #C9A03D;
             text-decoration: none;
             font-size: 0.75rem;
-            opacity: 0.8;
+            font-weight: 600;
+            opacity: 0.85;
             transition: opacity 0.2s;
         }
-
-        .redirect-link a:hover {
-            opacity: 1;
-            text-decoration: underline;
-        }
+        .redirect-link a:hover { opacity: 1; text-decoration: underline; }
     </style>
-    <script>
-        setTimeout(function() {
-            window.location.href = "login.html";
-        }, 1800);
-    </script>
+    <!-- Auto-redirect paused for design review: re-enable to login.html when finalized -->
+<style>
+/* KURO seamless navy wave background (same as login) */
+.bg-seamless {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cpath d='M-50 180 C200 130 420 230 720 180 C1020 130 1240 210 1490 160' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.35'/%3E%3Cpath d='M-50 300 C220 240 480 350 760 290 C1040 230 1260 330 1490 280' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.25'/%3E%3Cpath d='M-50 560 C240 500 500 620 780 550 C1060 480 1280 600 1490 540' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.3'/%3E%3Cpath d='M-50 700 C260 640 520 760 800 690 C1080 620 1300 740 1490 680' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.22'/%3E%3Cpath d='M-50 820 C280 760 540 870 820 800 C1100 730 1320 850 1490 790' fill='none' stroke='%23FFD93D' stroke-width='2' opacity='0.15'/%3E%3Ccircle cx='1180' cy='180' r='180' fill='%23FFD93D' opacity='0.06'/%3E%3Ccircle cx='220' cy='760' r='220' fill='%2338BDF8' opacity='0.07'/%3E%3C/svg%3E"), linear-gradient(135deg, #0B2B4F, #071E38, #0B2B4F);
+            background-attachment: fixed;
+            background-size: cover;
+        }
+</style>
 </head>
-<body>
-    <div class="redirect-container">
-        <!-- Simple Logos - Normal Display -->
-        <div class="logos">
-            <img src="xu_logo.png" alt="Xavier University">
-            <img src="kuro_logo.png" alt="KURO">
-        </div>
-
-        <!-- Clean Spinner -->
-        <div class="spinner"></div>
-
-        <!-- Text -->
-        <h1>KURO</h1>
-        <div class="subtitle">Kinaadman University Research Office</div>
-
-        <!-- Manual Link -->
+<body class="bg-seamless" style="display:flex;flex-direction:column;align-items:center;min-height:100vh;">
+    <main class="loading-card">
+        <img src="kuro_logo.png" alt="Kinaadman University Research Office (KURO)" class="card-kuro-logo" onerror="this.style.display='none'">
+        <h1>KURO Portal</h1>
+        <p class="card-subtitle">Research Grants &amp; Awards</p>
+        <div class="loading-track"><div class="loading-bar"></div></div>
+        <p class="card-loading-text">Loading KURO Portal&hellip;</p>
+        <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="card-xu-logo" onerror="this.style.display='none'">
         <div class="redirect-link">
-            <a href="login.html">Continue to Login →</a>
+            <a href="login.html">Continue to Login &rarr;</a>
         </div>
-    </div>
+    </main>
+<footer style="margin-top:auto;width:100%;text-align:center;padding:16px;font-size:10px;color:#94a3b8;"><i class="fas fa-scroll" style="color:#C9A03D;margin-right:4px;"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</footer>
+<button id="scrollTopBtn" aria-label="Back to top" title="Back to top" style="position:fixed;right:20px;bottom:20px;z-index:1200;width:42px;height:42px;border-radius:9999px;border:none;background:#FFD93D;color:#0B2B4F;box-shadow:0 8px 20px rgba(0,0,0,0.25);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-arrow-up"></i></button>
+<script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.style.display=window.scrollY>400?'flex':'none';},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();</script>
 </body>
 </html>

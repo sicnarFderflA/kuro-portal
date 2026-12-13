@@ -3,10 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="config.js"></script>
     <title>KURO · Student Dashboard | Xavier University - Ateneo de Cagayan</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        xavier: {
+                            navy: '#0B2B4F',
+                            'navy-dark': '#071E38',
+                            gold: '#C9A03D',
+                            'gold-dark': '#A87D2A',
+                            red: '#DC2626',
+                            sky: '#38BDF8',
+                        }
+                    },
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        body { font-family: 'Inter', sans-serif; }
+        .xavier-navy { color: #0B2B4F; }
+        .bg-xavier-navy { background-color: #0B2B4F; }
+        .xavier-gold { color: #C9A03D; }
+        .bg-xavier-gold { background-color: #C9A03D; }
+        .modal-header { font-family: 'Poppins', sans-serif; color: #0B2B4F; }
+        .poppins-font { font-family: 'Poppins', sans-serif; }
+    </style>
+<style>
+/* restored legacy styles (pre-revamp) */
         :root {
             --xavier-primary: #283871;
             --xavier-primary-dark: #1e2b57;
@@ -17,7 +50,7 @@
             --xavier-gray-text: #5A6E6B;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: #f0f2f5; }
+        body { font-family: 'Inter', sans-serif; }
         
         .top-nav { 
             background: var(--xavier-primary); 
@@ -40,9 +73,7 @@
         .logout-nav:hover { background: rgba(255,255,255,0.25); }
         
         .main-content { padding: 2rem; max-width: 1200px; margin: 0 auto; background: white; border-radius: 1rem; margin-top: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .dashboard-title { margin-bottom: 1.5rem; }
-        .dashboard-title h2 { color: var(--xavier-gold); font-size: 1.6rem; }
-        .dashboard-title p { color: var(--xavier-gray-text); margin-top: 0.3rem; }
+        /* .dashboard-title rules removed (unused after revamp) */
         
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
         .stat-card { background: #f8f9fa; border-radius: 1.5rem; padding: 1.2rem; border: 1px solid #eef2f0; border-top: 4px solid var(--xavier-gold); }
@@ -75,26 +106,95 @@
         footer i { color: var(--xavier-gold); }
         @media (max-width: 700px) { .top-nav { flex-direction: column; gap: 0.8rem; } .logo-area { flex-direction: column; text-align: center; } }
     </style>
+<style>
+/* KURO seamless navy wave background (same as login) */
+.bg-seamless {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cpath d='M-50 180 C200 130 420 230 720 180 C1020 130 1240 210 1490 160' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.35'/%3E%3Cpath d='M-50 300 C220 240 480 350 760 290 C1040 230 1260 330 1490 280' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.25'/%3E%3Cpath d='M-50 560 C240 500 500 620 780 550 C1060 480 1280 600 1490 540' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.3'/%3E%3Cpath d='M-50 700 C260 640 520 760 800 690 C1080 620 1300 740 1490 680' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.22'/%3E%3Cpath d='M-50 820 C280 760 540 870 820 800 C1100 730 1320 850 1490 790' fill='none' stroke='%23FFD93D' stroke-width='2' opacity='0.15'/%3E%3Ccircle cx='1180' cy='180' r='180' fill='%23FFD93D' opacity='0.06'/%3E%3Ccircle cx='220' cy='760' r='220' fill='%2338BDF8' opacity='0.07'/%3E%3C/svg%3E"), linear-gradient(135deg, #0B2B4F, #071E38, #0B2B4F);
+            background-attachment: fixed;
+            background-size: cover;
+        }
+</style>
+<style>
+/* Styled listbox (shared) */
+.dd-wrap { position: relative; }
+.dd-native { position: absolute !important; top: 0; left: 0; width: 100% !important; height: 100% !important; opacity: 0; pointer-events: none; }
+.dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #F8FAFC; font-size: 14px; font-family: 'Inter', sans-serif; color: #1E293B; cursor: pointer; text-align: left; }
+.dd-btn:hover { border-color: #C9A03D; }
+.dd-btn.open { border-color: #C9A03D; box-shadow: 0 0 0 3px rgba(201,160,61,.22); background: #fff; }
+.dd-btn:disabled { background: #F1F5F9; color: #94A3B8; cursor: not-allowed; border-color: #E2E8F0; box-shadow: none; }
+.dd-chev { color: #0B2B4F; font-size: 12px; transition: transform .18s ease; flex-shrink: 0; }
+.dd-btn.open .dd-chev { transform: rotate(180deg); }
+.dd-menu { position: fixed; left: 0; top: 0; width: max-content; max-width: min(480px, calc(100vw - 2rem)); z-index: 2100; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+.dd-menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.dd-menu.flip-up { top: auto; bottom: calc(100% + 6px); }
+.dd-menu.align-right { left: auto; right: 0; }
+.dd-list { list-style: none; margin: 0; padding: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 14px 34px rgba(11,43,79,.16); max-height: min(340px, 60vh); overflow-y: auto; }
+.dd-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 9px; font-size: 14px; color: #334155; cursor: pointer; white-space: nowrap; }
+.dd-item:hover { background: #F1F5F9; }
+.dd-item.selected { background: #0B2B4F; color: #fff; font-weight: 600; }
+.dd-item .dd-check { opacity: 0; font-size: 12px; flex-shrink: 0; }
+.dd-item.selected .dd-check { opacity: 1; }
+</style>
+<style>
+/* Student modal shell (faculty pattern) */
+.modal-container { border-radius: 24px; box-shadow: 0 24px 60px rgba(2,6,23,.35); padding: 1.6rem; }
+.modal-overlay { backdrop-filter: blur(4px); }
+</style>
 </head>
-<body>
-<div class="top-nav">
-    <div class="logo-area">
-        <img src="xu_logo.png" alt="Xavier University Logo" class="school-logo-header" style="height: 45px; width: auto;" onerror="this.onerror=null; this.style.display='none'">
-        <img src="kuro_logo.png" alt="KURO Logo" class="kuro-logo-header" style="height: 40px; width: auto; margin-left: 0.5rem;" onerror="this.onerror=null; this.style.display='none'">
-        <h2>KURO · Student Portal</h2>
+<body class="bg-seamless min-h-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <nav class="bg-white border-b-[3px] border-xavier-gold sticky top-0 z-50">
+        <div class="px-4 sm:px-6 lg:px-8 w-full">
+            <div class="flex items-center gap-4 h-16">
+                <div class="flex items-center gap-3">
+                    <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block" onerror="this.style.display='none'">
+                    <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
+                    <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto" onerror="this.style.display='none'">
+                    <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
+                    <div>
+                        <h1 class="text-lg font-bold xavier-navy tracking-tight poppins-font">KURO Portal</h1>
+                        <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Student Dashboard</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 ml-auto hidden sm:flex">
+                    <div class="text-right">
+                        <p id="userName" class="text-sm font-semibold xavier-navy">Student User</p>
+                        <p id="userEmail" class="text-xs text-slate-500 truncate max-w-[200px]">email@my.xu.edu.ph</p>
+                    </div>
+                    <div id="userAvatar" class="w-9 h-9 rounded-full bg-xavier-navy flex items-center justify-center text-white font-semibold shadow-md">S</div>
+                </div>
+
+                <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 p-6 sm:p-8 lg:p-10">
+        <div class="max-w-7xl mx-auto" id="mainContent"></div>
+    </main>
+
+    <footer style="border-top:none;" class="mt-auto px-4 py-4 text-center">
+        <p class="text-[10px] text-slate-400"><i class="fas fa-scroll mr-1 text-xavier-gold"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</p>
+    </footer>
+
+    <div id="globalModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" id="modalBackdrop"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <span id="modalTitle" class="text-lg font-bold xavier-navy"></span>
+                <button class="close-modal" id="closeModalBtn">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
     </div>
-    <div class="user-info">
-        <div class="avatar" id="userAvatar">S</div>
-        <div><div id="userName"></div><div id="userEmail" style="font-size:0.7rem;"></div></div>
-        <button id="logoutBtn" class="logout-nav"><i class="fas fa-sign-out-alt"></i> Logout</button>
-    </div>
-</div>
-<div class="main-content" id="mainContent"></div>
-<footer><i class="fas fa-scroll"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</footer>
-<div id="globalModal" class="modal-overlay"><div class="modal-container"><div class="modal-header"><span id="modalTitle"></span><button class="close-modal" id="closeModalBtn">&times;</button></div><div id="modalBody"></div></div></div>
+
 
 <script>
-    const API_URL = 'https://kuro-api-m4mb.onrender.com';
+    const API_URL = (window.KURO_CONFIG && window.KURO_CONFIG.API_BASE) || 'https://kuro-api-m4mb.onrender.com';
     
     const EXEMPTED_EMAIL = '200520181@my.xu.edu.ph';
     
@@ -102,6 +202,18 @@
         return email && email.toLowerCase() === EXEMPTED_EMAIL.toLowerCase();
     }
     
+    // TEMP DEV BYPASS — REMOVE when Google auth is configured: seed a demo student user so this page opens without signing in.
+    (function seedDevUser() {
+        if (!window.KURO_CONFIG || !window.KURO_CONFIG.DEV) return;
+        const demo = { name: 'Dev Student', email: 'dev-student@my.xu.edu.ph', picture: null, role: 'student', isAdmin: false, isSuperAdmin: false };
+        try {
+            const raw = sessionStorage.getItem('kuro_user');
+            const u = raw ? JSON.parse(raw) : null;
+            const ok = u && ((u.role === 'student') || isExemptedAccount(u.email) || (u.email && u.email.endsWith('@my.xu.edu.ph')));
+            if (!ok) sessionStorage.setItem('kuro_user', JSON.stringify(demo));
+        } catch (e) { sessionStorage.setItem('kuro_user', JSON.stringify(demo)); }
+    })();
+
     // Session validation
     const userData = sessionStorage.getItem('kuro_user');
     
@@ -136,41 +248,259 @@
         }
     }
     
-    let submissionsDB = JSON.parse(localStorage.getItem('kuro_submissions')) || {};
-    const STUDENT_GRANT = "Kinaadman Student Research Award (KSRA)";
+    // Fallback label only; each application carries its own award name.
+    let STUDENT_GRANT = "Kinaadman Student Research Award (KSRA)";
+    let studentApps = [];
+    let appsLoadError = null;
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function formatPhp(amount) {
+        const n = Number(amount);
+        return isNaN(n) ? '' : 'Php ' + n.toLocaleString('en-PH');
+    }
+
+
+    // from the API (seeded test data in dev) instead of localStorage.
+    async function loadStudentApplications() {
+        appsLoadError = null;
+        const email = window.currentUser?.email;
+        if (!email) {
+            appsLoadError = 'No student account found for this session.';
+            studentApps = [];
+            return;
+        }
+        try {
+            const res = await fetch(`${API_URL}/api/student/applications?userEmail=${encodeURIComponent(email)}`);
+            if (!res.ok) throw new Error(`Request failed (${res.status})`);
+            const data = await res.json();
+            studentApps = Array.isArray(data) ? data : [];
+        } catch (e) {
+            console.warn('Failed to load student applications:', e);
+            appsLoadError = 'Could not load your applications. Please make sure the API is running, then retry.';
+            studentApps = [];
+        }
+    }
+
+    function renderLoading() {
+        document.getElementById('mainContent').innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500 text-sm"><i class="fas fa-spinner fa-pulse text-xavier-gold-dark text-xl mb-2 block"></i> Loading your applications...</div>`;
+    }
+
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.textContent = msg;
+        t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0B2B4F;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 12px 30px rgba(2,6,23,.35);z-index:3000;border-left:4px solid #FFD93D;font-family:Inter,sans-serif;';
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 3200);
+    }
     
-    function persist() { localStorage.setItem('kuro_submissions', JSON.stringify(submissionsDB)); }
-    
-    function render() {
-        const mySubs = submissionsDB[window.currentUser.email] || [];
-        const stats = { pending: mySubs.filter(s => s.status !== "Approved").length, approved: mySubs.filter(s => s.status === "Approved").length };
-        let html = `<div class="dashboard-title"><h2><i class="fas fa-file-alt"></i> My KSRA Applications</h2><p>Apply for the Kinaadman Student Research Award</p></div>
-        <div class="stats-grid"><div class="stat-card"><i class="fas fa-hourglass-half"></i> <h3>${stats.pending}</h3><span>Under Review</span></div><div class="stat-card"><i class="fas fa-check-circle"></i> <h3>${stats.approved}</h3><span>Awarded</span></div></div>
-        <div class="flex-between"><h3>My Submissions</h3><button class="btn-primary" id="newApplyBtn"><i class="fas fa-plus"></i> New Application</button></div>
-        <table class="grants-table"><thead><tr><th>Award</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
-        if (mySubs.length === 0) html += `<tr><td colspan="4">No applications yet. Click "New Application" to apply for KSRA.</td></tr>`;
-        mySubs.forEach(sub => { html += `<tr><td><strong>${sub.grantTitle}</strong></td><td>${sub.submittedDate}</td><td><span class="status ${sub.status === 'Approved' ? 'approved' : 'pending'}">${sub.status}</span></td><td><button class="btn-sm view-sub" data-id="${sub.id}">View</button></td></tr>`; });
-        html += `</tbody></table><div class="demo-note"><i class="fas fa-info-circle"></i> Kinaadman Student Research Award (KSRA) supports undergraduate and graduate student research at Xavier University - Ateneo de Cagayan.</div>`;
+    async function render() {
+        const mySubs = studentApps;
+        const stats = { pending: mySubs.filter(s => s.status !== "Approved" && s.status !== "Returned").length, approved: mySubs.filter(s => s.status === "Approved").length, returned: mySubs.filter(s => s.status === "Returned").length };
+        let html = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-6">
+            <div class="flex flex-wrap items-center gap-4 pb-5 mb-5 border-b border-slate-100">
+                <div class="w-12 h-12 rounded-full bg-xavier-navy text-white flex items-center justify-center text-lg font-bold flex-shrink-0">${(window.currentUser.name?.charAt(0) || 'S').toUpperCase()}</div>
+                <div class="min-w-0">
+                    <p class="text-xs text-slate-500 font-medium">Welcome back</p>
+                    <h1 class="text-xl font-bold text-xavier-navy tracking-tight font-poppins leading-tight truncate">${window.currentUser.name || 'Student'}</h1>
+                    <p class="text-[11px] text-slate-400 truncate">${window.currentUser.email || ''}</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xavier-navy text-[11px] font-semibold sm:ml-auto"><i class="fas fa-user-graduate text-xavier-gold-dark"></i> Student · Xavier Ateneo</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="flex items-center justify-between">
+                    <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Under Review</p><p class="text-3xl font-bold text-xavier-navy mt-1">${stats.pending}</p></div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-hourglass-half"></i></div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Awarded</p><p class="text-3xl font-bold text-xavier-navy mt-1">${stats.approved}</p></div>
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Returned</p><p class="text-3xl font-bold text-xavier-navy mt-1">${stats.returned}</p></div>
+                    <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-undo-alt"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
+            <h2 class="text-lg font-bold text-xavier-navy font-poppins flex items-center gap-2"><i class="fas fa-file-alt text-xavier-gold-dark"></i> My Student Award Applications</h2>
+            <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-200 text-slate-500 text-sm font-medium shadow-sm cursor-not-allowed" id="newApplyBtn" disabled title="Online application forms are being prepared by KURO"><i class="fas fa-clock"></i> Form Coming Soon</button>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">Each student award uses its own application form, which KURO is digitizing. The applications below are populated for testing.</p>
+        <div class="overflow-x-auto rounded-xl border border-slate-100">
+        <table class="grants-table w-full text-left"><thead><tr class="bg-[#0B2B4F] text-white"><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Award</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Project Title</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Submitted</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Status</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-right">Action</th></tr></thead><tbody>`;
+        if (appsLoadError) html += `<tr><td colspan="5" class="px-4 py-6 text-center text-sm text-rose-600"><i class="fas fa-exclamation-circle mr-1.5"></i>${escapeHtml(appsLoadError)} <button id="retryAppsBtn" class="ml-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B2B4F] text-white text-xs font-semibold hover:bg-[#071E38] transition-colors"><i class="fas fa-redo-alt"></i> Retry</button></td></tr>`;
+        else if (mySubs.length === 0) html += `<tr><td colspan="5" class="px-4 py-6 text-center text-sm text-slate-500">No applications yet. Student award forms are being digitized by KURO — please check back later.</td></tr>`;
+        mySubs.forEach(sub => { const pill = sub.status === 'Approved' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : (sub.status === 'Returned' ? 'bg-rose-100 text-rose-700 border-rose-200' : 'bg-amber-100 text-amber-700 border-amber-200'); html += `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="px-4 py-3 text-sm font-semibold text-slate-800">${escapeHtml(sub.grantTitle)}</td><td class="px-4 py-3 text-sm text-slate-700">${escapeHtml(sub.projectTitle || sub.proposalTitle || '—')}</td><td class="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">${escapeHtml(sub.submittedDate || '')}</td><td class="px-4 py-3"><span class="status inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${pill}">${escapeHtml(sub.status || 'Under Review')}</span></td><td class="px-4 py-3 text-right"><button class="btn-sm view-sub inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B2B4F] text-white text-xs font-semibold hover:bg-[#071E38] transition-colors" data-id="${escapeHtml(sub.id)}"><i class="fas fa-eye"></i> View</button></td></tr>`; });
+        html += `</tbody></table></div><div class="mt-5 rounded-r-xl border-l-4 border-xavier-gold bg-amber-50 px-4 py-3 text-xs text-amber-800"><i class="fas fa-info-circle mr-1.5 text-xavier-gold-dark"></i> Each student award uses its own application form. Online forms are being prepared by KURO — watch this dashboard for announcements. The applications shown above are sample data for testing.</div></div>`;
         document.getElementById('mainContent').innerHTML = html;
-        document.getElementById('newApplyBtn')?.addEventListener('click', openForm);
         document.querySelectorAll('.view-sub').forEach(btn => btn.addEventListener('click', () => { const id = btn.getAttribute('data-id'); const sub = mySubs.find(s => s.id === id); if(sub) showDetails(sub); }));
+        document.getElementById('retryAppsBtn')?.addEventListener('click', async () => { renderLoading(); await loadStudentApplications(); render(); });
     }
-    
-    function openForm() {
-        document.getElementById('modalTitle').innerHTML = `Apply for: ${STUDENT_GRANT}`;
-        document.getElementById('modalBody').innerHTML = `<form id="proposalForm"><label>Project Title</label><input type="text" id="title" class="input-field" required><label>Abstract</label><textarea id="abstract" rows="4" class="input-field"></textarea><label>Budget (PHP)</label><input type="text" id="budget" class="input-field"><button type="submit" class="btn-primary">Submit</button></form>`;
-        modal.classList.add('active');
-        document.getElementById('proposalForm').addEventListener('submit', (e) => { e.preventDefault(); const title = document.getElementById('title').value; if(!title) return; const newId = "SUB" + Date.now(); const newSub = { id: newId, grantTitle: STUDENT_GRANT, status: "Under Review", submittedDate: new Date().toISOString().slice(0,10), projectTitle: title, abstract: document.getElementById('abstract').value }; if(!submissionsDB[window.currentUser.email]) submissionsDB[window.currentUser.email] = []; submissionsDB[window.currentUser.email].push(newSub); persist(); closeModal(); render(); alert("Application submitted!"); });
-    }
-    
-    function showDetails(sub) { document.getElementById('modalTitle').innerHTML = "Application Details"; document.getElementById('modalBody').innerHTML = `<div><strong>${sub.projectTitle}</strong><br>Status: ${sub.status}<br>Submitted: ${sub.submittedDate}<br>Abstract: ${sub.abstract || "N/A"}</div><button class="btn-sm" id="closeDetail">Close</button>`; modal.classList.add('active'); document.getElementById('closeDetail')?.addEventListener('click', closeModal); }
     
     const modal = document.getElementById('globalModal');
-    function closeModal() { modal.classList.remove('active'); }
+    function openModal() {
+        modal.classList.remove('hidden');
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function showDetails(sub) {
+        document.getElementById('modalTitle').innerHTML = "Application Details";
+        const labelCls = 'color:#94A3B8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;display:block;';
+        const feedbackHtml = sub.feedback ? `<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:10px;padding:10px 12px;"><span style="${labelCls}">KURO Feedback</span>${escapeHtml(sub.feedback)}</div>` : '';
+        const budgetHtml = formatPhp(sub.budget) ? `<div><span style="${labelCls}">Budget Requested</span>${escapeHtml(formatPhp(sub.budget))}</div>` : '';
+        document.getElementById('modalBody').innerHTML = `<div style="text-align:left;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#334155;"><div style="font-weight:700;color:#0B2B4F;font-size:16px;">${escapeHtml(sub.projectTitle || sub.proposalTitle || 'Untitled')}</div><div><span style="${labelCls}">Award</span>${escapeHtml(sub.grantTitle || STUDENT_GRANT)}</div><div><span style="${labelCls}">Status</span>${escapeHtml(sub.status || 'Under Review')}</div><div><span style="${labelCls}">Submitted</span>${escapeHtml(sub.submittedDate || '')}</div>${budgetHtml}<div><span style="${labelCls}">Abstract</span>${escapeHtml(sub.abstract || "N/A")}</div>${feedbackHtml}<button class="btn-sm" id="closeDetail" style="align-self:flex-start;padding:9px 16px;border:none;border-radius:10px;background:#0B2B4F;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">Close</button></div>`;
+        openModal();
+        document.getElementById('closeDetail')?.addEventListener('click', closeModal);
+    }
+
     document.getElementById('closeModalBtn').onclick = closeModal;
-    modal.onclick = (e) => { if(e.target === modal) closeModal(); };
+    modal.onclick = (e) => { if (e.target === modal || e.target.id === 'modalBackdrop') closeModal(); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
     document.getElementById('logoutBtn').onclick = () => { sessionStorage.clear(); window.location.href = "login.html"; };
-    render();
+
+    (async () => {
+        renderLoading();
+        await loadStudentApplications();
+        render();
+    })();
+</script>
+<button id="scrollTopBtn" aria-label="Back to top" title="Back to top" style="position:fixed;right:20px;bottom:20px;z-index:1200;width:42px;height:42px;border-radius:9999px;border:none;background:#FFD93D;color:#0B2B4F;box-shadow:0 8px 20px rgba(0,0,0,0.25);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-arrow-up"></i></button>
+<script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.style.display=window.scrollY>400?'flex':'none';},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();</script>
+<script>
+/* Styled listbox enhancer: wraps native selects with a floating custom list.
+   The native select remains the value store (hidden), so existing onchange/collector logic is unchanged. */
+(function () {
+    function closeAll(except) {
+        document.querySelectorAll('.dd-menu.open').forEach(function (m) { if (m !== except) m.classList.remove('open'); });
+        document.querySelectorAll('.dd-btn.open').forEach(function (b) { b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
+    }
+    function buildMenu(select, listEl, labelEl, btn, menu) {
+        listEl.innerHTML = '';
+        Array.from(select.options).forEach(function (opt) {
+            var li = document.createElement('li');
+            li.className = 'dd-item' + (opt.value === select.value ? ' selected' : '');
+            li.innerHTML = '<span></span><span class="dd-check"><i class="fas fa-check"></i></span>';
+            li.firstChild.textContent = opt.text;
+            li.addEventListener('click', function () {
+                select.value = opt.value;
+                labelEl.textContent = opt.text || 'Select';
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                closeAll();
+            });
+            listEl.appendChild(li);
+        });
+    }
+    function enhanceSelect(select) {
+        if (select.dataset.enhanced || !select.parentNode || select.classList.contains('swal2-select')) return;
+        select.dataset.enhanced = '1';
+        var wrap = document.createElement('div');
+        wrap.className = 'dd-wrap';
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        select.classList.add('dd-native');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dd-btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        var label = document.createElement('span');
+        label.className = 'dd-btn-label';
+        var chev = document.createElement('span');
+        chev.className = 'dd-chev';
+        chev.innerHTML = '<i class="fas fa-chevron-down"></i>';
+        btn.appendChild(label);
+        btn.appendChild(chev);
+        var menu = document.createElement('div');
+        menu.className = 'dd-menu';
+        var list = document.createElement('ul');
+        list.className = 'dd-list';
+        list.setAttribute('role', 'listbox');
+        menu.appendChild(list);
+        wrap.appendChild(btn);
+        document.body.appendChild(menu);
+        function syncLabel() {
+            var o = select.options[select.selectedIndex];
+            label.textContent = o ? o.text : 'Select';
+            btn.disabled = select.disabled;
+        }
+        syncLabel();
+        select.addEventListener('change', syncLabel);
+        new MutationObserver(syncLabel).observe(select, { attributes: true, attributeFilter: ['disabled'], childList: true });
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (select.disabled) return;
+            var willOpen = !menu.classList.contains('open');
+            closeAll(menu);
+            if (willOpen) {
+                buildMenu(select, list, label, btn, menu);
+                menu.classList.add('open');
+                btn.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+                var r = btn.getBoundingClientRect();
+                var menuW = menu.offsetWidth;
+                var menuH = menu.offsetHeight;
+                var topPos = r.bottom + 6;
+                if (topPos + menuH > window.innerHeight - 12) topPos = Math.max(8, r.top - menuH - 6);
+                var leftPos = r.left;
+                if (leftPos + menuW > window.innerWidth - 12) leftPos = Math.max(8, r.right - menuW);
+                menu.style.minWidth = r.width + 'px';
+                menu.style.top = topPos + 'px';
+                menu.style.left = leftPos + 'px';
+            } else {
+                menu.classList.remove('open');
+                btn.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+    function enhanceScope(root) {
+        if (!root || !root.querySelectorAll) return;
+        var scope = root.classList && root.classList.contains('swal2-popup') ? (root.querySelector('.swal2-html-container') || root) : root;
+        scope.querySelectorAll('select').forEach(function (s) {
+            if (!s.closest('.dd-wrap') && !s.classList.contains('swal2-select')) enhanceSelect(s);
+        });
+    }
+    enhanceScope(document.body);
+    var scheduled = false;
+    var pendingRoots = new Set();
+    new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+            m.addedNodes.forEach(function (n) {
+                if (n.nodeType !== 1) return;
+                var popup = null;
+                if (n.classList && n.classList.contains('swal2-popup')) popup = n;
+                else if (n.closest && n.closest('.swal2-popup')) popup = n.closest('.swal2-popup');
+                else if (n.querySelector && n.querySelector('.swal2-popup')) popup = n.querySelector('.swal2-popup');
+                if (popup) pendingRoots.add(popup);
+            });
+        });
+        if (pendingRoots.size && !scheduled) {
+            scheduled = true;
+            requestAnimationFrame(function () {
+                scheduled = false;
+                pendingRoots.forEach(function (p) { enhanceScope(p); });
+                pendingRoots.clear();
+            });
+        }
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.dd-wrap') && !e.target.closest('.dd-menu')) closeAll();
+    }, true);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll();
+    });
+    window.addEventListener('scroll', function () { closeAll(); }, true);
+    window.addEventListener('resize', function () { closeAll(); });
+})();
 </script>
 </body>
 </html>

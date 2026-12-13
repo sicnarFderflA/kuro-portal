@@ -2,842 +2,359 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>KURO · Sign In | Xavier University - Ateneo de Cagayan Research Office</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KURO · Sign In | Xavier University - Ateneo de Cagayan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        xavier: {
+                            navy: '#0B2B4F',
+                            'navy-dark': '#071E38',
+                            gold: '#FFD93D',
+                            'gold-dark': '#E6B800',
+                            red: '#DC2626',
+                            sky: '#38BDF8',
+                        }
+                    },
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        :root {
-            --xavier-primary: #283871;
-            --xavier-primary-dark: #1e2b57;
-            --xavier-primary-light: #3e5090;
-            --xavier-gold: #D4AF37;
-            --xavier-gold-dark: #b8942e;
-            --xavier-cream: #F9F6F0;
-            --xavier-dark-text: #1A2E3F;
-            --xavier-gray-text: #5A6E6B;
-            --bg-gradient-start: #1b2352;
-            --bg-gradient-end: #10183a;
-            --xavier-border: #eef2f0;
-        }
-        
-        body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--xavier-primary) 50%, var(--bg-gradient-end) 100%);
-            font-family: 'Inter', sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem;
-        }
-        
-        .login-container {
-            max-width: 550px;
-            width: 100%;
-            background: white;
-            border-radius: 1rem;
-            overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-        }
-        
-        /* Header Section */
-        .login-header {
-            background: var(--xavier-primary);
-            padding: 1.5rem;
-            text-align: center;
-            border-bottom: 3px solid var(--xavier-gold);
-        }
-        
-        .logos-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1.5rem;
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-        }
-        
-        .logo-wrapper img {
-            height: 50px;
-            width: auto;
-            transition: transform 0.2s ease;
-        }
-        
-        .logo-wrapper img:hover {
-            transform: scale(1.05);
-        }
-        
-        /* Gold font for University Name */
-        .university-name {
-            color: var(--xavier-gold);
-            font-size: 1.2rem;
-            margin: 0.5rem 0 0.2rem;
-            font-weight: 700;
-            font-family: 'Poppins', sans-serif;
-            letter-spacing: 0.5px;
-            line-height: 1.4;
-        }
-        
-        /* Dark Blue Pill for KURO Office */
-        .kuro-pill {
-            display: inline-block;
-            background: var(--xavier-primary-dark);
-            color: white;
-            padding: 0.4rem 1.2rem;
-            border-radius: 40px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            margin-top: 0.5rem;
-            font-family: 'Inter', sans-serif;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        
-        .portal-subtitle {
-            color: rgba(255,255,255,0.8);
-            font-size: 0.65rem;
-            margin-top: 0.5rem;
-            letter-spacing: 0.5px;
-        }
-        
-        /* Content Section */
-        .login-content { 
-            padding: 2rem; 
-            background: white;
-        }
-        
-        .role-selection {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        
-        .role-btn {
-            background: #f8f9fa;
-            border: 2px solid #e0e0e0;
-            border-radius: 0.8rem;
-            padding: 1.2rem 0.5rem;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-        }
-        
-        .role-btn i {
-            font-size: 1.8rem;
-            color: var(--xavier-primary);
-            margin-bottom: 0.5rem;
-            display: block;
-        }
-        
-        .role-btn h3 {
-            font-size: 1rem;
-            color: var(--xavier-primary);
-            margin-bottom: 0;
-            font-weight: 600;
-        }
-        
-        .role-btn .role-hover-info {
-            position: absolute;
-            bottom: -2.5rem;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--xavier-primary);
-            color: white;
-            padding: 0.3rem 0.8rem;
-            border-radius: 40px;
-            font-size: 0.65rem;
-            white-space: nowrap;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.2s ease;
-            pointer-events: none;
-            z-index: 10;
-            font-weight: 500;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
-        
-        .role-btn .role-hover-info::before {
-            content: '';
-            position: absolute;
-            top: -5px;
-            left: 50%;
-            transform: translateX(-50%);
-            border-left: 5px solid transparent;
-            border-right: 5px solid transparent;
-            border-bottom: 5px solid var(--xavier-primary);
-        }
-        
-        .role-btn:hover .role-hover-info {
-            opacity: 1;
-            visibility: visible;
-            bottom: -2rem;
-        }
-        
-        .role-btn.selected {
-            border-color: var(--xavier-gold);
-            background: linear-gradient(135deg, #fff8e7, #fff);
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
-        }
-        
-        .role-btn.selected i {
-            color: var(--xavier-gold);
-        }
-        
-        .role-btn.selected h3 {
-            color: var(--xavier-gold-dark);
-        }
-        
-        .role-btn:hover:not(.selected) {
-            border-color: var(--xavier-gold);
-            background: #fffef5;
-            transform: translateY(-2px);
-        }
-        
-        .restriction-badge {
-            background: #FEF6E8;
-            border-radius: 60px;
-            padding: 0.5rem 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            font-size: 0.7rem;
-            margin-bottom: 1.5rem;
-            font-weight: 600;
-            color: var(--xavier-primary-dark);
-            border: 1px solid var(--xavier-gold);
-        }
-        
-        .google-btn-wrapper {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            margin: 1rem 0;
-        }
-        
-        .demo-note { 
-            font-size: 0.68rem; 
-            background: #f8f9fa; 
-            padding: 0.75rem; 
-            border-radius: 28px; 
-            margin-top: 1rem; 
-            text-align: center;
-            line-height: 1.4;
-            color: var(--xavier-gray-text);
-            border: 1px solid #e8ecd9;
-        }
-        
-        .demo-note strong {
-            color: var(--xavier-primary);
-        }
-        
-        .alert-message { 
-            margin-top: 1rem; 
-            font-size: 0.75rem; 
-            text-align: center; 
-            color: #BC6F25; 
-            background: #FFF3E0; 
-            padding: 0.6rem; 
-            border-radius: 40px; 
-            display: none; 
-            border-left: 3px solid var(--xavier-gold);
-        }
-        
-        .loading-spinner {
-            display: none;
-            text-align: center;
-            margin-top: 1rem;
-        }
-        
-        .loading-spinner i {
-            font-size: 1.5rem;
-            color: var(--xavier-gold);
-            animation: spin 1s linear infinite;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        footer { 
-            text-align: center; 
-            font-size: 0.65rem; 
-            color: var(--xavier-gray-text); 
-            padding: 1rem;
-            border-top: 1px solid var(--xavier-border);
-            background: white;
-        }
-        
-        footer i {
-            color: var(--xavier-gold);
-            margin-right: 0.3rem;
-        }
-        
-        .exemption-note {
-            background: linear-gradient(135deg, #28387110, #D4AF3710);
-            border-left: 3px solid var(--xavier-gold);
-            padding: 0.6rem 0.9rem;
-            border-radius: 0.8rem;
-            font-size: 0.7rem;
-            margin-bottom: 1rem;
-            text-align: center;
-            font-weight: 500;
-            color: #1e2b57;
-        }
-        
-        .exemption-note i {
-            color: var(--xavier-gold);
-            margin-right: 6px;
-        }
-        
-        /* Center Google Sign-In button */
-        #googleButtonContainer {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-        }
-        
-        @media (max-width: 480px) {
-            .role-selection { gap: 0.5rem; }
-            .role-btn { padding: 0.8rem 0.3rem; }
-            .role-btn i { font-size: 1.3rem; }
-            .role-btn h3 { font-size: 0.8rem; }
-            .role-btn .role-hover-info { font-size: 0.55rem; white-space: nowrap; }
-            .logo-wrapper img { height: 35px; }
-            .logos-container { gap: 1rem; }
-            .exemption-note { font-size: 0.6rem; }
-            .university-name { font-size: 0.9rem; }
-            .kuro-pill { font-size: 0.6rem; padding: 0.3rem 0.8rem; }
+        body { font-family: 'Inter', sans-serif; }
+        /* Seamless waves: same background on body + left panel, fixed to viewport so they line up */
+        .bg-seamless {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cpath d='M-50 180 C200 130 420 230 720 180 C1020 130 1240 210 1490 160' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.35'/%3E%3Cpath d='M-50 300 C220 240 480 350 760 290 C1040 230 1260 330 1490 280' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.25'/%3E%3Cpath d='M-50 560 C240 500 500 620 780 550 C1060 480 1280 600 1490 540' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.3'/%3E%3Cpath d='M-50 700 C260 640 520 760 800 690 C1080 620 1300 740 1490 680' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.22'/%3E%3Cpath d='M-50 820 C280 760 540 870 820 800 C1100 730 1320 850 1490 790' fill='none' stroke='%23FFD93D' stroke-width='2' opacity='0.15'/%3E%3Ccircle cx='1180' cy='180' r='180' fill='%23FFD93D' opacity='0.06'/%3E%3Ccircle cx='220' cy='760' r='220' fill='%2338BDF8' opacity='0.07'/%3E%3C/svg%3E"), linear-gradient(135deg, #0B2B4F, #071E38, #0B2B4F);
+            background-attachment: fixed;
+            background-size: cover;
         }
     </style>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="config.js"></script>
     <script src="api.js"></script>
 </head>
-<body>
-<div class="login-container">
-    <!-- Header Section -->
-    <div class="login-header">
-        <div class="logos-container">
-            <div class="logo-wrapper">
-                <img src="xu_logo.png" alt="Xavier University Logo" onerror="this.style.display='none'">
+<body class="bg-seamless bg-xavier-navy-dark min-h-screen flex flex-col items-center p-4 sm:p-6 lg:p-8">
+
+  <!-- Floating Card -->
+  <div class="relative z-10 my-auto w-full max-w-6xl bg-white rounded-3xl shadow-2xl border border-white/20 p-3 grid gap-3 lg:grid-cols-[42%_1fr] lg:min-h-[640px]">
+
+    <!-- LEFT: Branded Panel (seamless fixed background = page waves continue through) -->
+    <section class="relative overflow-hidden rounded-2xl bg-seamless text-white flex flex-col px-8 py-8 sm:px-12 lg:px-14 lg:py-12">
+
+        <div class="relative flex-1 flex flex-col items-center justify-center text-center w-full py-6">
+            <img src="kuro_logo.png" alt="Kinaadman University Research Office (KURO)" class="h-36 sm:h-44 lg:h-64 w-auto drop-shadow-2xl" onerror="this.style.display='none'">
+
+            <p class="mt-10 text-base lg:text-lg leading-relaxed text-slate-100 italic max-w-md">
+                Committed to a strong research culture among faculty and students.
+            </p>
+        </div>
+
+        <!-- Contact (lower part of the panel) -->
+        <div class="relative mt-10 w-full max-w-md mx-auto text-left">
+            <h3 class="text-[11px] font-bold text-xavier-gold uppercase tracking-wider mb-2">Contact the KURO</h3>
+            <p class="text-xs leading-relaxed text-slate-200">
+                <span class="font-semibold text-white">You will find us at:</span><br>
+                Lucas Hall 202, Xavier University - Ateneo de Cagayan, Corrales Avenue, Cagayan de Oro City, 9000, Philippines
+            </p>
+            <p class="mt-2 text-xs leading-relaxed text-slate-200">
+                Email: <a href="mailto:kinaadman@xu.edu.ph" class="text-xavier-sky hover:underline font-medium">kinaadman@xu.edu.ph</a><br>
+                Number: +63 (88) 853-9800 local 9192/93
+            </p>
+        </div>
+
+        <!-- © line is in the page footer below -->
+    </section>
+
+    <!-- RIGHT: Account Selection -->
+    <section class="flex flex-col flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
+        <div class="flex items-center justify-between">
+            <div class="leading-tight">
+                <span class="block text-sm font-bold text-xavier-navy font-poppins tracking-wide">KURO</span>
+                <span class="block text-[10px] font-medium text-slate-500 uppercase tracking-wider">Research Grants &amp; Awards</span>
             </div>
-            <div class="logo-wrapper">
-                <img src="kuro_logo.png" alt="KURO Logo" onerror="this.style.display='none'">
+            <span class="h-1.5 w-10 rounded-full bg-xavier-gold"></span>
+        </div>
+
+        <div class="flex-1 flex items-center">
+            <div class="w-full max-w-md mx-auto">
+                <h1 class="text-2xl sm:text-3xl font-bold text-xavier-navy tracking-tight font-poppins">Welcome!</h1>
+                <p class="text-sm text-slate-500 mt-2 mb-8">Select your account type to continue with Google Sign-In.</p>
+                <div id="errorMessage" class="hidden mb-4 rounded-xl bg-rose-50 border border-rose-100 px-4 py-3 text-sm text-rose-700">
+                    <i class="fas fa-exclamation-circle mr-1.5"></i><span id="errorText"></span>
+                </div>
+
+                <!-- Students -->
+                <button
+                    onclick="signInWithRole('student')"
+                    class="w-full flex items-center justify-between px-5 py-4 rounded-2xl border border-slate-200 bg-white text-left hover:bg-slate-50 hover:border-xavier-sky/60 hover:shadow-sm transition-all group mb-3"
+                >
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-xavier-sky/15 flex items-center justify-center text-sky-600 flex-shrink-0">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-xavier-navy">Students</h3>
+                            <p class="text-xs text-slate-500">Use your @my.xu.edu.ph account</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-slate-400 text-xs group-hover:text-sky-600 transition-colors"></i>
+                </button>
+
+                <!-- Faculty -->
+                <button
+                    onclick="signInWithRole('faculty')"
+                    class="w-full flex items-center justify-between px-5 py-4 rounded-2xl border border-slate-200 bg-white text-left hover:bg-slate-50 hover:border-xavier-red/40 hover:shadow-sm transition-all group mb-3"
+                >
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-xavier-red/10 flex items-center justify-center text-xavier-red flex-shrink-0">
+                            <i class="fas fa-chalkboard-user"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-xavier-navy">Faculty, Formators, &amp; Staff</h3>
+                            <p class="text-xs text-slate-500">Use your @xu.edu.ph account</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-slate-400 text-xs group-hover:text-xavier-red transition-colors"></i>
+                </button>
+
+                <!-- Admin -->
+                <button
+                    onclick="signInWithRole('admin')"
+                    class="w-full flex items-center justify-between px-5 py-4 rounded-2xl border border-slate-200 bg-white text-left hover:bg-slate-50 hover:border-xavier-navy/40 hover:shadow-sm transition-all group"
+                >
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-xavier-navy flex items-center justify-center text-white flex-shrink-0">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-xavier-navy">Admin</h3>
+                            <p class="text-xs text-slate-500">Authorized account required</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-slate-400 text-xs group-hover:text-xavier-navy transition-colors"></i>
+                </button>
+
+                <p class="mt-6 text-[11px] text-slate-400 text-center">
+                    Sign in with your XU email.
+                </p>
             </div>
         </div>
-        
-        <!-- University Name in Gold Font -->
-        <div class="university-name">XAVIER UNIVERSITY<br>ATENEO DE CAGAYAN</div>
-        
-        <!-- KURO Office in Dark Blue Pill -->
-        <div class="kuro-pill">Kinaadman University Research Office (KURO)</div>
-        
-        <div class="portal-subtitle">Research Grants & Awards Submission Portal</div>
-    </div>
-    
-    <div class="login-content">
-        <!-- Exemption Message -->
-        <div class="exemption-note" id="exemptionMessage" style="display: none;">
-            <i class="fas fa-star-of-life"></i> <strong>⭐ Super Admin Account:</strong> You have full access to all features and settings.
+
+        <div class="flex justify-center mt-10">
+            <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-12 sm:h-14 w-auto" onerror="this.style.display='none'">
         </div>
-        
-        <div class="role-selection">
-            <div class="role-btn" data-role="student">
-                <i class="fas fa-user-graduate"></i>
-                <h3>Student</h3>
-                <div class="role-hover-info">@my.xu.edu.ph</div>
-            </div>
-            <div class="role-btn" data-role="faculty">
-                <i class="fas fa-chalkboard-user"></i>
-                <h3>Faculty</h3>
-                <div class="role-hover-info">@xu.edu.ph</div>
-            </div>
-            <div class="role-btn" data-role="admin">
-                <i class="fas fa-user-shield"></i>
-                <h3>Admin</h3>
-                <div class="role-hover-info">Authorized Access</div>
-            </div>
-        </div>
-        
-        <div style="text-align:center;">
-            <div class="restriction-badge" id="roleBadge"><i class="fas fa-shield-alt"></i> Select your role to continue</div>
-        </div>
-        
-        <div id="googleButtonContainer"></div>
-        <div id="loadingSpinner" class="loading-spinner">
-            <i class="fas fa-spinner fa-spin"></i> Verifying account...
-        </div>
-        
-        <div class="demo-note">
-            <i class="fas fa-info-circle"></i> <strong>How to Login:</strong><br>
-            1️⃣ Select your role<br>
-            2️⃣ Click the Google Sign In button<br>
-            3️⃣ Use your XU Email (@xu.edu.ph or @my.xu.edu.ph)
-        </div>
-        <div id="loginErrorMsg" class="alert-message"></div>
-    </div>
-    
-    <footer>
-        <i class="fas fa-scroll"></i> Kinaadman University Research Office · Secured OAuth 2.0<br>
-        <span style="font-size:0.6rem;">Xavier University - Ateneo de Cagayan | Transforming Minds, Serving Communities</span>
-    </footer>
-</div>
+    </section>
+  </div>
 
-<script>
-// ==================== CONFIGURATION ====================
-const API_URL = 'https://kuro-api-m4mb.onrender.com';
+    <script>
+    // ==================== CONFIGURATION ====================
+    const API_URL = (window.KURO_CONFIG && window.KURO_CONFIG.API_BASE) || 'https://kuro-api-m4mb.onrender.com';
+    const ALLOWED_DOMAINS = ['xu.edu.ph', 'my.xu.edu.ph'];
+    const GOOGLE_CLIENT_ID = "1074730624717-8u9auss3uqp5grgs7e4padhothotmfrf.apps.googleusercontent.com";
 
-// Allowed domains (standard)
-const ALLOWED_DOMAINS = ['xu.edu.ph', 'my.xu.edu.ph'];
+    let cachedSuperAdmins = null;
+    let cachedAdmins = null;
+    let cachedTestEmails = null;
 
-let selectedRole = null;
-let cachedSuperAdmins = null;
-let cachedAdmins = null;
-
-// ==================== API HELPER FUNCTIONS ====================
-async function fetchSuperAdmins() {
-    if (cachedSuperAdmins) return cachedSuperAdmins;
-    try {
-        const response = await fetch(`${API_URL}/api/admin/public/super-admins`);
-        if (response.ok) {
-            cachedSuperAdmins = await response.json();
-            return cachedSuperAdmins;
-        }
-    } catch (error) {
-        console.error('Failed to fetch super admins:', error);
+    // ==================== API HELPERS ====================
+    async function fetchSuperAdmins() {
+        if (cachedSuperAdmins) return cachedSuperAdmins;
+        try {
+            const res = await fetch(`${API_URL}/api/admin/public/super-admins`);
+            if (res.ok) cachedSuperAdmins = await res.json();
+        } catch (e) { console.error('Failed to fetch super admins:', e); }
+        return cachedSuperAdmins || ['200520181@my.xu.edu.ph'];
     }
-    // Fallback to default super admin
-    return ['200520181@my.xu.edu.ph'];
-}
 
-async function fetchAdmins() {
-    if (cachedAdmins) return cachedAdmins;
-    try {
-        const response = await fetch(`${API_URL}/api/admin/public/admins`);
-        if (response.ok) {
-            cachedAdmins = await response.json();
-            return cachedAdmins;
-        }
-    } catch (error) {
-        console.error('Failed to fetch admins:', error);
+    async function fetchAdmins() {
+        if (cachedAdmins) return cachedAdmins;
+        try {
+            const res = await fetch(`${API_URL}/api/admin/public/admins`);
+            if (res.ok) cachedAdmins = await res.json();
+        } catch (e) { console.error('Failed to fetch admins:', e); }
+        return cachedAdmins || ['200520181@my.xu.edu.ph'];
     }
-    // Fallback to default admins
-    return ['200520181@my.xu.edu.ph', 'alfredrabanes@gmail.com', 'rabanes.francisalfred@gmail.com', 'excitegaming04@gmail.com'];
-}
 
-async function isSuperAdmin(email) {
-    const superAdmins = await fetchSuperAdmins();
-    return superAdmins.map(e => e.toLowerCase()).includes(email.toLowerCase());
-}
-
-async function isAdmin(email) {
-    const admins = await fetchAdmins();
-    return admins.map(e => e.toLowerCase()).includes(email.toLowerCase());
-}
-
-// ==================== TEST EMAIL MANAGEMENT ====================
-let dynamicTestEmails = {
-    faculty: [],
-    student: [],
-    admin: [],
-    check1: [],
-    check2: [],
-    check3: []
-};
-
-async function fetchTestEmails() {
-    try {
-        const response = await fetch(`${API_URL}/api/admin/public/test-emails`);
-        if (response.ok) {
-            const testEmails = await response.json();
-            // Reset the object
-            dynamicTestEmails = {
-                faculty: [],
-                student: [],
-                admin: [],
-                check1: [],
-                check2: [],
-                check3: []
-            };
-            // Populate based on role
-            testEmails.forEach(item => {
-                if (item.isActive && dynamicTestEmails[item.role]) {
-                    dynamicTestEmails[item.role].push(item.email.toLowerCase());
-                }
-            });
-            console.log('Loaded test emails:', dynamicTestEmails);
-            return true;
-        }
-    } catch (error) {
-        console.error('Failed to fetch test emails:', error);
+    async function fetchTestEmails() {
+        if (cachedTestEmails) return cachedTestEmails;
+        try {
+            const res = await fetch(`${API_URL}/api/admin/public/test-emails`);
+            if (res.ok) cachedTestEmails = await res.json();
+        } catch (e) { console.error('Failed to fetch test emails:', e); }
+        return cachedTestEmails || [];
     }
-    // Fallback to hardcoded defaults if API fails
-    dynamicTestEmails = {
-        faculty: ['testfaculty@gmail.com', 'faculty@test.com'],
-        student: ['teststudent@gmail.com', 'student@test.com'],
-        admin: ['testadmin@gmail.com', 'admin@test.com'],
-        check1: ['check1@test.com', 'eligibility@test.com'],
-        check2: ['check2@test.com', 'secondary@test.com'],
-        check3: ['check3@test.com', 'final@test.com']
-    };
-    return false;
-}
 
-function isTestEmail(email) {
-    email = email.toLowerCase();
-    for (let role in dynamicTestEmails) {
-        if (dynamicTestEmails[role] && dynamicTestEmails[role].includes(email)) {
-            return true;
-        }
+    async function isSuperAdmin(email) {
+        const list = await fetchSuperAdmins();
+        return list.map(e => e.toLowerCase()).includes(email.toLowerCase());
     }
-    return false;
-}
 
-function getTestRole(email) {
-    email = email.toLowerCase();
-    if (dynamicTestEmails.faculty?.includes(email)) return 'faculty';
-    if (dynamicTestEmails.student?.includes(email)) return 'student';
-    if (dynamicTestEmails.admin?.includes(email)) return 'admin';
-    if (dynamicTestEmails.check1?.includes(email)) return 'check1';
-    if (dynamicTestEmails.check2?.includes(email)) return 'check2';
-    if (dynamicTestEmails.check3?.includes(email)) return 'check3';
-    return null;
-}
-
-function getDomain(email) {
-    return email.split('@')[1]?.toLowerCase();
-}
-
-// ==================== ROLE SELECTION ====================
-document.querySelectorAll('.role-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        selectedRole = btn.dataset.role;
-        
-        const badge = document.getElementById('roleBadge');
-        if (selectedRole === 'student') {
-            badge.innerHTML = '<i class="fas fa-shield-alt"></i> Selected: Student - Sign in with @my.xu.edu.ph';
-        } else if (selectedRole === 'faculty') {
-            badge.innerHTML = '<i class="fas fa-shield-alt"></i> Selected: Faculty - Sign in with @xu.edu.ph';
-        } else {
-            badge.innerHTML = '<i class="fas fa-shield-alt"></i> Selected: Admin - Authorized account required';
-        }
-    });
-});
-
-// ==================== HELPER FUNCTIONS ====================
-function showError(msg) {
-    const errDiv = document.getElementById('loginErrorMsg');
-    errDiv.innerText = msg;
-    errDiv.style.display = 'block';
-    setTimeout(() => { errDiv.style.display = 'none'; }, 5000);
-}
-
-function showLoading(show) {
-    const spinner = document.getElementById('loadingSpinner');
-    const googleBtnContainer = document.getElementById('googleButtonContainer');
-    if (show) {
-        spinner.style.display = 'block';
-        if (googleBtnContainer) googleBtnContainer.style.opacity = '0.5';
-    } else {
-        spinner.style.display = 'none';
-        if (googleBtnContainer) googleBtnContainer.style.opacity = '1';
+    async function isAdmin(email) {
+        const list = await fetchAdmins();
+        return list.map(e => e.toLowerCase()).includes(email.toLowerCase());
     }
-}
 
-// ==================== PARSE JWT TOKEN ====================
-function parseJwt(token) {
-    try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-        }).join(''));
-        return JSON.parse(jsonPayload);
-    } catch (e) {
+    function getTestRole(testEmails, email) {
+        email = email.toLowerCase();
+        for (const item of testEmails) {
+            if (item.isActive && item.email.toLowerCase() === email) return item.role;
+        }
         return null;
     }
-}
 
-// ==================== VALIDATION AND REDIRECT ====================
-async function validateAndRedirect(email, name, picture) {
-    const domain = getDomain(email);
-    const isTest = isTestEmail(email);
-    const isSuperAdminUser = await isSuperAdmin(email);
-    const isAdminUser = await isAdmin(email);
-    
-    console.log("Validation checks:", { 
-        email, domain, selectedRole, 
-        isSuperAdminUser, isAdminUser, isTest 
-    });
-    
-    // Show exemption message for super admins
-    const exemptionDiv = document.getElementById('exemptionMessage');
-    if (exemptionDiv) {
-        exemptionDiv.style.display = isSuperAdminUser ? 'block' : 'none';
+    function getDomain(email) {
+        return email.split('@')[1]?.toLowerCase();
     }
-    
-    // ========== PRIORITY CHECK ORDER ==========
-    // 1. TEST EMAIL - Highest priority (test emails always pass through)
-    // 2. SUPER ADMIN - Second priority (super admin bypasses all restrictions)
-    // 3. ALLOWED DOMAIN - Third priority (check domain for regular users)
-    // 4. ROLE-SPECIFIC VALIDATION - Final step
-    
-    // ========== CHECK 1: TEST EMAIL VALIDATION ==========
-    if (isTest) {
-        console.log("Test email detected - allowing login regardless of domain");
-        
-        // Test emails can log in with selected role
-        if (selectedRole === 'student') {
-            redirectToStudent(email, name, picture, false);
-            return true;
-        }
-        if (selectedRole === 'faculty') {
-            redirectToFaculty(email, name, picture, false);
-            return true;
-        }
-        if (selectedRole === 'admin') {
-            redirectToAdmin(email, name, picture, false);
-            return true;
-        }
-        showError("Please select a valid role.");
-        return false;
-    }
-    
-    // ========== CHECK 2: SUPER ADMIN VALIDATION ==========
-    // Super admins bypass domain restrictions and can select any role
-    if (isSuperAdminUser) {
-        console.log("Super admin detected - bypassing domain restrictions");
-        
-        if (selectedRole === 'student') {
-            redirectToStudent(email, name, picture, true);
-            return true;
-        }
-        if (selectedRole === 'faculty') {
-            redirectToFaculty(email, name, picture, true);
-            return true;
-        }
-        if (selectedRole === 'admin') {
-            redirectToAdmin(email, name, picture, true);
-            return true;
-        }
-        showError("Please select a valid role.");
-        return false;
-    }
-    
-    // ========== CHECK 3: DOMAIN VALIDATION FOR REGULAR USERS ==========
-    if (!ALLOWED_DOMAINS.includes(domain)) {
-        showError(`Access Denied: ${email} is not a Xavier University email (@xu.edu.ph or @my.xu.edu.ph).`);
-        return false;
-    }
-    
-    // ========== CHECK 4: ROLE-SPECIFIC VALIDATION ==========
-    
-    // Student Role
-    if (selectedRole === 'student') {
-        if (domain !== 'my.xu.edu.ph') {
-            showError(`You selected "Student" but ${email} is not a @my.xu.edu.ph account.`);
-            return false;
-        }
-        redirectToStudent(email, name, picture, false);
-        return true;
-    }
-    
-    // Faculty Role
-    if (selectedRole === 'faculty') {
-        if (domain !== 'xu.edu.ph') {
-            showError(`You selected "Faculty" but ${email} is not a @xu.edu.ph account.`);
-            return false;
-        }
-        redirectToFaculty(email, name, picture, false);
-        return true;
-    }
-    
-    // Admin Role
-    if (selectedRole === 'admin') {
-        // Only allow authorized admins (test emails already passed in CHECK 1)
-        if (!isAdminUser) {
-            showError(`You selected "Admin" but ${email} is not an authorized admin account.`);
-            return false;
-        }
-        redirectToAdmin(email, name, picture, false);
-        return true;
-    }
-    
-    showError("Please select a valid role.");
-    return false;
-}
 
-// ==================== REDIRECT FUNCTIONS ====================
-function redirectToStudent(email, name, picture, isSuperAdminUser) {
-    const userData = {
-        name: name,
-        email: email,
-        picture: picture,
-        role: 'student',
-        isAdmin: false,
-        isSuperAdmin: isSuperAdminUser
-    };
-    sessionStorage.setItem('kuro_user', JSON.stringify(userData));
-    window.location.href = 'student-dashboard.html';
-}
+    // ==================== GOOGLE SIGN-IN ====================
+    async function handleGoogleResponse(response) {
+        try {
+            const payload = parseJwt(response.credential);
+            if (!payload || !payload.email) throw new Error('Failed to get user information');
 
-function redirectToFaculty(email, name, picture, isSuperAdminUser) {
-    const userData = {
-        name: name,
-        email: email,
-        picture: picture,
-        role: 'faculty',
-        isAdmin: false,
-        isSuperAdmin: isSuperAdminUser
-    };
-    sessionStorage.setItem('kuro_user', JSON.stringify(userData));
-    window.location.href = 'faculty-dashboard.html';
-}
+            const email = payload.email;
+            const name = payload.name;
+            const picture = payload.picture;
+            const domain = getDomain(email);
 
-function redirectToAdmin(email, name, picture, isSuperAdminUser) {
-    const userData = {
-        name: name,
-        email: email,
-        picture: picture,
-        role: 'admin',
-        isAdmin: true,
-        isSuperAdmin: isSuperAdminUser
-    };
-    sessionStorage.setItem('kuro_user', JSON.stringify(userData));
-    window.location.href = 'kuro-admin.html';
-}
-
-// ==================== GOOGLE SIGN-IN HANDLER ====================
-async function handleGoogleResponse(response) {
-    if (!selectedRole) {
-        showError("Please select your role first (Student, Faculty, or Admin) before signing in.");
-        return;
-    }
-    
-    showLoading(true);
-    
-    try {
-        // Parse JWT to get user info for pre-validation
-        const payload = parseJwt(response.credential);
-        if (!payload || !payload.email) {
-            throw new Error("Failed to get user information");
-        }
-        
-        const email = payload.email;
-        const name = payload.name;
-        const picture = payload.picture;
-        
-        // Pre-validate before sending to backend
-        const isValid = await validateAndRedirect(email, name, picture);
-        if (!isValid) {
-            showLoading(false);
-            return;
-        }
-        
-        // Send to backend for authentication
-        const result = await window.KURO_API.googleSignIn(response.credential, selectedRole);
-        
-        console.log("Auth successful:", result);
-        
-        // Update user data with super admin flag from backend
-        if (result.user && result.user.isSuperAdmin !== undefined) {
-            const userData = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
-            userData.isSuperAdmin = result.user.isSuperAdmin;
-            sessionStorage.setItem('kuro_user', JSON.stringify(userData));
-        }
-        
-        // Redirect based on selected role
-        if (selectedRole === 'student') {
-            window.location.href = 'student-dashboard.html';
-        } else if (selectedRole === 'faculty') {
-            window.location.href = 'faculty-dashboard.html';
-        } else if (selectedRole === 'admin') {
-            window.location.href = 'kuro-admin.html';
-        }
-        
-    } catch (error) {
-        console.error("Authentication error:", error);
-        showError(error.message || "Authentication failed. Please try again.");
-        showLoading(false);
-    }
-}
-
-// ==================== INITIALIZE GOOGLE SIGN-IN ====================
-function initGoogleSignIn() {
-    const container = document.getElementById('googleButtonContainer');
-    if (!container) return;
-    
-    const GOOGLE_CLIENT_ID = "1074730624717-8u9auss3uqp5grgs7e4padhothotmfrf.apps.googleusercontent.com";
-    
-    google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleResponse,
-        auto_select: false,
-        cancel_on_tap_outside: true,
-        context: "signin",
-        scope: "profile email https://www.googleapis.com/auth/userinfo.profile"
-    });
-    
-    google.accounts.id.renderButton(container, {
-        theme: 'outline',
-        size: 'large',
-        width: 280,
-        text: 'signin_with',
-        shape: 'pill',
-        logo_alignment: 'center',
-        type: 'standard',
-        locale: 'en'
-    });
-    
-    google.accounts.id.prompt();
-}
-
-// ==================== CHECK EXISTING SESSION ====================
-async function checkExistingSession() {
-    const existingUser = sessionStorage.getItem('kuro_user');
-    if (!existingUser) return;
-    
-    try {
-        const user = JSON.parse(existingUser);
-        const isSuperAdminUser = await isSuperAdmin(user.email);
-        const isAdminUser = await isAdmin(user.email);
-        const isTest = isTestEmail(user.email);  // Now uses dynamic
-        const domain = getDomain(user.email);
-        
-        const isValidDomain = ALLOWED_DOMAINS.includes(domain) || isSuperAdminUser || isTest;
-        
-        if (isValidDomain) {
-            if (user.role === 'admin' && (isSuperAdminUser || isAdminUser || isTest)) {
-                window.location.href = 'kuro-admin.html';
-            } else if (user.role === 'faculty') {
-                window.location.href = 'faculty-dashboard.html';
-            } else if (user.role === 'student') {
-                window.location.href = 'student-dashboard.html';
-            } else {
-                sessionStorage.removeItem('kuro_user');
+            if (!ALLOWED_DOMAINS.includes(domain)) {
+                showError(`Access denied: ${email} is not a Xavier University email (@xu.edu.ph or @my.xu.edu.ph).`);
+                return;
             }
-        } else {
-            sessionStorage.removeItem('kuro_user');
+
+            let role = null;
+            let isSuperAdminUser = false;
+
+            const testEmails = await fetchTestEmails();
+            const testRole = getTestRole(testEmails, email);
+            if (testRole) {
+                role = testRole;
+            } else if (await isSuperAdmin(email)) {
+                isSuperAdminUser = true;
+                role = 'admin';
+            } else if (domain === 'my.xu.edu.ph') {
+                role = 'student';
+            } else if (domain === 'xu.edu.ph') {
+                role = 'faculty';
+            } else {
+                showError('Your email domain is not recognized for this portal.');
+                return;
+            }
+
+            if (role === 'admin' && !isSuperAdminUser && !testRole) {
+                if (!(await isAdmin(email))) {
+                    showError(`${email} is not an authorized admin account.`);
+                    return;
+                }
+            }
+
+            const userData = {
+                name,
+                email,
+                picture: picture || null,
+                role,
+                isAdmin: role === 'admin',
+                isSuperAdmin: isSuperAdminUser
+            };
+            sessionStorage.setItem('kuro_user', JSON.stringify(userData));
+
+            const result = await window.KURO_API.googleSignIn(response.credential, role);
+            if (result.user && result.user.isSuperAdmin !== undefined) {
+                userData.isSuperAdmin = result.user.isSuperAdmin;
+                sessionStorage.setItem('kuro_user', JSON.stringify(userData));
+            }
+
+            if (role === 'admin') window.location.href = 'kuro-admin.html';
+            else if (role === 'faculty') window.location.href = 'faculty-dashboard.html';
+            else if (role === 'student') window.location.href = 'student-dashboard.html';
+
+        } catch (error) {
+            console.error('Auth error:', error);
+            showError(error.message || 'Authentication failed. Please try again.');
         }
-    } catch(e) {
-        sessionStorage.removeItem('kuro_user');
     }
-}
 
-(async function() {
-    await fetchTestEmails();
-    await checkExistingSession();
-    initGoogleSignIn();
-})();
+    function parseJwt(token) {
+        try {
+            const base64Url = token.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const jsonPayload = decodeURIComponent(
+                atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')
+            );
+            return JSON.parse(jsonPayload);
+        } catch (e) { return null; }
+    }
 
-</script>
+    function initGoogleSignIn() {
+        google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleResponse,
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            context: 'signin',
+            scope: 'profile email'
+        });
+
+        // Render a hidden button so the Google iframe is available for prompt()
+        const container = document.createElement('div');
+        container.id = 'googleButtonContainer';
+        container.style.display = 'none';
+        document.body.appendChild(container);
+
+        google.accounts.id.renderButton(container, {
+            theme: 'outline',
+            size: 'large',
+            width: '100%',
+            text: 'signin_with',
+            shape: 'pill',
+            logo_alignment: 'center',
+            type: 'standard',
+            locale: 'en'
+        });
+    }
+
+    async function checkExistingSession() {
+        const existing = sessionStorage.getItem('kuro_user');
+        if (!existing) return;
+        try {
+            const user = JSON.parse(existing);
+            if (user.role === 'admin') window.location.href = 'kuro-admin.html';
+            else if (user.role === 'faculty') window.location.href = 'faculty-dashboard.html';
+            else if (user.role === 'student') window.location.href = 'student-dashboard.html';
+        } catch (e) { sessionStorage.removeItem('kuro_user'); }
+    }
+
+    function showError(msg) {
+        const errDiv = document.getElementById('errorMessage');
+        const errText = document.getElementById('errorText');
+        if (!errDiv || !errText) return;
+        errText.textContent = msg;
+        errDiv.classList.remove('hidden');
+        clearTimeout(window.__kuroErrTimer);
+        window.__kuroErrTimer = setTimeout(() => errDiv.classList.add('hidden'), 6000);
+    }
+
+    async function signInWithRole(role) {
+        sessionStorage.setItem('kuro_selected_role', role);
+        google.accounts.id.prompt();
+    }
+
+    (async () => {
+        await checkExistingSession();
+    })();
+    </script>
+    <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleSignIn()"></script>
+<footer style="border-top:none;" class="mt-auto w-full px-4 py-4 text-center">
+    <p class="text-[10px] text-slate-400"><i class="fas fa-scroll mr-1 text-xavier-gold"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</p>
+</footer>
+<button id="scrollTopBtn" aria-label="Back to top" title="Back to top" style="position:fixed;right:20px;bottom:20px;z-index:1200;width:42px;height:42px;border-radius:9999px;border:none;background:#FFD93D;color:#0B2B4F;box-shadow:0 8px 20px rgba(0,0,0,0.25);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-arrow-up"></i></button>
+<script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.style.display=window.scrollY>400?'flex':'none';},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();</script>
 </body>
 </html>

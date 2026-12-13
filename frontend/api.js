@@ -1,5 +1,5 @@
 // api.js - KURO API Client
-const API_BASE_URL = 'https://kuro-api-m4mb.onrender.com/api';
+const API_BASE_URL = ((window.KURO_CONFIG && window.KURO_CONFIG.API_BASE) || 'https://kuro-api-m4mb.onrender.com') + '/api';
 
 // Helper function for API requests with authentication
 async function apiRequest(endpoint, options = {}) {
@@ -460,6 +460,69 @@ async function deleteTestEmail(id) {
     });
 }
 
+// ==================== GRANTS & AWARDS API (SUPER ADMIN) ====================
+
+async function getGrants() {
+    const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
+    return apiRequest(`/admin/grants?userEmail=${encodeURIComponent(user.email)}`);
+}
+
+async function createGrant(grantData) {
+    const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
+    return apiRequest('/admin/grants', {
+        method: 'POST',
+        body: JSON.stringify({ ...grantData, addedBy: user.email, userEmail: user.email })
+    });
+}
+
+async function updateGrant(code, grantData) {
+    const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
+    return apiRequest(`/admin/grants/${encodeURIComponent(code)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ...grantData, addedBy: user.email, userEmail: user.email })
+    });
+}
+
+async function deleteGrant(code) {
+    const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
+    return apiRequest(`/admin/grants/${encodeURIComponent(code)}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ removedBy: user.email, userEmail: user.email })
+    });
+}
+
+async function toggleGrant(code, isActive) {
+    const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
+    return apiRequest(`/admin/grants/${encodeURIComponent(code)}/toggle`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive, addedBy: user.email, userEmail: user.email })
+    });
+}
+
+// ==================== STUDENT AWARD APPLICATIONS ====================
+// Student award forms are not digitized yet; these read/write helpers are
+// used for seeded test data and future per-award forms.
+async function getStudentApplications(email) {
+    const user = JSON.parse(sessionStorage.getItem('kuro_user') || '{}');
+    const targetEmail = email || user.email;
+    return apiRequest(`/student/applications?userEmail=${encodeURIComponent(targetEmail || '')}`);
+}
+
+async function createStudentApplication(application) {
+    return apiRequest('/student/applications', {
+        method: 'POST',
+        body: JSON.stringify(application)
+    });
+}
+
+async function getAdminStudentApplications() {
+    return apiRequest('/admin/student-applications');
+}
+
+async function getAdminAnalytics() {
+    return apiRequest('/admin/analytics');
+}
+
 // ==================== EXPORT ====================
 window.KURO_API = {
     // Auth
@@ -528,7 +591,13 @@ window.KURO_API = {
     getSuperAdmins, addSuperAdmin, removeSuperAdmin,
     getAdmins, addAdmin, removeAdmin,
     getExternalReviewers, addExternalReviewerToPool, removeExternalReviewerFromPool,
-    getTestEmails, addTestEmail, deleteTestEmail
+    getTestEmails, addTestEmail, deleteTestEmail,
+
+    // Grants & Awards
+    getGrants, createGrant, updateGrant, deleteGrant, toggleGrant,
+
+    // Student Applications & Admin Analytics
+    getStudentApplications, createStudentApplication, getAdminStudentApplications, getAdminAnalytics
 };
 
 console.log('KURO_API loaded successfully with admin methods');

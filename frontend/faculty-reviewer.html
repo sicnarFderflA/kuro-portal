@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KURO · Reviewer Dashboard | Xavier University - Ateneo de Cagayan</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="config.js"></script>
     <script src="api.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -21,7 +22,7 @@
             --danger: #e74c3c;
             --light-bg: #f8f9fa;
         }
-        body { font-family: 'Inter', sans-serif; background: #f0f2f5; }
+        body { font-family: 'Inter', sans-serif; }
         
         .top-nav {
             background: var(--primary);
@@ -32,6 +33,9 @@
             border-bottom: 3px solid var(--gold);
             flex-wrap: wrap;
             gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
         }
         
         .right-controls {
@@ -224,9 +228,7 @@
         }
         
         .main-content { padding: 2rem; max-width: 1200px; margin: 1.5rem auto; background: white; border-radius: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .dashboard-title { margin-bottom: 1.5rem; }
-        .dashboard-title h2 { color: var(--gold); font-size: 1.6rem; font-weight: 600; }
-        .dashboard-title p { color: var(--gray-text); margin-top: 0.3rem; font-size: 0.85rem; }
+        /* .dashboard-title rules removed (unused after revamp) */
         
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
         .stat-card { background: #f8f9fa; border-radius: 1rem; padding: 1.2rem; border-top: 4px solid var(--gold); }
@@ -331,58 +333,158 @@
         footer { text-align: center; font-size: 0.65rem; color: var(--gray-text); padding: 1rem; background: transparent; }
         footer i { color: var(--gold); margin-right: 0.3rem; }
     </style>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    xavier: {
+                        navy: '#0B2B4F',
+                        'navy-dark': '#071E38',
+                        gold: '#C9A03D',
+                        'gold-dark': '#A87D2A',
+                        red: '#DC2626',
+                        sky: '#38BDF8',
+                    }
+                },
+                fontFamily: {
+                    poppins: ['Poppins', 'sans-serif'],
+                }
+            }
+        }
+    }
+</script>
+<style>
+/* KURO seamless navy wave background (same as login) */
+.poppins-font { font-family: 'Poppins', sans-serif; }
+        .xavier-navy { color: #0B2B4F; }
+        .bg-seamless {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cpath d='M-50 180 C200 130 420 230 720 180 C1020 130 1240 210 1490 160' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.35'/%3E%3Cpath d='M-50 300 C220 240 480 350 760 290 C1040 230 1260 330 1490 280' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.25'/%3E%3Cpath d='M-50 560 C240 500 500 620 780 550 C1060 480 1280 600 1490 540' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.3'/%3E%3Cpath d='M-50 700 C260 640 520 760 800 690 C1080 620 1300 740 1490 680' fill='none' stroke='%2338BDF8' stroke-width='3' opacity='0.22'/%3E%3Cpath d='M-50 820 C280 760 540 870 820 800 C1100 730 1320 850 1490 790' fill='none' stroke='%23FFD93D' stroke-width='2' opacity='0.15'/%3E%3Ccircle cx='1180' cy='180' r='180' fill='%23FFD93D' opacity='0.06'/%3E%3Ccircle cx='220' cy='760' r='220' fill='%2338BDF8' opacity='0.07'/%3E%3C/svg%3E"), linear-gradient(135deg, #0B2B4F, #071E38, #0B2B4F);
+            background-attachment: fixed;
+            background-size: cover;
+        }
+</style>
+<style>
+/* Faculty-dashboard form style for the reviewer modal */
+.review-form-section h3, .review-form-section h4 { font-family: 'Poppins', sans-serif; color: #0B2B4F; }
+.review-form-section input, .review-form-section select, .review-form-section textarea { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.review-form-section input:focus, .review-form-section select:focus, .review-form-section textarea:focus { outline: none; border-color: #C9A03D; box-shadow: 0 0 0 3px rgba(201,160,61,.22); background: #fff; }
+.swal2-popup { border-radius: 20px !important; font-family: 'Inter', sans-serif !important; }
+.swal2-confirm { background: #0B2B4F !important; }
+</style>
+<style>
+/* Styled listbox (shared) */
+.dd-wrap { position: relative; }
+.dd-native { position: absolute !important; top: 0; left: 0; width: 100% !important; height: 100% !important; opacity: 0; pointer-events: none; }
+.dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #F8FAFC; font-size: 14px; font-family: 'Inter', sans-serif; color: #1E293B; cursor: pointer; text-align: left; }
+.dd-btn:hover { border-color: #C9A03D; }
+.dd-btn.open { border-color: #C9A03D; box-shadow: 0 0 0 3px rgba(201,160,61,.22); background: #fff; }
+.dd-btn:disabled { background: #F1F5F9; color: #94A3B8; cursor: not-allowed; border-color: #E2E8F0; box-shadow: none; }
+.dd-chev { color: #0B2B4F; font-size: 12px; transition: transform .18s ease; flex-shrink: 0; }
+.dd-btn.open .dd-chev { transform: rotate(180deg); }
+.dd-menu { position: fixed; left: 0; top: 0; width: max-content; max-width: min(480px, calc(100vw - 2rem)); z-index: 2100; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+.dd-menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.dd-menu.flip-up { top: auto; bottom: calc(100% + 6px); }
+.dd-menu.align-right { left: auto; right: 0; }
+.dd-list { list-style: none; margin: 0; padding: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 14px 34px rgba(11,43,79,.16); max-height: min(340px, 60vh); overflow-y: auto; }
+.dd-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 9px; font-size: 14px; color: #334155; cursor: pointer; white-space: nowrap; }
+.dd-item:hover { background: #F1F5F9; }
+.dd-item.selected { background: #0B2B4F; color: #fff; font-weight: 600; }
+.dd-item .dd-check { opacity: 0; font-size: 12px; flex-shrink: 0; }
+.dd-item.selected .dd-check { opacity: 1; }
+</style>
+<style>
+/* Reviewer modal modern theme (P3) */
+.swal2-popup .swal2-html-container { text-align: left; }
+.review-section { border: 1px solid #E2E8F0 !important; border-radius: 16px !important; background: #fff; }
+.review-section .section-header { background: #0B2B4F !important; font-family: 'Poppins', sans-serif; }
+.remark-input { background: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 10px !important; padding: 10px 12px !important; font-size: 14px !important; font-family: 'Inter', sans-serif !important; color: #1E293B !important; width: 100%; box-sizing: border-box; }
+.remark-input:focus { outline: none; border-color: #C9A03D !important; box-shadow: 0 0 0 3px rgba(201,160,61,.22); background: #fff !important; }
+#narrativeFeedback, #revisionOtherText { background: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 12px !important; padding: 10px 12px !important; font-size: 14px !important; }
+#narrativeFeedback:focus, #revisionOtherText:focus { outline: none; border-color: #C9A03D !important; box-shadow: 0 0 0 3px rgba(201,160,61,.22); background: #fff !important; }
+.review-modal-header { background: linear-gradient(135deg, #0B2B4F, #071E38) !important; border-radius: 16px !important; }
+.review-modal-header h3 { color: #FFD93D !important; font-family: 'Poppins', sans-serif; }
+.final-rec-card { border: 1px solid #E2E8F0 !important; border-radius: 16px !important; }
+.final-rec-card > div:first-child { background: #0B2B4F !important; font-family: 'Poppins', sans-serif; }
+</style>
+<style>
+/* Swal restyle theme (tricolor seal accent) */
+.swal2-container { background: rgba(7,30,56,.55) !important; }
+.swal2-popup { border-radius: 28px !important; font-family: 'Inter', sans-serif !important; color: #1E293B; padding-top: 2rem !important; box-shadow: 0 30px 70px rgba(2,6,23,.45) !important; }
+.swal2-popup::before { content: ''; position: absolute; top: 0; left: 28px; right: 28px; height: 4px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, #EE2A24 0%, #EE2A24 28%, #F4D91F 28%, #F4D91F 62%, #21B7F7 62%, #21B7F7 100%); }
+.swal2-popup.swal2-show { animation: swalPopRestyled .22s ease-out; }
+@keyframes swalPopRestyled { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.swal2-title { font-family: 'Poppins', sans-serif !important; font-weight: 700 !important; color: #0B2B4F !important; font-size: 22px !important; }
+.swal2-title::after { content: ''; display: block; width: 44px; height: 3px; border-radius: 99px; background: #C9A03D; margin: 10px auto 0; }
+.swal2-html-container { font-family: 'Inter', sans-serif; color: #334155; }
+.swal2-html-container::-webkit-scrollbar { width: 8px; }
+.swal2-html-container::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+.swal2-icon.swal2-success { border-color: #10B981 !important; color: #059669 !important; background: #ECFDF5; }
+.swal2-icon.swal2-warning { border-color: #F59E0B !important; color: #D97706 !important; background: #FFFBEB; }
+.swal2-icon.swal2-error { border-color: #F43F5E !important; color: #E11D48 !important; background: #FFF1F2; }
+.swal2-icon.swal2-info { border-color: #38BDF8 !important; color: #0284C7 !important; background: #F0F9FF; }
+.swal2-icon.swal2-question { border-color: #0B2B4F !important; color: #0B2B4F !important; background: #F0F4FA; }
+.swal2-confirm { background: linear-gradient(135deg, #0B2B4F, #071E38) !important; color: #fff !important; border-radius: 12px !important; padding: 11px 24px !important; font-weight: 600 !important; font-size: 14px !important; box-shadow: 0 8px 20px rgba(11,43,79,.25) !important; transition: transform .15s ease, box-shadow .15s ease !important; font-family: 'Inter', sans-serif; }
+.swal2-confirm:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(11,43,79,.32) !important; }
+.swal2-cancel { background: #fff !important; color: #334155 !important; border: 1px solid #E2E8F0 !important; border-radius: 12px !important; padding: 11px 24px !important; font-weight: 600 !important; font-size: 14px !important; font-family: 'Inter', sans-serif; }
+.swal2-cancel:hover { background: #F8FAFC !important; }
+.swal2-close { width: 36px; height: 36px; border-radius: 50%; background: #F1F5F9; color: #64748B; font-size: 20px; transition: all .15s ease; }
+.swal2-close:hover { background: #FFF1F2; color: #E11D48; }
+.swal2-input, .swal2-select, .swal2-textarea { background: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 10px !important; font-family: 'Inter', sans-serif !important; font-size: 14px !important; padding: 10px 12px !important; }
+.swal2-input:focus, .swal2-select:focus, .swal2-textarea:focus { border-color: #C9A03D !important; box-shadow: 0 0 0 3px rgba(201,160,61,.22) !important; background: #fff !important; }
+</style>
 </head>
-<body>
-<div class="top-nav">
-    <div class="logo-area">
-        <img src="xu_logo.png" alt="Xavier University Logo" class="school-logo-header" style="height: 45px; width: auto;" onerror="this.onerror=null; this.style.display='none'">
-        <img src="kuro_logo.png" alt="KURO Logo" style="height: 40px; width: auto; margin-left: 0.5rem;" onerror="this.onerror=null; this.style.display='none'">
-        <h2><i class="fas fa-scroll"></i> KURO · Reviewer Portal</h2>
-    </div>
-    
-    <div class="right-controls">
-        <a href="faculty-dashboard.html" class="switch-to-faculty-btn" style="text-decoration: none;">
-            <i class="fas fa-user-graduate"></i> Switch to Faculty
-        </a>
-        <div class="user-section">
-            <div class="user-avatar" id="userAvatar">R</div>
-            <span class="user-name-short" id="userShortName"></span>
-            <div class="user-hover-card">
-                <div class="user-full-name" id="userFullName"></div>
-                <div class="user-full-email" id="userFullEmail"></div>
-                <hr>
-                <div class="user-hover-role">
-                    <i class="fas fa-star"></i> External Reviewer
+<body class="bg-seamless" style="display:flex;flex-direction:column;min-height:100vh;">
+<nav class="bg-white border-b-[3px] border-xavier-gold sticky top-0 z-50">
+    <div class="px-4 sm:px-6 lg:px-8 w-full">
+        <div class="flex items-center gap-4 h-16">
+            <div class="flex items-center gap-3">
+                <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block" onerror="this.style.display='none'">
+                <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
+                <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto" onerror="this.style.display='none'">
+                <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
+                <div>
+                    <h1 class="text-lg font-bold xavier-navy tracking-tight poppins-font" style="font-family:'Poppins',sans-serif;font-weight:700;">KURO Portal</h1>
+                    <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Reviewer Portal</p>
                 </div>
             </div>
-        </div>
-        
-        <div class="notification-wrapper">
-            <button id="notificationBell" class="notification-bell">
-                <i class="fas fa-bell"></i>
-                <span id="notificationBadge" class="notification-badge">0</span>
+            <div class="flex items-center gap-2 ml-auto hidden sm:flex">
+                <a href="faculty-dashboard.html" id="switchToFacultyBtn" class="text-xs text-slate-500 hover:text-xavier-navy hover:bg-slate-50 px-3 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-user-graduate mr-1"></i> Switch to Faculty
+                </a>
+                <div class="text-right">
+                    <p id="userShortName" class="text-sm font-semibold xavier-navy">Reviewer</p>
+                    <p id="userFullEmail" class="text-xs text-slate-500 truncate max-w-[200px]">email@xu.edu.ph</p>
+                </div>
+                <div id="userAvatar" class="w-9 h-9 rounded-full bg-xavier-navy flex items-center justify-center text-white font-semibold shadow-md">R</div>
+            </div>
+            <div class="relative hidden sm:block">
+                <button id="notificationBell" aria-label="Notifications" class="relative p-2 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
+                    <i class="fas fa-bell text-lg"></i>
+                    <span id="notificationBadge" class="absolute top-0 right-0 bg-rose-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                </button>
+                <div id="notificationDropdown" class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-100 hidden z-50">
+                    <div class="p-4 border-b border-slate-100 bg-slate-50">
+                        <div class="flex items-center justify-between mb-2">
+                            <h6 class="text-xs font-semibold xavier-navy uppercase tracking-wider"><i class="fas fa-bell" style="color:#A87D2A;margin-right:6px;"></i>Notifications</h6>
+                            <button id="markAllReadBtn" class="text-xs text-slate-500 hover:text-xavier-navy">Mark all read</button>
+                        </div>
+                        <div id="notificationList" class="max-h-64 overflow-y-auto space-y-2"></div>
+                        <div class="pt-3 border-t border-slate-100">
+                            <a href="#" id="viewAllNotifications" class="text-xs text-xavier-gold hover:underline">View all</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors">
+                <i class="fas fa-sign-out-alt"></i> Logout
             </button>
-            <div id="notificationDropdown" class="notification-dropdown" style="display: none;">
-                <div style="padding: 0.8rem 1rem; border-bottom: 1px solid #eef2f0; background: #f8f9fa;">
-                    <span style="font-weight: 600; color: #283871;">🔔 Notifications</span>
-                    <button id="markAllReadBtn" style="float: right; background: none; border: none; color: #999; font-size: 0.7rem; cursor: pointer;">Mark all read</button>
-                </div>
-                <div id="notificationList" style="max-height: 400px; overflow-y: auto;">
-                    <div style="padding: 2rem; text-align: center; color: #999;">No notifications yet</div>
-                </div>
-                <div style="padding: 0.5rem; border-top: 1px solid #eef2f0; text-align: center;">
-                    <a href="#" id="viewAllNotifications" style="font-size: 0.7rem; color: #D4AF37; text-decoration: none;">View all</a>
-                </div>
-            </div>
         </div>
-        
-        <button id="logoutBtn" class="logout-nav">
-            <i class="fas fa-sign-out-alt"></i> Logout
-        </button>
     </div>
-</div>
-<div class="main-content" id="mainContent"></div>
-<footer><i class="fas fa-scroll"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</footer>
+</nav>
+<div class="main-content" id="mainContent" style="width:100%;box-sizing:border-box;"></div>
+<footer style="border-top:none;" class="mt-auto px-4 py-4 text-center"><p class="text-[10px] text-slate-400"><i class="fas fa-scroll mr-1 text-xavier-gold"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</p></footer>
 
 <script>
 const EXEMPTED_EMAIL = '200520181@my.xu.edu.ph';
@@ -391,7 +493,19 @@ function isExemptedAccount(email) {
     return email && email.toLowerCase() === EXEMPTED_EMAIL.toLowerCase();
 }
 
-const API_URL = 'https://kuro-api-m4mb.onrender.com';
+const API_URL = (window.KURO_CONFIG && window.KURO_CONFIG.API_BASE) || 'https://kuro-api-m4mb.onrender.com';
+
+// TEMP DEV BYPASS — REMOVE when Google auth is configured: seed a demo reviewer user so this page opens without signing in.
+(function seedDevUser() {
+    if (!window.KURO_CONFIG || !window.KURO_CONFIG.DEV) return;
+    const demo = { name: 'Dev Reviewer', email: 'dev-reviewer@xu.edu.ph', picture: null, role: 'faculty', isAdmin: false, isSuperAdmin: false };
+    try {
+        const raw = sessionStorage.getItem('kuro_user');
+        const u = raw ? JSON.parse(raw) : null;
+        if (!u || !u.email) sessionStorage.setItem('kuro_user', JSON.stringify(demo));
+    } catch (e) { sessionStorage.setItem('kuro_user', JSON.stringify(demo)); }
+})();
+
 const userData = sessionStorage.getItem('kuro_user');
 
 if (!userData) {
@@ -515,6 +629,16 @@ async function updateNotificationBadge(userEmail) {
     }
 }
 
+const NOTIF_ICON_MAP = { '✅': 'fa-check-circle', '❌': 'fa-times-circle', '⏳': 'fa-clock', '⏰': 'fa-clock', '📋': 'fa-clipboard-list', '📧': 'fa-envelope', '🔔': 'fa-bell', '🎉': 'fa-trophy', '↩️': 'fa-undo-alt', '🔄': 'fa-sync-alt', '📄': 'fa-file-alt', '📝': 'fa-pen', '🔍': 'fa-search', '⭐': 'fa-star' };
+function notifIconHtml(icon, color) {
+    const key = (icon || '🔔').trim();
+    const cls = NOTIF_ICON_MAP[key];
+    if (cls) return '<i class="fas ' + cls + '" style="color:' + (color || '#0B2B4F') + ';"></i>';
+    return escapeHtml ? escapeHtml(key) : key;
+}
+function cleanNotifTitle(t) {
+    return (t || '').replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '');
+}
 async function renderNotificationDropdown(userEmail) {
     try {
         const response = await fetch(`${API_URL}/api/notifications?userEmail=${userEmail}`);
@@ -536,10 +660,10 @@ async function renderNotificationDropdown(userEmail) {
                      data-app-id="${notif.appId || ''}">
                     <div style="display: flex; gap: 0.8rem; align-items: flex-start;">
                         <div class="notification-icon" style="background: ${notif.color}20;">
-                            <span style="font-size: 1rem;">${notif.icon}</span>
+                            <span style="font-size: 1rem;">${notifIconHtml(notif.icon, notif.color)}</span>
                         </div>
                         <div class="notification-content">
-                            <div class="notification-title">${escapeHtml(notif.title)}</div>
+                            <div class="notification-title">${escapeHtml(cleanNotifTitle(notif.title))}</div>
                             <div class="notification-message">${escapeHtml(notif.message)}</div>
                             <div class="notification-time">${timeAgo}</div>
                         </div>
@@ -672,26 +796,45 @@ async function renderDashboard() {
     const completed = tasks.filter(t => t.status === 'completed').length;
     
     let html = `
-        <div class="dashboard-title">
-            <h2>External Reviewer Dashboard</h2>
-            <p>Review assigned grant proposals and provide feedback</p>
-        </div>
-        
-        <div class="stats-grid">
-            <div class="stat-card"><i class="fas fa-clipboard-list"></i><h3>${tasks.length}</h3><span>Assigned Reviews</span></div>
-            <div class="stat-card"><i class="fas fa-hourglass-half"></i><h3>${pending}</h3><span>Pending Review</span></div>
-            <div class="stat-card"><i class="fas fa-check-circle"></i><h3>${completed}</h3><span>Completed</span></div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-6">
+            <div class="flex flex-wrap items-center gap-4 pb-5 mb-5 border-b border-slate-100">
+                <div class="w-12 h-12 rounded-full bg-xavier-navy text-white flex items-center justify-center text-lg font-bold flex-shrink-0">${(currentUser.name?.charAt(0) || 'R').toUpperCase()}</div>
+                <div class="min-w-0">
+                    <p class="text-xs text-slate-500 font-medium">Welcome back</p>
+                    <h1 class="text-xl font-bold text-xavier-navy tracking-tight font-poppins leading-tight truncate">${currentUser.name || 'External Reviewer'}</h1>
+                    <p class="text-[11px] text-slate-400 truncate">${currentUser.email || ''}</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xavier-navy text-[11px] font-semibold sm:ml-auto"><i class="fas fa-star text-xavier-gold-dark"></i> External Reviewer · Xavier Ateneo</span>
+            </div>
+            <p class="text-xs text-slate-500 -mt-2 mb-5">Review assigned grant proposals and provide feedback</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="flex items-center justify-between">
+                    <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Assigned Reviews</p><p class="text-3xl font-bold text-xavier-navy mt-1">${tasks.length}</p></div>
+                    <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-clipboard-list"></i></div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Pending Review</p><p class="text-3xl font-bold text-xavier-navy mt-1">${pending}</p></div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-hourglass-half"></i></div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div><p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Completed</p><p class="text-3xl font-bold text-xavier-navy mt-1">${completed}</p></div>
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0"><i class="fas fa-check-circle"></i></div>
+                </div>
+            </div>
         </div>
     `;
     
     if (tasks.length === 0) {
-        html += `<div class="demo-note"><i class="fas fa-info-circle"></i> No review assignments at this time. You will be notified when assigned.</div>`;
+        html += `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 text-center text-sm text-slate-500"><i class="fas fa-info-circle text-xavier-gold-dark mr-1.5"></i> No review assignments at this time. You will be notified when assigned.</div>`;
     } else {
+        const thCls = 'px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide text-left';
         html += `
-            <h3 style="color: var(--primary); margin-bottom: 1rem;"><i class="fas fa-tasks"></i> My Review Tasks</h3>
-            <table class="tasks-table">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6">
+            <h2 class="text-lg font-bold text-xavier-navy font-poppins flex items-center gap-2 mb-4"><i class="fas fa-tasks text-xavier-gold-dark"></i> My Review Tasks</h2>
+            <div class="overflow-x-auto rounded-xl border border-slate-100">
+            <table class="w-full text-left tasks-table">
                 <thead>
-                    <tr><th>Grant/Award</th><th>Proposal Title</th><th>Applicant</th><th>Assigned Date</th><th>Due Date</th><th>Status</th><th>Action</th></tr>
+                    <tr class="bg-slate-50 border-b border-slate-100"><th class="${thCls}">Grant/Award</th><th class="${thCls}">Proposal Title</th><th class="${thCls}">Applicant</th><th class="${thCls}">Assigned Date</th><th class="${thCls}">Due Date</th><th class="${thCls}">Status</th><th class="${thCls} text-right">Action</th></tr>
                 </thead>
                 <tbody>
         `;
@@ -702,20 +845,21 @@ async function renderDashboard() {
             const statusClass = task.status === 'completed' ? 'completed' : 'pending';
             const statusText = task.status === 'completed' ? 'Completed' : 'Pending';
             
+            const tdCls = 'px-4 py-3 text-sm';
             html += `
-                <tr>
-                    <td><strong>${escapeHtml(task.grantTitle)}</strong></td>
-                    <td>${escapeHtml(task.proposalTitle || 'N/A')}</td>
-                    <td>${escapeHtml(task.userEmail)}</td>
-                    <td>${assignedDate}</td>
-                    <td>${dueDate}</td>
-                    <td><span class="status ${statusClass}">${statusText}</span></td>
-                    <td><button class="btn-sm review-task" data-id="${task.applicationId}">${task.status === 'completed' ? '<i class="fas fa-eye"></i> View Review' : '<i class="fas fa-pen"></i> Review'}</button></td>
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                    <td class="${tdCls} font-semibold text-slate-800">${escapeHtml(task.grantTitle)}</td>
+                    <td class="${tdCls} text-slate-700">${escapeHtml(task.proposalTitle || 'N/A')}</td>
+                    <td class="${tdCls} text-slate-500">${escapeHtml(task.userEmail)}</td>
+                    <td class="${tdCls} text-slate-500 whitespace-nowrap">${assignedDate}</td>
+                    <td class="${tdCls} text-slate-500 whitespace-nowrap">${dueDate}</td>
+                    <td class="${tdCls}"><span class="status ${statusClass} inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${task.status === 'completed' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-amber-100 text-amber-700 border-amber-200'}">${statusText}</span></td>
+                    <td class="${tdCls} text-right whitespace-nowrap"><button class="review-task inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${task.status === 'completed' ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-xavier-navy text-white hover:bg-xavier-navy-dark shadow-sm'}" data-id="${task.applicationId}">${task.status === 'completed' ? '<i class="fas fa-eye"></i> View Review' : '<i class="fas fa-pen"></i> Review'}</button></td>
                 </tr>
             `;
         });
         
-        html += `</tbody></table>`;
+        html += `</tbody></table></div></div>`;
     }
     
     document.getElementById('mainContent').innerHTML = html;
@@ -753,7 +897,7 @@ async function viewApplicationDetails(appId) {
     const evaluationSections = [
         {
             id: "abstract",
-            title: "📖 1. ABSTRACT",
+            title: "<i class=\"fas fa-book-open\" style=\"color:#FFD93D;margin-right:8px;\"></i>1. ABSTRACT",
             criteria: [
                 "Accurately reflects the content of the research project",
                 "Clearly states the nature, scope, findings and conclusions",
@@ -766,7 +910,7 @@ async function viewApplicationDetails(appId) {
         },
         {
             id: "introduction",
-            title: "📝 2. INTRODUCTION",
+            title: "<i class=\"fas fa-pen\" style=\"color:#FFD93D;margin-right:8px;\"></i>2. INTRODUCTION",
             criteria: [
                 "Rationale and clear background of the research project",
                 "Theoretical/Conceptual framework is clearly presented",
@@ -783,7 +927,7 @@ async function viewApplicationDetails(appId) {
         },
         {
             id: "literature",
-            title: "📚 3. LITERATURE REVIEW",
+            title: "<i class=\"fas fa-book\" style=\"color:#FFD93D;margin-right:8px;\"></i>3. LITERATURE REVIEW",
             criteria: [
                 "Provides enough literature citing sources that are original, authoritative, important, and recent"
             ],
@@ -794,7 +938,7 @@ async function viewApplicationDetails(appId) {
         },
         {
             id: "methodology",
-            title: "🔬 4. RESEARCH DESIGN AND METHODS",
+            title: "<i class=\"fas fa-microscope\" style=\"color:#FFD93D;margin-right:8px;\"></i>4. RESEARCH DESIGN AND METHODS",
             criteria: [
                 "Provides sufficient information on design, sampling procedure, data collection, and data analysis",
                 "Clearly describes the subjects/unit of analysis and research instruments",
@@ -807,7 +951,7 @@ async function viewApplicationDetails(appId) {
         },
         {
             id: "results",
-            title: "📊 5. RESULTS AND DISCUSSION",
+            title: "<i class=\"fas fa-chart-bar\" style=\"color:#FFD93D;margin-right:8px;\"></i>5. RESULTS AND DISCUSSION",
             criteria: [
                 "Presents data in graphs/tables in same order with objectives; consistent with methodology",
                 "Graphs/tables are self-explanatory with captions that stand apart from text",
@@ -827,7 +971,7 @@ async function viewApplicationDetails(appId) {
         },
         {
             id: "conclusion",
-            title: "✅ 6. SUMMARY AND CONCLUSION/S",
+            title: "<i class=\"fas fa-check-circle\" style=\"color:#FFD93D;margin-right:8px;\"></i>6. SUMMARY AND CONCLUSION/S",
             criteria: [
                 "Provides brief summary of research results (by objective) and highlights of the study",
                 "Describes implications to theory, research or practice"
@@ -838,7 +982,7 @@ async function viewApplicationDetails(appId) {
         },
         {
             id: "recommendations",
-            title: "💡 7. RECOMMENDATIONS",
+            title: "<i class=\"fas fa-lightbulb\" style=\"color:#FFD93D;margin-right:8px;\"></i>7. RECOMMENDATIONS",
             criteria: [
                 "Briefly outlines recommendations based on the findings"
             ],
@@ -848,7 +992,7 @@ async function viewApplicationDetails(appId) {
         },
         {
             id: "references",
-            title: "📌 8. REFERENCES",
+            title: "<i class=\"fas fa-thumbtack\" style=\"color:#FFD93D;margin-right:8px;\"></i>8. REFERENCES",
             criteria: [
                 "Are properly cited in the text",
                 "Are up-to-date (generally not earlier than 2000)",
@@ -860,7 +1004,7 @@ async function viewApplicationDetails(appId) {
         },
         {
             id: "ethical",
-            title: "⚖️ 9. ETHICAL ISSUES",
+            title: "<i class=\"fas fa-scale-balanced\" style=\"color:#FFD93D;margin-right:8px;\"></i>9. ETHICAL ISSUES",
             criteria: [
                 "The manuscript is free from ethical issues"
             ],
@@ -906,7 +1050,7 @@ async function viewApplicationDetails(appId) {
         for (let field of section.mappedFields) {
             mappedFieldsHtml += `
                 <div style="margin-bottom: 1rem;">
-                    <div style="font-weight: 600; color: var(--primary); margin-bottom: 0.3rem; font-size: 0.75rem;">📄 ${field.label}:</div>
+                    <div style="font-weight: 600; color: var(--primary); margin-bottom: 0.3rem; font-size: 0.75rem;"><i class="fas fa-file-alt" style="color:#A87D2A;margin-right:6px;"></i>${field.label}:</div>
                     <div style="background: white; padding: 0.8rem; border-radius: 0.5rem; border-left: 3px solid var(--gold); font-size: 0.8rem; line-height: 1.5; max-height: 200px; overflow-y: auto; white-space: pre-wrap;">
                         ${escapeHtml(field.content)}
                     </div>
@@ -926,15 +1070,15 @@ async function viewApplicationDetails(appId) {
                     <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 0.5rem;">
                         <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
                             <input type="radio" name="${section.id}_c${i}" value="yes" class="rating-radio" data-section="${section.id}" data-criterion="${i}" ${savedRating === 'yes' ? 'checked' : ''}> 
-                            <span style="color: #2ecc71;">✅ Yes</span>
+                            <span style="color: #059669;"><i class="fas fa-check-circle"></i> Yes</span>
                         </label>
                         <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
                             <input type="radio" name="${section.id}_c${i}" value="no" class="rating-radio" data-section="${section.id}" data-criterion="${i}" ${savedRating === 'no' ? 'checked' : ''}> 
-                            <span style="color: #e74c3c;">❌ No</span>
+                            <span style="color: #DC2626;"><i class="fas fa-times-circle"></i> No</span>
                         </label>
                         <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
                             <input type="radio" name="${section.id}_c${i}" value="partial" class="rating-radio" data-section="${section.id}" data-criterion="${i}" ${savedRating === 'partial' ? 'checked' : ''}> 
-                            <span style="color: #f39c12;">⚠️ Partial</span>
+                            <span style="color: #D97706;"><i class="fas fa-exclamation-triangle"></i> Partial</span>
                         </label>
                     </div>
                     <div>
@@ -987,7 +1131,7 @@ async function viewApplicationDetails(appId) {
     let html = `
         <div style="max-height: 75vh; overflow-y: auto; padding-right: 10px;">
             <!-- Header -->
-            <div style="background: linear-gradient(135deg, #283871 0%, #1e2b57 100%); color: white; padding: 1rem; border-radius: 1rem; margin-bottom: 1.5rem;">
+            <div class="review-modal-header" style="background: linear-gradient(135deg, #283871 0%, #1e2b57 100%); color: white; padding: 1rem; border-radius: 1rem; margin-bottom: 1.5rem;">
                 <h3 style="color: var(--gold); margin-bottom: 0.5rem;"><i class="fas fa-file-alt"></i> FINAL REPORT REVIEW</h3>
                 <div><strong>Grant:</strong> ${escapeHtml(foundApp.grantTitle)}</div>
                 <div><strong>Proposal Title:</strong> ${escapeHtml(foundApp.proposalTitle || 'N/A')}</div>
@@ -1016,7 +1160,7 @@ async function viewApplicationDetails(appId) {
             </div>
             
             <!-- Final Recommendation -->
-            <div style="margin: 1.5rem 0; border: 1px solid #e0e0e0; border-radius: 0.8rem; overflow: hidden;">
+            <div class="final-rec-card" style="margin: 1.5rem 0; border: 1px solid #e0e0e0; border-radius: 0.8rem; overflow: hidden;">
                 <div style="background: var(--primary); color: white; padding: 0.8rem 1rem;">
                     <span style="font-weight: 600;"><i class="fas fa-gavel"></i> II. Recommendation to KURO</span>
                 </div>
@@ -1024,15 +1168,15 @@ async function viewApplicationDetails(appId) {
                     <div style="display: flex; flex-direction: column; gap: 0.8rem;">
                         <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
                             <input type="radio" name="finalRecommendation" value="Accepted as is" ${savedRecommendation === 'Accepted as is' ? 'checked' : ''}> 
-                            <span><strong>✅ Accepted as is</strong></span>
+                            <span><strong><i class="fas fa-check-circle" style="color:#059669;margin-right:6px;"></i>Accepted as is</strong></span>
                         </label>
                         <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
                             <input type="radio" name="finalRecommendation" value="Accepted with minor changes" ${savedRecommendation === 'Accepted with minor changes' ? 'checked' : ''}> 
-                            <span><strong>📝 Accepted with minor changes</strong> - Will NOT need another round of review</span>
+                            <span><strong><i class="fas fa-pen" style="color:#A87D2A;margin-right:6px;"></i>Accepted with minor changes</strong> - Will NOT need another round of review</span>
                         </label>
                         <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
                             <input type="radio" name="finalRecommendation" value="Returned for revision" ${savedRecommendation === 'Returned for revision' ? 'checked' : ''}> 
-                            <span><strong>🔄 Returned for revision</strong> - Needs another round of review</span>
+                            <span><strong><i class="fas fa-rotate-right" style="color:#0284C7;margin-right:6px;"></i>Returned for revision</strong> - Needs another round of review</span>
                         </label>
                     </div>
                     
@@ -1063,7 +1207,7 @@ async function viewApplicationDetails(appId) {
     
     // Show the modal
     const result = await Swal.fire({
-        title: '<div style="display: flex; justify-content: space-between; align-items: center;"><span>📋 Final Report Review Form (FORM G)</span><button id="customCloseBtn" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999;">&times;</button></div>',
+        title: '<div style="display: flex; justify-content: space-between; align-items: center;"><span><i class="fas fa-clipboard-list" style="color:#A87D2A;margin-right:8px;"></i>Final Report Review Form (FORM G)</span><button id="customCloseBtn" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999;">&times;</button></div>',
         html: html,
         width: '1000px',
         showConfirmButton: true,
@@ -1354,6 +1498,135 @@ document.getElementById('logoutBtn').onclick = () => { sessionStorage.clear(); w
 
 initNotificationSystem();
 renderDashboard();
+</script>
+<button id="scrollTopBtn" aria-label="Back to top" title="Back to top" style="position:fixed;right:20px;bottom:20px;z-index:1200;width:42px;height:42px;border-radius:9999px;border:none;background:#FFD93D;color:#0B2B4F;box-shadow:0 8px 20px rgba(0,0,0,0.25);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-arrow-up"></i></button>
+<script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.style.display=window.scrollY>400?'flex':'none';},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();</script>
+<script>
+/* Styled listbox enhancer: wraps native selects with a floating custom list.
+   The native select remains the value store (hidden), so existing onchange/collector logic is unchanged. */
+(function () {
+    function closeAll(except) {
+        document.querySelectorAll('.dd-menu.open').forEach(function (m) { if (m !== except) m.classList.remove('open'); });
+        document.querySelectorAll('.dd-btn.open').forEach(function (b) { b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); });
+    }
+    function buildMenu(select, listEl, labelEl, btn, menu) {
+        listEl.innerHTML = '';
+        Array.from(select.options).forEach(function (opt) {
+            var li = document.createElement('li');
+            li.className = 'dd-item' + (opt.value === select.value ? ' selected' : '');
+            li.innerHTML = '<span></span><span class="dd-check"><i class="fas fa-check"></i></span>';
+            li.firstChild.textContent = opt.text;
+            li.addEventListener('click', function () {
+                select.value = opt.value;
+                labelEl.textContent = opt.text || 'Select';
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                closeAll();
+            });
+            listEl.appendChild(li);
+        });
+    }
+    function enhanceSelect(select) {
+        if (select.dataset.enhanced || !select.parentNode || select.classList.contains('swal2-select')) return;
+        select.dataset.enhanced = '1';
+        var wrap = document.createElement('div');
+        wrap.className = 'dd-wrap';
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        select.classList.add('dd-native');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dd-btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        var label = document.createElement('span');
+        label.className = 'dd-btn-label';
+        var chev = document.createElement('span');
+        chev.className = 'dd-chev';
+        chev.innerHTML = '<i class="fas fa-chevron-down"></i>';
+        btn.appendChild(label);
+        btn.appendChild(chev);
+        var menu = document.createElement('div');
+        menu.className = 'dd-menu';
+        var list = document.createElement('ul');
+        list.className = 'dd-list';
+        list.setAttribute('role', 'listbox');
+        menu.appendChild(list);
+        wrap.appendChild(btn);
+        document.body.appendChild(menu);
+        function syncLabel() {
+            var o = select.options[select.selectedIndex];
+            label.textContent = o ? o.text : 'Select';
+            btn.disabled = select.disabled;
+        }
+        syncLabel();
+        select.addEventListener('change', syncLabel);
+        new MutationObserver(syncLabel).observe(select, { attributes: true, attributeFilter: ['disabled'], childList: true });
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (select.disabled) return;
+            var willOpen = !menu.classList.contains('open');
+            closeAll(menu);
+            if (willOpen) {
+                buildMenu(select, list, label, btn, menu);
+                menu.classList.add('open');
+                btn.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+                var r = btn.getBoundingClientRect();
+                var menuW = menu.offsetWidth;
+                var menuH = menu.offsetHeight;
+                var topPos = r.bottom + 6;
+                if (topPos + menuH > window.innerHeight - 12) topPos = Math.max(8, r.top - menuH - 6);
+                var leftPos = r.left;
+                if (leftPos + menuW > window.innerWidth - 12) leftPos = Math.max(8, r.right - menuW);
+                menu.style.minWidth = r.width + 'px';
+                menu.style.top = topPos + 'px';
+                menu.style.left = leftPos + 'px';
+            } else {
+                menu.classList.remove('open');
+                btn.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+    function enhanceScope(root) {
+        if (!root || !root.querySelectorAll) return;
+        var scope = root.classList && root.classList.contains('swal2-popup') ? (root.querySelector('.swal2-html-container') || root) : root;
+        scope.querySelectorAll('select').forEach(function (s) {
+            if (!s.closest('.dd-wrap') && !s.classList.contains('swal2-select')) enhanceSelect(s);
+        });
+    }
+    enhanceScope(document.body);
+    var scheduled = false;
+    var pendingRoots = new Set();
+    new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+            m.addedNodes.forEach(function (n) {
+                if (n.nodeType !== 1) return;
+                var popup = null;
+                if (n.classList && n.classList.contains('swal2-popup')) popup = n;
+                else if (n.closest && n.closest('.swal2-popup')) popup = n.closest('.swal2-popup');
+                else if (n.querySelector && n.querySelector('.swal2-popup')) popup = n.querySelector('.swal2-popup');
+                if (popup) pendingRoots.add(popup);
+            });
+        });
+        if (pendingRoots.size && !scheduled) {
+            scheduled = true;
+            requestAnimationFrame(function () {
+                scheduled = false;
+                pendingRoots.forEach(function (p) { enhanceScope(p); });
+                pendingRoots.clear();
+            });
+        }
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.dd-wrap') && !e.target.closest('.dd-menu')) closeAll();
+    }, true);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll();
+    });
+    window.addEventListener('scroll', function () { closeAll(); }, true);
+    window.addEventListener('resize', function () { closeAll(); });
+})();
 </script>
 </body>
 </html>
