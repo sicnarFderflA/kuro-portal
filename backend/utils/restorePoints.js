@@ -100,6 +100,11 @@ async function applySnapshot(snapshot, performedBy) {
             await TestEmail.create({ email: t.email, role: roles[0], roles, name: t.name, description: t.description, isActive: true, createdBy: performedBy });
             diff.testEmailsAdded++;
         } else {
+            const changed = existing.role !== roles[0]
+                || JSON.stringify(existing.roles || []) !== JSON.stringify(roles)
+                || (existing.name || '') !== (t.name || '')
+                || (existing.description || '') !== (t.description || '')
+                || existing.isActive !== true;
             existing.role = roles[0];
             existing.roles = roles;
             existing.name = t.name;
@@ -108,7 +113,7 @@ async function applySnapshot(snapshot, performedBy) {
             existing.updatedBy = performedBy;
             existing.updatedAt = now;
             await existing.save();
-            diff.testEmailsUpdated++;
+            if (changed) diff.testEmailsUpdated++;
         }
     }
     for (const db of dbTests) {
@@ -130,11 +135,12 @@ async function applySnapshot(snapshot, performedBy) {
             await ResearchGrant.create({ ...g, createdBy: performedBy, updatedBy: performedBy });
             diff.grantsAdded++;
         } else {
+            const changed = GRANT_FIELDS.some(f => JSON.stringify(existing[f] ?? null) !== JSON.stringify(g[f] ?? null));
             for (const f of GRANT_FIELDS) existing[f] = g[f];
             existing.updatedBy = performedBy;
             existing.updatedAt = now;
             await existing.save();
-            diff.grantsUpdated++;
+            if (changed) diff.grantsUpdated++;
         }
     }
     for (const db of dbGrants) {
@@ -156,12 +162,16 @@ async function applySnapshot(snapshot, performedBy) {
             await ExternalReviewer.create({ email: r.email, name: r.name, department: r.department, expertise: r.expertise, isActive: true, addedBy: performedBy });
             diff.reviewersAdded++;
         } else {
+            const changed = (existing.name || '') !== (r.name || '')
+                || (existing.department || '') !== (r.department || '')
+                || JSON.stringify(existing.expertise || []) !== JSON.stringify(r.expertise || [])
+                || existing.isActive !== true;
             existing.name = r.name;
             existing.department = r.department;
             existing.expertise = r.expertise;
             existing.isActive = true;
             await existing.save();
-            diff.reviewersUpdated++;
+            if (changed) diff.reviewersUpdated++;
         }
     }
     for (const db of dbReviewers) {

@@ -181,6 +181,7 @@
             const payload = parseJwt(response.credential);
             if (!payload || !payload.email) throw new Error('Failed to get user information');
 
+            loginVerifying = true;
             showLoginLoading('Verifying your account…', '');
 
             // The server verifies the credential, checks portal eligibility
@@ -283,6 +284,7 @@
     }
 
     let loginLoadingTimer = null;
+    let loginVerifying = false;
 
     function showLoginLoading(text, sub) {
         const overlay = document.getElementById('loginOverlay');
@@ -299,6 +301,7 @@
     }
 
     function hideLoginLoading() {
+        loginVerifying = false;
         const overlay = document.getElementById('loginOverlay');
         if (overlay) {
             overlay.classList.add('hidden');
@@ -321,10 +324,12 @@
             const notDisplayed = typeof notification.isNotDisplayedMoment === 'function' && notification.isNotDisplayedMoment();
             const skipped = typeof notification.isSkippedMoment === 'function' && notification.isSkippedMoment();
             if (dismissed || skipped) {
-                hideLoginLoading();
+                if (!loginVerifying) hideLoginLoading();
             } else if (notDisplayed) {
-                hideLoginLoading();
-                showError('Google sign-in prompt could not be displayed. Please try again.');
+                if (!loginVerifying) {
+                    hideLoginLoading();
+                    showError('Google sign-in prompt could not be displayed. Please try again.');
+                }
             }
         });
     }

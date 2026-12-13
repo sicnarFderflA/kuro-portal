@@ -54,6 +54,37 @@
         }
     };
 
+    // Generic mobile drawer wiring for pages with [data-drawer-toggle],
+    // [data-drawer] and [data-drawer-backdrop] markup (faculty/reviewer/student).
+    window.KURO_DRAWER = {
+        init: function () {
+            var toggle = document.querySelector('[data-drawer-toggle]');
+            var drawer = document.querySelector('[data-drawer]');
+            var backdrop = document.querySelector('[data-drawer-backdrop]');
+            if (!toggle || !drawer) return;
+            var setOpen = function (open) {
+                drawer.classList.toggle('open', open);
+                if (backdrop) backdrop.classList.toggle('open', open);
+                document.body.classList.toggle('kuro-drawer-locked', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            };
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setOpen(!drawer.classList.contains('open'));
+            });
+            if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
+            drawer.addEventListener('click', function (e) {
+                if (e.target.closest('a,button')) setTimeout(function () { setOpen(false); }, 120);
+            });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+        }
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { window.KURO_DRAWER.init(); });
+    } else {
+        window.KURO_DRAWER.init();
+    }
+
     // Attach the signed-in user's token to every API call, including pages
     // that use raw fetch() instead of api.js. Also carries userEmail (used by
     // the local-dev auth bypass; ignored by the API when a token is present).

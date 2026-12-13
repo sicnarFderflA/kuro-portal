@@ -1552,17 +1552,17 @@
     <nav class="bg-white border-b-[3px] border-xavier-gold sticky top-0 z-50">
         <div class="px-4 sm:px-6 lg:px-8 w-full">
             <div class="flex items-center justify-between h-16">
-                <div class="flex items-center gap-3">
-                    <button id="sidebarToggle" class="p-2 -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors" aria-label="Toggle menu" title="Toggle menu">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="sidebarToggle" class="p-2 -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors shrink-0" aria-label="Toggle menu" title="Toggle menu">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block" onerror="this.style.display='none'">
-                    <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
-                    <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto" onerror="this.style.display='none'">
-                    <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
-                    <div>
-                        <h1 class="text-lg font-bold xavier-navy tracking-tight poppins-font">KURO Portal</h1>
-                        <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Admin Console</p>
+                    <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block shrink-0" onerror="this.style.display='none'">
+                    <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
+                    <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto shrink-0" onerror="this.style.display='none'">
+                    <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold xavier-navy tracking-tight poppins-font truncate">KURO Portal</h1>
+                        <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider truncate">Admin Console</p>
                     </div>
                 </div>
 
@@ -1596,8 +1596,8 @@
                         </div>
                     </div>
 
-                    <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors">
-                        <i class="fas fa-sign-out-alt"></i> Logout
+                    <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
+                        <i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">Logout</span>
                     </button>
                 </div>
             </div>
@@ -1605,6 +1605,7 @@
     </nav>
 
     <div class="flex flex-1">
+        <div id="sidebarBackdrop" class="kuro-drawer-backdrop" style="z-index:35"></div>
         <!-- Sidebar (hidden on mobile) -->
                 <aside id="adminSidebar" class="fixed left-4 top-[4.5rem] z-40 w-72 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl transition-all duration-300 ease-in-out overflow-hidden" style="transform:translateY(-12px);opacity:0;pointer-events:none;">
     <nav class="p-3 flex flex-col gap-1">
@@ -1895,11 +1896,15 @@ function kuroSelectHtml(id, options, selected) {
 // rect, so they overlay any overflow-clipping ancestor (tables/cards/modals)
 // instead of expanding or scrolling the page. Flip above near viewport bottom.
 function openFloatingPanel(btn, panel) {
+    // Opening one panel closes any others (only one dropdown at a time).
+    document.querySelectorAll('.kuro-floating-panel').forEach(p => { if (p !== panel) p.classList.add('hidden'); });
     panel._btn = btn;
     if (panel.parentElement !== document.body) document.body.appendChild(panel);
     panel.classList.remove('hidden');
     panel.style.position = 'fixed';
     panel.style.zIndex = '10001';
+    panel.style.maxHeight = 'min(320px, 70vh)';
+    panel.style.overflowY = 'auto';
     const r = btn.getBoundingClientRect();
     panel.style.width = Math.max(r.width, 220) + 'px';
     panel.style.maxWidth = '90vw';
@@ -1923,8 +1928,18 @@ if (!document.body.dataset.floatingCloser) {
     document.body.dataset.floatingCloser = '1';
     document.addEventListener('click', (e) => closeFloatingPanels(e.target));
     window.addEventListener('resize', () => closeFloatingPanels(null));
-    window.addEventListener('scroll', () => closeFloatingPanels(null), { capture: true, passive: true });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFloatingPanels(null); });
+    window.addEventListener('scroll', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.kuro-floating-panel')) return;
+        closeFloatingPanels(null);
+    }, { capture: true, passive: true });
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        let anyOpen = false;
+        document.querySelectorAll('.kuro-floating-panel').forEach(p => {
+            if (!p.classList.contains('hidden')) { anyOpen = true; p.classList.add('hidden'); }
+        });
+        if (anyOpen) e.stopPropagation();
+    }, true);
 }
 
 function wireKuroSelect(id, onChange) {
@@ -2149,7 +2164,7 @@ async function renderDashboard() {
         let html = `<div class="dashboard-container">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-6">
                 <div class="flex flex-wrap items-center gap-4">
-                    <div class="w-12 h-12 rounded-full bg-[#0B2B4F] text-white flex items-center justify-center text-lg font-bold flex-shrink-0">${(currentUser.name?.charAt(0) || 'A').toUpperCase()}</div>
+                    <div id="welcomeAvatar" class="w-12 h-12 rounded-full bg-[#0B2B4F] text-white flex items-center justify-center text-lg font-bold flex-shrink-0">${(currentUser.name?.charAt(0) || 'A').toUpperCase()}</div>
                     <div class="min-w-0">
                         <p class="text-xs text-slate-500 font-medium">Welcome back</p>
                         <h1 class="text-xl font-bold text-[#0B2B4F] tracking-tight leading-tight truncate" style="font-family:Poppins,sans-serif">${currentUser.name || 'Admin'}</h1>
@@ -2208,6 +2223,7 @@ async function renderDashboard() {
         </div>`;
         
         document.getElementById('mainContent').innerHTML = html;
+        if (window.KURO_AVATAR) { const wa = document.getElementById('welcomeAvatar'); if (wa) window.KURO_AVATAR.apply(wa, currentUser); }
         
         // Render charts (same as before)
         renderCharts(monthlyData, pending, approved, returned, grantData, analyticsData, allApps);
@@ -4718,7 +4734,7 @@ async function renderGrantsPage() {
             <button id="addGrantBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors"><i class="fas fa-plus"></i> Stage add</button>
         </div>
         <div class="overflow-x-auto rounded-xl border border-slate-100">
-            <table class="w-full text-left">
+            <table class="w-full text-left kuro-stack-table">
                 <thead><tr class="bg-slate-50 border-b border-slate-100"><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Code</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Name</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Category</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Amount</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Status</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide text-right">Actions</th></tr></thead>
                 <tbody id="grantsTableBody">${grantsTableHtml()}</tbody>
             </table>
@@ -4940,7 +4956,7 @@ async function renderAdminSettingsPage() {
         </div>`;
     const tableWrap = (heads, bodyHtml, colspan, tbodyId) => `
         <div class="overflow-x-auto rounded-xl border border-slate-100">
-            <table class="w-full text-left"><thead><tr class="bg-slate-50 border-b border-slate-100">${heads}</tr></thead>
+            <table class="w-full text-left kuro-stack-table"><thead><tr class="bg-slate-50 border-b border-slate-100">${heads}</tr></thead>
             <tbody${tbodyId ? ` id="${tbodyId}"` : ''}>${bodyHtml || `<tr><td colspan="${colspan}" class="px-4 py-8 text-center text-sm text-slate-400">Nothing here yet.</td></tr>`}</tbody></table>
         </div>`;
 
@@ -5065,7 +5081,7 @@ async function renderAdminSettingsPage() {
                 <span id="auditCount" class="text-xs text-slate-400 self-center"></span>
             </div>
             <div class="overflow-x-auto rounded-xl border border-slate-100 max-h-[28rem] overflow-y-auto">
-                <table class="w-full text-left">
+                <table class="w-full text-left kuro-stack-table">
                     <thead class="sticky top-0 z-10 bg-slate-50"><tr>
                         <th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Action</th>
                         <th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Actor</th>
@@ -5465,7 +5481,7 @@ document.getElementById('logoutBtn').onclick = () => { sessionStorage.clear(); w
     var sa=document.getElementById('sidebarAvatar'); if(sa&&window.KURO_AVATAR)window.KURO_AVATAR.apply(sa,u);else if(sa)sa.textContent=((u.name||'A').charAt(0)||'A').toUpperCase();
   }catch(e){console.warn('sidebar wiring',e);}
 })();</script>
-<script>(function(){var t=document.getElementById('sidebarToggle');var s=document.getElementById('adminSidebar');var b=document.getElementById('sidebarBackdrop');if(!t||!s)return;function setOpen(open){s.style.transform=open?'translateY(0)':'translateY(-12px)';s.style.opacity=open?'1':'0';s.style.pointerEvents=open?'auto':'none';s.style.display='flex';}t.addEventListener('click',function(){setOpen(s.style.transform!=='translateY(0px)'&&s.style.transform!=='translateY(0)');});if(b)b.addEventListener('click',function(){setOpen(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});s.addEventListener('click',function(e){if(e.target.closest('a,button'))setTimeout(function(){setOpen(false);},180);});})();</script>
+<script>(function(){var t=document.getElementById('sidebarToggle');var s=document.getElementById('adminSidebar');var b=document.getElementById('sidebarBackdrop');if(!t||!s)return;function isMobile(){return window.innerWidth<768;}function setOpen(open){var mobile=isMobile();s.style.transform=open?'translate(0,0)':(mobile?'translateX(-105%)':'translateY(-12px)');s.style.opacity=open?'1':'0';s.style.pointerEvents=open?'auto':'none';s.style.display='flex';if(b)b.classList.toggle('open',open&&mobile);document.body.classList.toggle('kuro-drawer-locked',open&&mobile);}t.addEventListener('click',function(){setOpen(s.style.opacity!=='1');});window.addEventListener('resize',function(){setOpen(s.style.opacity==='1');});if(b)b.addEventListener('click',function(){setOpen(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});s.addEventListener('click',function(e){if(e.target.closest('a,button'))setTimeout(function(){setOpen(false);},180);});})();</script>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.style.display=window.scrollY>400?'flex':'none';},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();</script>
 <script>
 /* Styled listbox enhancer: wraps native selects with a floating custom list.

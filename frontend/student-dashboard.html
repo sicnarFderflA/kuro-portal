@@ -151,14 +151,15 @@
     <nav class="bg-white border-b-[3px] border-xavier-gold sticky top-0 z-50">
         <div class="px-4 sm:px-6 lg:px-8 w-full">
             <div class="flex items-center gap-4 h-16">
-                <div class="flex items-center gap-3">
-                    <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block" onerror="this.style.display='none'">
-                    <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
-                    <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto" onerror="this.style.display='none'">
-                    <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
-                    <div>
-                        <h1 class="text-lg font-bold xavier-navy tracking-tight poppins-font">KURO Portal</h1>
-                        <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Student Dashboard</p>
+                <div class="flex items-center gap-3 min-w-0">
+                    <button data-drawer-toggle class="md:hidden p-2 -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors shrink-0" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+                    <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block shrink-0" onerror="this.style.display='none'">
+                    <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
+                    <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto shrink-0" onerror="this.style.display='none'">
+                    <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold xavier-navy tracking-tight poppins-font truncate">KURO Portal</h1>
+                        <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider truncate">Student Dashboard</p>
                     </div>
                 </div>
 
@@ -170,12 +171,31 @@
                     <div id="userAvatar" class="w-9 h-9 rounded-full bg-xavier-navy flex items-center justify-center text-white font-semibold shadow-md">S</div>
                 </div>
 
-                <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors">
-                    <i class="fas fa-sign-out-alt"></i> Logout
+                <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
+                    <i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">Logout</span>
                 </button>
             </div>
         </div>
     </nav>
+
+    <!-- Mobile drawer -->
+    <div data-drawer-backdrop class="kuro-drawer-backdrop"></div>
+    <aside data-drawer class="kuro-drawer md:hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center gap-3">
+            <div id="drawerAvatar" class="w-11 h-11 rounded-full bg-xavier-navy flex items-center justify-center text-white font-bold shrink-0">S</div>
+            <div class="min-w-0">
+                <div id="drawerUserName" class="text-sm font-bold xavier-navy truncate">Student User</div>
+                <div id="drawerUserEmail" class="text-xs text-slate-500 truncate">email@my.xu.edu.ph</div>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Student</span>
+            </div>
+        </div>
+        <nav class="p-3 flex flex-col gap-1 text-sm">
+            <a href="student-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-xavier-navy text-white font-medium"><span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0"><i class="fas fa-user-graduate text-sm"></i></span>My Applications</a>
+        </nav>
+        <div class="mt-auto p-3 border-t border-slate-100">
+            <button id="drawerLogoutBtn" class="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-rose-600 hover:bg-rose-50 font-medium text-sm"><span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center shrink-0"><i class="fas fa-sign-out-alt text-sm"></i></span>Logout</button>
+        </div>
+    </aside>
 
     <main class="flex-1 p-6 sm:p-8 lg:p-10">
         <div class="max-w-7xl mx-auto" id="mainContent"></div>
@@ -245,6 +265,13 @@
             document.getElementById('userEmail').innerText = currentUser.email;
             if (window.KURO_AVATAR) window.KURO_AVATAR.apply(document.getElementById('userAvatar'), currentUser);
             else document.getElementById('userAvatar').innerText = (currentUser.name?.charAt(0) || 'S').toUpperCase();
+
+            // Mobile drawer user block
+            const sdName = document.getElementById('drawerUserName'); if (sdName) sdName.textContent = currentUser.name || 'Student User';
+            const sdEmail = document.getElementById('drawerUserEmail'); if (sdEmail) sdEmail.textContent = currentUser.email || '';
+            const sdAvatar = document.getElementById('drawerAvatar'); if (sdAvatar && window.KURO_AVATAR) window.KURO_AVATAR.apply(sdAvatar, currentUser);
+            const sdLogout = document.getElementById('drawerLogoutBtn');
+            if (sdLogout) sdLogout.addEventListener('click', () => { sessionStorage.clear(); window.location.href = 'login.html'; });
             
         } catch(e) {
             console.error('Session error:', e);
@@ -307,7 +334,7 @@
         const stats = { pending: mySubs.filter(s => s.status !== "Approved" && s.status !== "Returned").length, approved: mySubs.filter(s => s.status === "Approved").length, returned: mySubs.filter(s => s.status === "Returned").length };
         let html = `<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-6">
             <div class="flex flex-wrap items-center gap-4 pb-5 mb-5 border-b border-slate-100">
-                <div class="w-12 h-12 rounded-full bg-xavier-navy text-white flex items-center justify-center text-lg font-bold flex-shrink-0">${(window.currentUser.name?.charAt(0) || 'S').toUpperCase()}</div>
+                <div id="welcomeAvatar" class="w-12 h-12 rounded-full bg-xavier-navy text-white flex items-center justify-center text-lg font-bold flex-shrink-0">${(window.currentUser.name?.charAt(0) || 'S').toUpperCase()}</div>
                 <div class="min-w-0">
                     <p class="text-xs text-slate-500 font-medium">Welcome back</p>
                     <h1 class="text-xl font-bold text-xavier-navy tracking-tight font-poppins leading-tight truncate">${window.currentUser.name || 'Student'}</h1>
@@ -343,6 +370,7 @@
         mySubs.forEach(sub => { const pill = sub.status === 'Approved' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : (sub.status === 'Returned' ? 'bg-rose-100 text-rose-700 border-rose-200' : 'bg-amber-100 text-amber-700 border-amber-200'); html += `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="px-4 py-3 text-sm font-semibold text-slate-800">${escapeHtml(sub.grantTitle)}</td><td class="px-4 py-3 text-sm text-slate-700">${escapeHtml(sub.projectTitle || sub.proposalTitle || '—')}</td><td class="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">${escapeHtml(sub.submittedDate || '')}</td><td class="px-4 py-3"><span class="status inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${pill}">${escapeHtml(sub.status || 'Under Review')}</span></td><td class="px-4 py-3 text-right"><button class="btn-sm view-sub inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B2B4F] text-white text-xs font-semibold hover:bg-[#071E38] transition-colors" data-id="${escapeHtml(sub.id)}"><i class="fas fa-eye"></i> View</button></td></tr>`; });
         html += `</tbody></table></div><div class="mt-5 rounded-r-xl border-l-4 border-xavier-gold bg-amber-50 px-4 py-3 text-xs text-amber-800"><i class="fas fa-info-circle mr-1.5 text-xavier-gold-dark"></i> Each student award uses its own application form. Online forms are being prepared by KURO — watch this dashboard for announcements. The applications shown above are sample data for testing.</div></div>`;
         document.getElementById('mainContent').innerHTML = html;
+        if (window.KURO_AVATAR) { const wa = document.getElementById('welcomeAvatar'); if (wa) window.KURO_AVATAR.apply(wa, window.currentUser); }
         document.querySelectorAll('.view-sub').forEach(btn => btn.addEventListener('click', () => { const id = btn.getAttribute('data-id'); const sub = mySubs.find(s => s.id === id); if(sub) showDetails(sub); }));
         document.getElementById('retryAppsBtn')?.addEventListener('click', async () => { renderLoading(); await loadStudentApplications(); render(); });
     }

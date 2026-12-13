@@ -443,14 +443,15 @@
 <nav class="bg-white border-b-[3px] border-xavier-gold sticky top-0 z-50">
     <div class="px-4 sm:px-6 lg:px-8 w-full">
         <div class="flex items-center gap-4 h-16">
-            <div class="flex items-center gap-3">
-                <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block" onerror="this.style.display='none'">
-                <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
-                <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto" onerror="this.style.display='none'">
-                <div class="h-9 w-px bg-slate-200 hidden sm:block"></div>
-                <div>
-                    <h1 class="text-lg font-bold xavier-navy tracking-tight poppins-font" style="font-family:'Poppins',sans-serif;font-weight:700;">KURO Portal</h1>
-                    <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Reviewer Portal</p>
+            <div class="flex items-center gap-3 min-w-0">
+                <button data-drawer-toggle class="md:hidden p-2 -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors shrink-0" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+                <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block shrink-0" onerror="this.style.display='none'">
+                <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
+                <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto shrink-0" onerror="this.style.display='none'">
+                <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold xavier-navy tracking-tight poppins-font truncate" style="font-family:'Poppins',sans-serif;font-weight:700;">KURO Portal</h1>
+                    <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider truncate">Reviewer Portal</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 ml-auto hidden sm:flex">
@@ -463,7 +464,7 @@
                 </div>
                 <div id="userAvatar" class="w-9 h-9 rounded-full bg-xavier-navy flex items-center justify-center text-white font-semibold shadow-md">R</div>
             </div>
-            <div class="relative hidden sm:block">
+            <div class="relative shrink-0">
                 <button id="notificationBell" aria-label="Notifications" class="relative p-2 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
                     <i class="fas fa-bell text-lg"></i>
                     <span id="notificationBadge" class="absolute top-0 right-0 bg-rose-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center">0</span>
@@ -481,12 +482,33 @@
                     </div>
                 </div>
             </div>
-            <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors">
-                <i class="fas fa-sign-out-alt"></i> Logout
+            <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
+                <i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">Logout</span>
             </button>
         </div>
     </div>
 </nav>
+
+<!-- Mobile drawer -->
+<div data-drawer-backdrop class="kuro-drawer-backdrop"></div>
+<aside data-drawer class="kuro-drawer md:hidden">
+    <div class="p-4 border-b border-slate-100 flex items-center gap-3">
+        <div id="drawerAvatar" class="w-11 h-11 rounded-full bg-xavier-navy flex items-center justify-center text-white font-bold shrink-0">R</div>
+        <div class="min-w-0">
+            <div id="drawerUserName" class="text-sm font-bold xavier-navy truncate">Reviewer</div>
+            <div id="drawerUserEmail" class="text-xs text-slate-500 truncate">email@xu.edu.ph</div>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Reviewer</span>
+        </div>
+    </div>
+    <nav class="p-3 flex flex-col gap-1 text-sm">
+        <a href="faculty-reviewer.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-xavier-navy text-white font-medium"><span class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0"><i class="fas fa-tasks text-sm"></i></span>My Review Tasks</a>
+        <a href="faculty-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 font-medium"><span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0"><i class="fas fa-user-graduate text-sm"></i></span>Switch to Faculty</a>
+    </nav>
+    <div class="mt-auto p-3 border-t border-slate-100">
+        <button id="drawerLogoutBtn" class="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-rose-600 hover:bg-rose-50 font-medium text-sm"><span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center shrink-0"><i class="fas fa-sign-out-alt text-sm"></i></span>Logout</button>
+    </div>
+</aside>
+
 <div class="main-content" id="mainContent" style="width:100%;box-sizing:border-box;"></div>
 <footer style="border-top:none;" class="mt-auto px-4 py-4 text-center"><p class="text-[10px] text-slate-400"><i class="fas fa-scroll mr-1 text-xavier-gold"></i> Kinaadman University Research Office · Xavier University - Ateneo de Cagayan</p></footer>
 
@@ -539,6 +561,13 @@ if (!userData) {
         if (avatarEl && window.KURO_AVATAR) {
             window.KURO_AVATAR.apply(avatarEl, { name: fullName, picture: profilePicture });
         }
+
+        // Mobile drawer user block
+        const dName = document.getElementById('drawerUserName'); if (dName) dName.textContent = fullName;
+        const dEmail = document.getElementById('drawerUserEmail'); if (dEmail) dEmail.textContent = userEmail;
+        const dAvatar = document.getElementById('drawerAvatar'); if (dAvatar && window.KURO_AVATAR) window.KURO_AVATAR.apply(dAvatar, { name: fullName, picture: profilePicture });
+        const dLogout = document.getElementById('drawerLogoutBtn');
+        if (dLogout) dLogout.addEventListener('click', () => { sessionStorage.clear(); window.location.href = 'login.html'; });
         
         console.log('Reviewer logged in:', fullName, userEmail);
         
@@ -792,7 +821,7 @@ async function renderDashboard() {
     let html = `
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-6">
             <div class="flex flex-wrap items-center gap-4 pb-5 mb-5 border-b border-slate-100">
-                <div class="w-12 h-12 rounded-full bg-xavier-navy text-white flex items-center justify-center text-lg font-bold flex-shrink-0">${(currentUser.name?.charAt(0) || 'R').toUpperCase()}</div>
+                <div id="welcomeAvatar" class="w-12 h-12 rounded-full bg-xavier-navy text-white flex items-center justify-center text-lg font-bold flex-shrink-0">${(currentUser.name?.charAt(0) || 'R').toUpperCase()}</div>
                 <div class="min-w-0">
                     <p class="text-xs text-slate-500 font-medium">Welcome back</p>
                     <h1 class="text-xl font-bold text-xavier-navy tracking-tight font-poppins leading-tight truncate">${currentUser.name || 'External Reviewer'}</h1>
@@ -859,6 +888,7 @@ async function renderDashboard() {
     const dashEl = document.getElementById('mainContent');
     dashEl.innerHTML = html;
     if (window.KURO_LOADING) window.KURO_LOADING.hide(dashEl);
+    if (window.KURO_AVATAR) { const wa = document.getElementById('welcomeAvatar'); if (wa) window.KURO_AVATAR.apply(wa, currentUser); }
     
     document.querySelectorAll('.review-task').forEach(btn => {
         btn.addEventListener('click', () => viewApplicationDetails(btn.getAttribute('data-id')));

@@ -54,3 +54,42 @@
 @media (prefers-reduced-motion: reduce) {
     .kuro-loading-bar { animation: none; width: 100%; }
 }
+
+/* No sideways page pan on narrow screens (sticky-friendly alternative to
+   overflow-x:hidden). */
+html, body { overflow-x: clip; }
+
+/* Mobile drawer (shared by faculty/reviewer/student pages; admin adapts its
+   own sidebar at small widths). */
+.kuro-drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(2,6,23,.45); z-index: 60;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
+}
+.kuro-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+.kuro-drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 85vw;
+    background: #fff; z-index: 61; transform: translateX(-105%);
+    transition: transform .25s ease; box-shadow: 14px 0 34px rgba(2,6,23,.35);
+    display: flex; flex-direction: column; overflow-y: auto;
+}
+.kuro-drawer.open { transform: translateX(0); }
+body.kuro-drawer-locked { overflow: hidden; }
+
+/* Stacked-card tables on small screens (audit log, grants, test emails…). */
+@media (max-width: 640px) {
+    .kuro-stack-table thead { display: none; }
+    .kuro-stack-table, .kuro-stack-table tbody, .kuro-stack-table tr, .kuro-stack-table td { display: block; width: 100%; }
+    .kuro-stack-table tr { border-bottom: 1px solid #f1f5f9; padding: .65rem .9rem; }
+    .kuro-stack-table td { border-bottom: none; padding: .15rem 0; }
+    .kuro-stack-table tr:last-child { border-bottom: none; }
+}
+
+@media (max-width: 767px) {
+    /* Admin sidebar becomes a full-height flush drawer on mobile. */
+    #adminSidebar {
+        top: 0 !important; left: 0 !important; height: 100dvh !important;
+        width: min(280px, 85vw) !important; max-width: 85vw !important;
+        border-radius: 0 18px 18px 0 !important;
+    }
+    #adminSidebar nav { overflow-y: auto; }
+}
