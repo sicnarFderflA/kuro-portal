@@ -152,7 +152,7 @@
         <div class="px-4 sm:px-6 lg:px-8 w-full">
             <div class="flex items-center gap-4 h-16">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button data-drawer-toggle class="md:hidden p-2 -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors shrink-0" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+                    <button data-drawer-toggle class="md:hidden p-2.5 -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors shrink-0" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
                     <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block shrink-0" onerror="this.style.display='none'">
                     <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
                     <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto shrink-0" onerror="this.style.display='none'">
@@ -171,7 +171,7 @@
                     <div id="userAvatar" class="w-9 h-9 rounded-full bg-xavier-navy flex items-center justify-center text-white font-semibold shadow-md">S</div>
                 </div>
 
-                <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
+                <button id="logoutBtn" aria-label="Log out" class="flex items-center gap-2 px-4 py-2 min-h-[40px] text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
                     <i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">Logout</span>
                 </button>
             </div>
@@ -197,7 +197,7 @@
         </div>
     </aside>
 
-    <main class="flex-1 p-6 sm:p-8 lg:p-10">
+    <main class="flex-1 p-4 sm:p-8 lg:p-10">
         <div class="max-w-7xl mx-auto" id="mainContent"></div>
     </main>
 
@@ -207,10 +207,10 @@
 
     <div id="globalModal" class="fixed inset-0 z-50 hidden">
         <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" id="modalBackdrop"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 max-h-[85vh] overflow-y-auto">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl w-[calc(100%-2rem)] max-w-md p-6 max-h-[85vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <span id="modalTitle" class="text-lg font-bold xavier-navy"></span>
-                <button class="close-modal" id="closeModalBtn">&times;</button>
+                <button class="close-modal p-2 min-w-[40px] min-h-[40px]" id="closeModalBtn" aria-label="Close">&times;</button>
             </div>
             <div id="modalBody"></div>
         </div>
@@ -324,7 +324,7 @@
     function showToast(msg) {
         const t = document.createElement('div');
         t.textContent = msg;
-        t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0B2B4F;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 12px 30px rgba(2,6,23,.35);z-index:3000;border-left:4px solid #FFD93D;font-family:Inter,sans-serif;';
+        t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0B2B4F;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 12px 30px rgba(2,6,23,.35);z-index:3000;border-left:4px solid #FFD93D;font-family:Inter,sans-serif;max-width:calc(100vw - 2rem);';
         document.body.appendChild(t);
         setTimeout(() => t.remove(), 3200);
     }
@@ -364,10 +364,10 @@
         </div>
         <p class="text-xs text-slate-500 mb-4">Each student award uses its own application form, which KURO is digitizing. The applications below are populated for testing.</p>
         <div class="overflow-x-auto rounded-xl border border-slate-100">
-        <table class="grants-table w-full text-left"><thead><tr class="bg-[#0B2B4F] text-white"><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Award</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Project Title</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Submitted</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Status</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-right">Action</th></tr></thead><tbody>`;
-        if (appsLoadError) html += `<tr><td colspan="5" class="px-4 py-6 text-center text-sm text-rose-600"><i class="fas fa-exclamation-circle mr-1.5"></i>${escapeHtml(appsLoadError)} <button id="retryAppsBtn" class="ml-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B2B4F] text-white text-xs font-semibold hover:bg-[#071E38] transition-colors"><i class="fas fa-redo-alt"></i> Retry</button></td></tr>`;
+        <table class="grants-table kuro-stack-table w-full text-left"><thead><tr class="bg-[#0B2B4F] text-white"><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Award</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Project Title</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Submitted</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide">Status</th><th class="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-right">Action</th></tr></thead><tbody>`;
+        if (appsLoadError) html += `<tr><td colspan="5" class="px-4 py-6 text-center text-sm text-rose-600"><i class="fas fa-exclamation-circle mr-1.5"></i>${escapeHtml(appsLoadError)} <button id="retryAppsBtn" class="ml-2 inline-flex items-center gap-1.5 px-3 py-2.5 min-h-[40px] rounded-lg bg-[#0B2B4F] text-white text-xs font-semibold hover:bg-[#071E38] transition-colors"><i class="fas fa-redo-alt"></i> Retry</button></td></tr>`;
         else if (mySubs.length === 0) html += `<tr><td colspan="5" class="px-4 py-6 text-center text-sm text-slate-500">No applications yet. Student award forms are being digitized by KURO — please check back later.</td></tr>`;
-        mySubs.forEach(sub => { const pill = sub.status === 'Approved' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : (sub.status === 'Returned' ? 'bg-rose-100 text-rose-700 border-rose-200' : 'bg-amber-100 text-amber-700 border-amber-200'); html += `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="px-4 py-3 text-sm font-semibold text-slate-800">${escapeHtml(sub.grantTitle)}</td><td class="px-4 py-3 text-sm text-slate-700">${escapeHtml(sub.projectTitle || sub.proposalTitle || '—')}</td><td class="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">${escapeHtml(sub.submittedDate || '')}</td><td class="px-4 py-3"><span class="status inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${pill}">${escapeHtml(sub.status || 'Under Review')}</span></td><td class="px-4 py-3 text-right"><button class="btn-sm view-sub inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B2B4F] text-white text-xs font-semibold hover:bg-[#071E38] transition-colors" data-id="${escapeHtml(sub.id)}"><i class="fas fa-eye"></i> View</button></td></tr>`; });
+        mySubs.forEach(sub => { const pill = sub.status === 'Approved' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : (sub.status === 'Returned' ? 'bg-rose-100 text-rose-700 border-rose-200' : 'bg-amber-100 text-amber-700 border-amber-200'); html += `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="px-4 py-3 text-sm font-semibold text-slate-800">${escapeHtml(sub.grantTitle)}</td><td class="px-4 py-3 text-sm text-slate-700">${escapeHtml(sub.projectTitle || sub.proposalTitle || '—')}</td><td class="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">${escapeHtml(sub.submittedDate || '')}</td><td class="px-4 py-3"><span class="status inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${pill}">${escapeHtml(sub.status || 'Under Review')}</span></td><td class="px-4 py-3 text-right"><button class="btn-sm view-sub inline-flex items-center gap-1.5 px-3 py-2.5 min-h-[40px] rounded-lg bg-[#0B2B4F] text-white text-xs font-semibold hover:bg-[#071E38] transition-colors" data-id="${escapeHtml(sub.id)}"><i class="fas fa-eye"></i> View</button></td></tr>`; });
         html += `</tbody></table></div><div class="mt-5 rounded-r-xl border-l-4 border-xavier-gold bg-amber-50 px-4 py-3 text-xs text-amber-800"><i class="fas fa-info-circle mr-1.5 text-xavier-gold-dark"></i> Each student award uses its own application form. Online forms are being prepared by KURO — watch this dashboard for announcements. The applications shown above are sample data for testing.</div></div>`;
         document.getElementById('mainContent').innerHTML = html;
         if (window.KURO_AVATAR) { const wa = document.getElementById('welcomeAvatar'); if (wa) window.KURO_AVATAR.apply(wa, window.currentUser); }

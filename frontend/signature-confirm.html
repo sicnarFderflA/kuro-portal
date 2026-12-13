@@ -285,6 +285,22 @@
 .google-login { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 14px; padding: 14px 16px; font-size: 13px; color: #92400E; }
 </style>
 <style>
+/* Mobile fixes (<=640px) */
+#googleButtonContainer iframe, #googleButtonContainer div { max-width: 100%; }
+.user-info, .application-details { min-width: 0; overflow-wrap: anywhere; }
+.user-info div, .application-details div, .application-details strong { min-width: 0; overflow-wrap: anywhere; }
+.signature-field > div { flex-wrap: wrap; }
+.signature-field:focus-visible { outline: 2px solid #C9A03D; outline-offset: 2px; }
+@media (max-width: 640px) {
+    .hdr-xu-logo, .hdr-divider { display: none !important; }
+    .hdr-title { font-size: 15px !important; }
+    .hdr-subtitle { display: none; }
+    body { padding: 1rem; }
+    .signature-card { padding: 1.25rem; }
+    .bg-seamless { background-attachment: auto; }
+}
+</style>
+<style>
 /* Styled listbox (shared) */
 .dd-wrap { position: relative; }
 .dd-native { position: absolute !important; top: 0; left: 0; width: 100% !important; height: 100% !important; opacity: 0; pointer-events: none; }
@@ -309,13 +325,13 @@
 <body class="bg-seamless" style="padding-top:84px;display:flex;flex-direction:column;align-items:center;">
 <header style="position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,0.96);border-bottom:3px solid #C9A03D;display:flex;align-items:center;justify-content:space-between;padding:0.55rem 1.25rem;">
     <div style="display:flex;align-items:center;gap:0.75rem;">
-        <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" style="height:36px;width:auto;" onerror="this.style.display='none'">
-        <div style="height:32px;width:1px;background:#e2e8f0;"></div>
+        <img class="hdr-xu-logo" src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" style="height:36px;width:auto;" onerror="this.style.display='none'">
+        <div class="hdr-divider" style="height:32px;width:1px;background:#e2e8f0;"></div>
         <img src="kuro_logo.png" alt="KURO" style="height:40px;width:auto;" onerror="this.style.display='none'">
-        <div style="height:32px;width:1px;background:#e2e8f0;"></div>
+        <div class="hdr-divider" style="height:32px;width:1px;background:#e2e8f0;"></div>
         <div>
-            <div style="font-family:Poppins,sans-serif;font-weight:700;color:#0B2B4F;font-size:18px;line-height:1.1;">KURO Portal</div>
-            <div style="font-size:10px;color:#64748b;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">Research Grants &amp; Awards</div>
+            <div class="hdr-title" style="font-family:Poppins,sans-serif;font-weight:700;color:#0B2B4F;font-size:18px;line-height:1.1;">KURO Portal</div>
+            <div class="hdr-subtitle" style="font-size:10px;color:#64748b;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">Research Grants &amp; Awards</div>
         </div>
     </div>
 </header>
@@ -324,7 +340,7 @@
         <i class="fas fa-signature"></i>
     </div>
     <h1>Digital Signature Request</h1>
-    <div id="statusMessage" style="min-height:34vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem"><div class="kuro-loading-track"><div class="kuro-loading-bar"></div></div><span class="kuro-loading-text">Loading signature request…</span></div>
+    <div id="statusMessage" style="min-height:min(34vh,260px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem"><div class="kuro-loading-track"><div class="kuro-loading-bar"></div></div><span class="kuro-loading-text">Loading signature request…</span></div>
     
     <div id="loginSection" style="display: none;">
         <div class="google-login">
@@ -338,8 +354,8 @@
         <div class="application-details" id="appDetails"></div>
         
         <h3>Your Signature</h3>
-        <div class="signature-field" id="signatureField">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="signature-field" id="signatureField" role="button" tabindex="0" aria-label="Sign digitally" aria-pressed="false">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;">
                 <span><i class="fas fa-pen"></i> Click to sign digitally</span>
                 <span class="status-badge pending" id="signatureStatus">Pending</span>
             </div>
@@ -430,6 +446,7 @@
             animation: slideIn 0.3s ease;
             box-shadow: 0 2px 10px rgba(0,0,0,0.2);
             font-family: 'Inter', sans-serif;
+            max-width: calc(100vw - 40px);
         `;
         errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
         document.body.appendChild(errorDiv);
@@ -539,16 +556,32 @@
                     ux_mode: "popup"
                 });
                 
-                google.accounts.id.renderButton(container, {
-                    theme: 'outline',
-                    size: 'large',
-                    width: '280px',
-                    text: 'signin_with',
-                    shape: 'pill',
-                    logo_alignment: 'center',
-                    locale: 'en'
+                function renderGoogleButton(w) {
+                    google.accounts.id.renderButton(container, {
+                        theme: 'outline',
+                        size: 'large',
+                        width: w,
+                        text: 'signin_with',
+                        shape: 'pill',
+                        logo_alignment: 'center',
+                        locale: 'en'
+                    });
+                }
+                let lastRenderedWidth = Math.min(280, container.clientWidth || 280);
+                renderGoogleButton(lastRenderedWidth);
+
+                let resizeTimer = null;
+                window.addEventListener('resize', function() {
+                    clearTimeout(resizeTimer);
+                    resizeTimer = setTimeout(function() {
+                        const w = Math.min(280, container.clientWidth || 280);
+                        if (Math.abs(w - lastRenderedWidth) > 8) {
+                            lastRenderedWidth = w;
+                            renderGoogleButton(w);
+                        }
+                    }, 150);
                 });
-                
+
                 google.accounts.id.prompt();
                 console.log('Google Sign-In initialized');
             } else {
@@ -627,19 +660,27 @@
         const signatureField = document.getElementById('signatureField');
         const confirmBtn = document.getElementById('confirmBtn');
         
-        signatureField.addEventListener('click', function() {
+        function toggleSignature() {
             if (!isSigned && !isProcessing) {
-                this.classList.add('signed');
+                signatureField.classList.add('signed');
+                signatureField.setAttribute('aria-pressed', 'true');
                 document.getElementById('signatureStatus').innerText = 'Signed';
                 document.getElementById('signatureStatus').className = 'status-badge signed';
                 isSigned = true;
                 confirmBtn.disabled = false;
-                
+
                 const icon = document.getElementById('signatureIcon');
                 icon.classList.add('loading');
                 setTimeout(() => {
                     icon.classList.remove('loading');
                 }, 500);
+            }
+        }
+        signatureField.addEventListener('click', toggleSignature);
+        signatureField.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleSignature();
             }
         });
         

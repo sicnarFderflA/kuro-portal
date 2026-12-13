@@ -69,10 +69,11 @@ html, body { overflow-x: clip; }
 .kuro-drawer {
     position: fixed; top: 0; left: 0; bottom: 0; width: 280px; max-width: 85vw;
     background: #fff; z-index: 61; transform: translateX(-105%);
-    transition: transform .25s ease; box-shadow: 14px 0 34px rgba(2,6,23,.35);
-    display: flex; flex-direction: column; overflow-y: auto;
+    transition: transform .25s ease, visibility 0s linear .25s; box-shadow: 14px 0 34px rgba(2,6,23,.35);
+    display: flex; flex-direction: column; overflow-y: auto; visibility: hidden;
+    overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom);
 }
-.kuro-drawer.open { transform: translateX(0); }
+.kuro-drawer.open { transform: translateX(0); visibility: visible; transition: transform .25s ease, visibility 0s; }
 body.kuro-drawer-locked { overflow: hidden; }
 
 /* Stacked-card tables on small screens (audit log, grants, test emails…). */
@@ -80,9 +81,13 @@ body.kuro-drawer-locked { overflow: hidden; }
     .kuro-stack-table thead { display: none; }
     .kuro-stack-table, .kuro-stack-table tbody, .kuro-stack-table tr, .kuro-stack-table td { display: block; width: 100%; }
     .kuro-stack-table tr { border-bottom: 1px solid #f1f5f9; padding: .65rem .9rem; }
-    .kuro-stack-table td { border-bottom: none; padding: .15rem 0; }
+    .kuro-stack-table td { border-bottom: none; padding: .15rem 0; white-space: normal; }
     .kuro-stack-table tr:last-child { border-bottom: none; }
+    /* 16px inputs stop iOS focus-zoom. */
+    input, select, textarea { font-size: 16px !important; }
 }
+
+button, a, [role="button"] { touch-action: manipulation; }
 
 @media (max-width: 767px) {
     /* Admin sidebar becomes a full-height flush drawer on mobile. */

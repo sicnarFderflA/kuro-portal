@@ -419,7 +419,7 @@
         /* ========== PAGINATION ========== */
         .pagination-controls { margin-top: 1.2rem; padding-top: 0.8rem; border-top: 1px solid var(--border-light); }
         .pagination { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
-        .page-btn { background: white; border: 1px solid var(--border-light); padding: 0.3rem 0.7rem; border-radius: 20px; cursor: pointer; font-size: 0.7rem; }
+        .page-btn { background: white; border: 1px solid var(--border-light); padding: 0.3rem 0.7rem; border-radius: 20px; cursor: pointer; font-size: 0.7rem; min-height: 40px; }
         .page-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
         .page-info { margin-left: 0.8rem; font-size: 0.7rem; color: #666; }
         
@@ -747,7 +747,7 @@
         .stage-icon.current { background: var(--warning); color: white; animation: pulse 2s infinite; }
         .stage-icon.pending { background: #e0e0e0; color: #999; }
         .stage-label { font-weight: 600; font-size: 0.7rem; margin-bottom: 0.2rem; }
-        .stage-status { font-size: 0.6rem; color: #666; }
+        .stage-status { font-size: 11px; color: #666; }
         
         /* ========== REVIEWER CARD ========== */
         .reviewer-card {
@@ -995,7 +995,7 @@
             top: 80px;
             right: 20px;
             min-width: 320px;
-            max-width: 400px;
+            max-width: min(400px, calc(100vw - 2.5rem));
             background: white;
             border-radius: 12px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.15);
@@ -1410,6 +1410,7 @@
             color: var(--primary);
             transition: all 0.2s ease;
             min-width: 40px;
+            min-height: 40px;
             text-align: center;
         }
 
@@ -1545,6 +1546,15 @@
 .swal2-input, .swal2-select, .swal2-textarea { background: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 10px !important; font-family: 'Inter', sans-serif !important; font-size: 14px !important; padding: 10px 12px !important; }
 .swal2-input:focus, .swal2-select:focus, .swal2-textarea:focus { border-color: #C9A03D !important; box-shadow: 0 0 0 3px rgba(201,160,61,.22) !important; background: #fff !important; }
 </style>
+<style>
+/* Mobile fixes (375px audit): endorsement grid, audit scroll, toast placement */
+.endorsement-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+@media (max-width: 640px) {
+    .endorsement-grid { grid-template-columns: 1fr; }
+    .audit-scroll-wrap { max-height: none !important; overflow-y: visible !important; }
+    .toast-notification { left: 12px; right: 12px; min-width: 0; }
+}
+</style>
 </head>
 <body class="bg-seamless min-h-screen flex flex-col">
 
@@ -1567,8 +1577,8 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <div class="flex items-center gap-2 hidden sm:flex">
-                        <div class="text-right">
+                    <div class="flex items-center gap-2">
+                        <div class="text-right hidden sm:block">
                             <p id="userShortName" class="text-sm font-semibold xavier-navy">Admin</p>
                             <p id="userFullEmail" class="text-xs text-slate-500 truncate max-w-[200px]">email@xu.edu.ph</p>
                         </div>
@@ -1577,26 +1587,26 @@
                         </div>
                     </div>
 
-                    <div class="relative hidden sm:block">
-                        <button id="notificationBell" aria-label="Notifications" class="relative p-2 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
+                    <div class="relative">
+                        <button id="notificationBell" aria-label="Notifications" class="relative p-2 min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
                             <i class="fas fa-bell text-lg"></i>
                             <span id="notificationBadge" class="absolute top-0 right-0 bg-rose-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center">0</span>
                         </button>
-                        <div id="notificationDropdown" class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-100 hidden z-50">
+                        <div id="notificationDropdown" class="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-slate-100 hidden z-50">
                             <div class="p-4 border-b border-slate-100 bg-slate-50">
                                 <div class="flex items-center justify-between mb-2">
                                     <h6 class="text-xs font-semibold xavier-navy uppercase tracking-wider"><i class="fas fa-bell" style="color:#A87D2A;margin-right:6px;"></i>Notifications</h6>
-                                    <button id="markAllReadBtn" class="text-xs text-slate-500 hover:text-xavier-navy">Mark all read</button>
+                                    <button id="markAllReadBtn" class="text-xs text-slate-500 hover:text-xavier-navy py-2 px-2 min-h-[40px] inline-flex items-center">Mark all read</button>
                                 </div>
                                 <div id="notificationList" class="max-h-64 overflow-y-auto space-y-2"></div>
                                 <div class="pt-3 border-t border-slate-100">
-                                    <a href="#" id="viewAllNotifications" class="text-xs text-xavier-gold hover:underline">View all</a>
+                                    <a href="#" id="viewAllNotifications" class="text-xs text-xavier-gold hover:underline py-2 px-2 min-h-[40px] inline-flex items-center">View all</a>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
+                    <button id="logoutBtn" class="hidden md:flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
                         <i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">Logout</span>
                     </button>
                 </div>
@@ -1626,11 +1636,15 @@
             <span class="w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center flex-shrink-0"><i class="fas fa-shield-alt text-sm"></i></span>
             Admin Settings
         </button>
+        <button type="button" class="js-sidebar-logout flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-rose-50 hover:text-rose-600 font-medium transition-colors" style="text-align:left;">
+            <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0"><i class="fas fa-sign-out-alt text-sm"></i></span>
+            Logout
+        </button>
     </nav>
 </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 p-6 sm:p-8 lg:p-10">
+        <main class="flex-1 p-4 sm:p-8 lg:p-10">
             <div class="max-w-7xl mx-auto" id="mainContent"></div>
         </main>
     </div>
@@ -1705,7 +1719,9 @@ function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>
 function showToast(message, type = 'success') {
     const toast = document.createElement('div');
     toast.className = `toast-notification ${type}`;
-    toast.innerHTML = `<div class="toast-content"><div class="toast-icon">${type === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-times-circle"></i>'}</div><div class="toast-message">${message}</div><button class="toast-close">&times;</button></div>`;
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.innerHTML = `<div class="toast-content"><div class="toast-icon">${type === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-times-circle"></i>'}</div><div class="toast-message">${message}</div><button class="toast-close" aria-label="Close notification">&times;</button></div>`;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 4000);
     toast.querySelector('.toast-close')?.addEventListener('click', () => toast.remove());
@@ -1887,7 +1903,7 @@ function kuroSelectHtml(id, options, selected) {
     return `<div class="relative" id="${id}Wrap">
         <button type="button" class="inline-flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700 hover:border-[#A87D2A] w-[280px] max-w-full min-w-0" id="${id}Btn"><span id="${id}Label" class="min-w-0 truncate">${escapeHtml(selLabel)}</span><i class="fas fa-chevron-down text-[10px] text-slate-400 shrink-0"></i></button>
         <div class="hidden kuro-floating-panel rounded-xl border border-slate-200 bg-white shadow-xl p-1.5" id="${id}Panel">
-            ${options.map(o => `<button type="button" class="flex items-center gap-2 w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 text-sm text-slate-700" data-value="${escapeHtml(o.value)}">${escapeHtml(o.label)}${o.value === selected ? '<span class="ml-auto text-[#A87D2A] font-bold">✓</span>' : ''}</button>`).join('')}
+            ${options.map(o => `<button type="button" class="flex items-center gap-2 w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 text-sm text-slate-700 break-all" data-value="${escapeHtml(o.value)}">${escapeHtml(o.label)}${o.value === selected ? '<span class="ml-auto text-[#A87D2A] font-bold">✓</span>' : ''}</button>`).join('')}
         </div>
     </div>`;
 }
@@ -1978,8 +1994,8 @@ function dirtyBarHtml() {
         <div id="dirtyBar" class="hidden sticky bottom-4 z-30 mt-2 rounded-xl bg-[#0B2B4F] text-white px-4 py-3 items-center gap-3 shadow-xl">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
             <span id="dirtyText" class="text-sm font-semibold flex-1">Unsaved changes</span>
-            <button id="dirtyDiscardBtn" class="px-3 py-1.5 rounded-lg border border-slate-500 text-slate-200 text-xs font-semibold hover:bg-white/10 transition-colors">Discard</button>
-            <button id="dirtySaveBtn" class="px-4 py-1.5 rounded-lg bg-[#C9A03D] text-[#0B2B4F] text-xs font-bold hover:bg-[#E6B800] transition-colors">Save Changes</button>
+            <button id="dirtyDiscardBtn" class="px-3 py-1.5 min-h-[40px] rounded-lg border border-slate-500 text-slate-200 text-xs font-semibold hover:bg-white/10 transition-colors">Discard</button>
+            <button id="dirtySaveBtn" class="px-4 py-1.5 min-h-[40px] rounded-lg bg-[#C9A03D] text-[#0B2B4F] text-xs font-bold hover:bg-[#E6B800] transition-colors">Save Changes</button>
         </div>`;
 }
 function showDirtyBar(count, summary) {
@@ -2518,7 +2534,7 @@ function renderCompactApplicationsList(filtered) {
         return;
     }
     
-    let html = '<div class="table-container"><table class="app-table"><thead><tr><th>Grant</th><th>Project Title</th><th>Applicant</th><th>Submitted</th><th>CV</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+    let html = '<div class="table-container"><table class="app-table kuro-stack-table"><thead><tr><th>Grant</th><th>Project Title</th><th>Applicant</th><th>Submitted</th><th>CV</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
     
     filtered.forEach(app => {
         const cvStatus = getCVStatusSummary(app);
@@ -2538,14 +2554,14 @@ function renderCompactApplicationsList(filtered) {
         
         html += `<tr>
             <td>${escapeHtml(app.grantTitle)}</td>
-            <td style="font-weight:500;">${escapeHtml(app.proposalTitle || 'N/A').substring(0, 50)}</td>
+            <td style="font-weight:500;"><span class="block truncate max-w-[220px] max-[640px]:max-w-none" title="${escapeHtml(app.proposalTitle || 'N/A').replace(/"/g, '&quot;')}">${escapeHtml(app.proposalTitle || 'N/A')}</span></td>
             <td>${escapeHtml(app.piName || app.userEmail?.split('@')[0] || 'N/A')}</td>
             <td>${app.submittedDate || 'N/A'}</td>
             <td>${cvIcon}</td>
             <td><span class="status-pill ${statusClass}">${statusText}</span></td>
             <td class="action-icons">
-                <button class="action-icon view-btn" data-id="${app.id}"><i class="fas fa-eye"></i></button>
-                <button class="action-icon delete-btn" data-id="${app.id}"><i class="fas fa-trash"></i></button>
+                <button class="action-icon view-btn p-2.5" data-id="${app.id}" aria-label="View application"><i class="fas fa-eye"></i></button>
+                <button class="action-icon delete-btn p-2.5" data-id="${app.id}" aria-label="Delete application"><i class="fas fa-trash"></i></button>
             </td>
         </tr>`;
     });
@@ -3195,14 +3211,14 @@ function renderForm2Content(app) {
                 </div>
             </div>
             
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="endorsement-grid">
                 <div class="signature-card">
                     <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
                         <i class="fas fa-user-tie" style="font-size: 1.5rem; color: var(--gold);"></i>
                         <h3 style="color: var(--primary); font-size: 1rem;">Department Chair</h3>
                     </div>
                     <p><strong>Name:</strong> ${escapeHtml(app.fromChair || 'N/A')}</p>
-                    <p><strong>Email:</strong> ${escapeHtml(app.chairEmail || 'N/A')}</p>
+                    <p><strong>Email:</strong> <span class="break-all">${escapeHtml(app.chairEmail || 'N/A')}</span></p>
                     <div style="margin-top: 0.75rem;">
                         <span class="signature-status ${chairSigned ? 'signed' : 'pending'}">
                             <i class="fas ${chairSigned ? 'fa-check-circle' : 'fa-clock'}"></i>
@@ -3217,7 +3233,7 @@ function renderForm2Content(app) {
                         <h3 style="color: var(--primary); font-size: 1rem;">Dean</h3>
                     </div>
                     <p><strong>Name:</strong> ${escapeHtml(app.deanName || 'N/A')}</p>
-                    <p><strong>Email:</strong> ${escapeHtml(app.deanEmail || 'N/A')}</p>
+                    <p><strong>Email:</strong> <span class="break-all">${escapeHtml(app.deanEmail || 'N/A')}</span></p>
                     <div style="margin-top: 0.75rem;">
                         <span class="signature-status ${deanSigned ? 'signed' : 'pending'}">
                             <i class="fas ${deanSigned ? 'fa-check-circle' : 'fa-clock'}"></i>
@@ -3455,7 +3471,7 @@ function renderExternalReviewersContent(app) {
                         <label style="display: block; font-size: 0.7rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">
                             <i class="fas fa-envelope"></i> Email Address *
                         </label>
-                        <input type="email" id="newReviewerEmail" placeholder="reviewer@xu.edu.ph" autocomplete="off" autofill="off" style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.8rem;">
+                        <input type="email" id="newReviewerEmail" inputmode="email" spellcheck="false" placeholder="reviewer@xu.edu.ph" autocomplete="off" autofill="off" style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.8rem;">
                     </div>
                     <div style="flex: 1; min-width: 200px;">
                         <label style="display: block; font-size: 0.7rem; font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">
@@ -3509,7 +3525,7 @@ function renderExternalReviewersContent(app) {
                                     <i class="fas fa-eye"></i> View Review
                                 </button>
                             ` : ''}
-                            <button class="btn-danger remove-reviewer-btn" data-reviewer-email="${escapeHtml(reviewer.email)}" style="padding: 0.3rem 0.8rem; border-radius: 20px;">
+                            <button class="btn-danger remove-reviewer-btn min-h-[40px]" data-reviewer-email="${escapeHtml(reviewer.email)}" style="padding: 0.3rem 0.8rem; border-radius: 20px;">
                                 <i class="fas fa-trash"></i> Remove
                             </button>
                         </div>
@@ -3842,17 +3858,17 @@ function openPDFViewer(fileName, base64Data) {
         const modalHtml = `
             <div id="pdfViewerModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 100000; visibility: visible; opacity: 1; transition: all 0.3s ease;">
                 <div style="background: white; border-radius: 24px; width: 1000px; max-width: 90vw; height: 85vh; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4); transform: scale(1); opacity: 1; transition: all 0.3s ease;">
-                    <div style="background: linear-gradient(135deg, #0B2B4F 0%, #1e2b57 100%); padding: 1rem 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #C9A03D;">
-                        <h3 style="font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
-                            <i class="fas fa-file-pdf" style="color: #C9A03D;"></i>
-                            ${escapeHtml(fileName || 'Curriculum Vitae Preview')}
+                    <div style="background: linear-gradient(135deg, #0B2B4F 0%, #1e2b57 100%); padding: 1rem 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 2px solid #C9A03D;">
+                        <h3 class="flex-1 min-w-0" style="font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+                            <i class="fas fa-file-pdf shrink-0" style="color: #C9A03D;"></i>
+                            <span class="flex-1 min-w-0 truncate">${escapeHtml(fileName || 'Curriculum Vitae Preview')}</span>
                         </h3>
-                        <div style="display: flex; align-items: center; gap: 1rem;">
-                            <div style="font-size: 0.65rem; opacity: 0.7;">
+                        <div class="shrink-0" style="display: flex; align-items: center; gap: 1rem;">
+                            <div class="hidden sm:inline" style="font-size: 0.65rem; opacity: 0.7;">
                                 <i class="fas fa-expand"></i>
                                 <span>1000px × 85vh</span>
                             </div>
-                            <button id="closePdfModalBtn" style="background: rgba(255,255,255,0.1); border: none; color: white; font-size: 1rem; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;">
+                            <button id="closePdfModalBtn" class="shrink-0 min-h-[40px] min-w-[40px]" aria-label="Close PDF viewer" title="Close PDF viewer" style="background: rgba(255,255,255,0.1); border: none; color: white; font-size: 1rem; cursor: pointer; width: 40px; height: 40px; min-width: 40px; min-height: 40px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
@@ -4498,14 +4514,14 @@ let stagedReviewerAdds = [];
 const stagedReviewerRemoves = new Set();
 
 function reviewerRowHtml(r) {
-    const pendingChip = r._pending ? ' <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">Pending</span>' : '';
+    const pendingChip = r._pending ? ' <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">Pending</span>' : '';
     const btn = r._pending
-        ? `<button class="remove-reviewer-pool-btn px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors" data-email="${escapeHtml(r.email)}"><i class="fas fa-trash mr-1"></i>Discard</button>`
-        : `<button class="remove-reviewer-pool-btn px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors" data-email="${escapeHtml(r.email)}"><i class="fas fa-trash mr-1"></i>Remove</button>`;
+        ? `<button class="remove-reviewer-pool-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors" data-email="${escapeHtml(r.email)}"><i class="fas fa-trash mr-1"></i>Discard</button>`
+        : `<button class="remove-reviewer-pool-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors" data-email="${escapeHtml(r.email)}"><i class="fas fa-trash mr-1"></i>Remove</button>`;
     return `
         <tr class="border-b border-slate-100 hover:bg-slate-50 ${r._pending ? 'bg-amber-50/60' : ''}">
-            <td class="px-4 py-3 text-sm text-slate-800"><span class="inline-flex flex-wrap items-center gap-1.5"><span>${escapeHtml(r.email)}</span>${pendingChip}</span></td>
-            <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(r.name || '-')}${r.department ? `<div class="text-[11px] text-slate-400">${escapeHtml(r.department)}</div>` : ''}${(r.expertise && r.expertise.length) ? `<div class="mt-1">${r.expertise.map(x => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 border border-slate-200 text-slate-600 mr-1 whitespace-nowrap">${escapeHtml(x)}</span>`).join('')}</div>` : ''}</td>
+            <td class="px-4 py-3 text-sm text-slate-800 break-all"><span class="inline-flex flex-wrap items-center gap-1.5"><span class="break-all">${escapeHtml(r.email)}</span>${pendingChip}</span></td>
+            <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(r.name || '-')}${r.department ? `<div class="text-[11px] text-slate-400">${escapeHtml(r.department)}</div>` : ''}${(r.expertise && r.expertise.length) ? `<div class="mt-1">${r.expertise.map(x => `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 border border-slate-200 text-slate-600 mr-1 whitespace-nowrap">${escapeHtml(x)}</span>`).join('')}</div>` : ''}</td>
             <td class="px-4 py-3 text-right">${btn}</td>
         </tr>`;
 }
@@ -4513,9 +4529,9 @@ function reviewerRowHtml(r) {
 function removedReviewerRowHtml(r) {
     return `
         <tr class="border-b border-slate-100 bg-rose-50/60">
-            <td class="px-4 py-3 text-sm text-rose-600 line-through"><span class="inline-flex flex-wrap items-center gap-1.5"><span>${escapeHtml(r.email)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap shrink-0">Will be removed</span></span></td>
+            <td class="px-4 py-3 text-sm text-rose-600 line-through break-all"><span class="inline-flex flex-wrap items-center gap-1.5"><span class="break-all">${escapeHtml(r.email)}</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap shrink-0">Will be removed</span></span></td>
             <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(r.name || '-')}</td>
-            <td class="px-4 py-3 text-right"><button class="undo-reviewer-remove-btn px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors" data-email="${escapeHtml(r.email)}">Undo</button></td>
+            <td class="px-4 py-3 text-right"><button class="undo-reviewer-remove-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors" data-email="${escapeHtml(r.email)}">Undo</button></td>
         </tr>`;
 }
 
@@ -4562,14 +4578,14 @@ async function renderReviewersPage() {
         <h2 class="text-lg font-bold text-[#0B2B4F] flex items-center gap-2 mb-1" style="font-family:Poppins,sans-serif"><i class="fas fa-users text-[#A87D2A]"></i> External Reviewers Pool</h2>
         <p class="text-xs text-slate-500 mb-5">Manage the pool of external reviewers available for assignment to applications. Changes stage locally and apply on Save Changes (a restore point is taken first).</p>
         <div class="flex flex-wrap gap-2 mb-5">
-            <input type="email" id="newReviewerEmail" placeholder="reviewer@xu.edu.ph" autocomplete="off" class="flex-1 min-w-[200px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
+            <input type="email" id="newReviewerEmail" inputmode="email" spellcheck="false" placeholder="reviewer@xu.edu.ph" autocomplete="off" class="flex-1 min-w-[200px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
             <input type="text" id="newReviewerName" placeholder="Full Name (optional)" autocomplete="off" class="flex-1 min-w-[180px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
             <input type="text" id="newReviewerDept" placeholder="Department (optional)" autocomplete="off" class="w-44 px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
             <input type="text" id="newReviewerExpertise" placeholder="Expertise, comma-separated (optional)" autocomplete="off" class="flex-1 min-w-[200px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
             <button id="addReviewerBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors"><i class="fas fa-plus"></i> Stage add</button>
         </div>
         <div class="overflow-x-auto rounded-xl border border-slate-100">
-            <table class="w-full text-left">
+            <table class="w-full text-left kuro-stack-table">
                 <thead><tr class="bg-slate-50 border-b border-slate-100"><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Email</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Name</th><th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide text-right">Actions</th></tr></thead>
                 <tbody id="reviewersTableBody"></tbody>
             </table>
@@ -4675,18 +4691,18 @@ function grantRowHtml(g) {
     const statusChip = active
         ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border bg-emerald-100 text-emerald-700 border-emerald-200">Active</span>'
         : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border bg-rose-100 text-rose-700 border-rose-200">Inactive</span>';
-    const pendingChip = g._pending ? ' <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">Pending</span>' : '';
-    const removingChip = g._removing ? ' <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap shrink-0">Will be deactivated</span>' : '';
-    let actions = `<button class="edit-grant-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors" data-code="${escapeHtml(g.grantCode)}"><i class="fas fa-pen mr-1"></i>Edit</button>`;
+    const pendingChip = g._pending ? ' <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">Pending</span>' : '';
+    const removingChip = g._removing ? ' <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap shrink-0">Will be deactivated</span>' : '';
+    let actions = `<button class="edit-grant-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors" data-code="${escapeHtml(g.grantCode)}"><i class="fas fa-pen mr-1"></i>Edit</button>`;
     if (!g._removing) {
-        actions += `<button class="toggle-grant-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors ml-1" data-code="${escapeHtml(g.grantCode)}">${active ? 'Deactivate' : 'Activate'}</button>`;
+        actions += `<button class="toggle-grant-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors" data-code="${escapeHtml(g.grantCode)}">${active ? 'Deactivate' : 'Activate'}</button>`;
     }
     if (g._isNew) {
-        actions += `<button class="drop-grant-btn px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors ml-1" data-temp="${escapeHtml(g._tempId)}">Discard</button>`;
+        actions += `<button class="drop-grant-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors" data-temp="${escapeHtml(g._tempId)}">Discard</button>`;
     } else if (g._pending) {
-        actions += `<button class="undo-grant-btn px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors ml-1" data-code="${escapeHtml(g.grantCode)}">Undo</button>`;
+        actions += `<button class="undo-grant-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors" data-code="${escapeHtml(g.grantCode)}">Undo</button>`;
     } else {
-        actions += `<button class="delete-grant-btn px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors ml-1" data-code="${escapeHtml(g.grantCode)}">Delete</button>`;
+        actions += `<button class="delete-grant-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors" data-code="${escapeHtml(g.grantCode)}">Delete</button>`;
     }
     return `
         <tr class="border-b border-slate-100 hover:bg-slate-50 ${g._removing ? 'bg-rose-50/60' : (g._pending ? 'bg-amber-50/60' : '')} ${!active && !g._removing ? 'opacity-60' : ''}">
@@ -4695,7 +4711,7 @@ function grantRowHtml(g) {
             <td class="px-4 py-3">${grantCatChip(g.category)}</td>
             <td class="px-4 py-3 text-sm text-slate-600">${escapeHtml(g.amountRange || '-')}${g.budgetCap ? `<div class="text-[11px] text-slate-400">Allocation: Php ${Number(g.budgetCap).toLocaleString('en-PH')}</div>` : ''}</td>
             <td class="px-4 py-3">${statusChip}</td>
-            <td class="px-4 py-3 text-right whitespace-nowrap">${actions}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap"><div class="flex flex-wrap gap-1 justify-end">${actions}</div></td>
         </tr>`;
 }
 
@@ -4966,7 +4982,7 @@ async function renderAdminSettingsPage() {
     const td = 'px-4 py-3 text-sm';
     const inp = 'flex-1 min-w-[180px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]';
     const addBtn = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors';
-    const delBtn = cls => `px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors ${cls || ''}`;
+    const delBtn = cls => `px-3 py-1.5 min-h-[40px] rounded-lg bg-rose-50 text-rose-600 border border-rose-100 text-xs font-semibold hover:bg-rose-100 transition-colors ${cls || ''}`;
     const card = (icon, title, inner) => `
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 mb-6">
             <h2 class="text-base font-bold text-[#0B2B4F] flex items-center gap-2 mb-4" style="font-family:Poppins,sans-serif"><i class="fas ${icon} text-[#A87D2A]"></i> ${title}</h2>
@@ -4978,8 +4994,8 @@ async function renderAdminSettingsPage() {
             <tbody${tbodyId ? ` id="${tbodyId}"` : ''}>${bodyHtml || `<tr><td colspan="${colspan}" class="px-4 py-8 text-center text-sm text-slate-400">Nothing here yet.</td></tr>`}</tbody></table>
         </div>`;
 
-    const pendingChip = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">Pending</span>';
-    const removingChip = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap shrink-0">Will be removed</span>';
+    const pendingChip = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">Pending</span>';
+    const removingChip = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200 whitespace-nowrap shrink-0">Will be removed</span>';
     const chipWrap = inner => `<span class="inline-flex flex-wrap items-center gap-1.5">${inner}</span>`;
     const adminRowsHtml = () => {
         const rows = [];
@@ -4991,7 +5007,7 @@ async function renderAdminSettingsPage() {
             rows.push(`<tr class="border-b border-slate-100 bg-amber-50/60"><td class="${td} text-slate-800">${chipWrap(`<span>${escapeHtml(e)}</span>${pendingChip}`)}</td><td class="${td} text-right"><button class="remove-admin-btn ${delBtn()}" data-email="${escapeHtml(e)}">Discard</button></td></tr>`);
         });
         stagedAdminRemoves.forEach(e => {
-            rows.push(`<tr class="border-b border-slate-100 bg-rose-50/60"><td class="${td} text-rose-600 line-through">${chipWrap(`<span>${escapeHtml(e)}</span>${removingChip}`)}</td><td class="${td} text-right"><button class="undo-admin-remove-btn px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors" data-email="${escapeHtml(e)}">Undo</button></td></tr>`);
+            rows.push(`<tr class="border-b border-slate-100 bg-rose-50/60"><td class="${td} text-rose-600 line-through">${chipWrap(`<span>${escapeHtml(e)}</span>${removingChip}`)}</td><td class="${td} text-right"><button class="undo-admin-remove-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors" data-email="${escapeHtml(e)}">Undo</button></td></tr>`);
         });
         return rows.length ? rows.join('') : `<tr><td colspan="2" class="px-4 py-6 text-center text-sm text-slate-400">No KURO Admins yet.</td></tr>`;
     };
@@ -5001,11 +5017,11 @@ async function renderAdminSettingsPage() {
             const roles = (t.roles && t.roles.length) ? t.roles : [t.role];
             const chips = roles.map(r => `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 border border-slate-200 text-slate-700 mr-1">${roleNames[r] || escapeHtml(r)}</span>`).join('');
             if (removed) {
-                return `<tr class="border-b border-slate-100 bg-rose-50/60"><td class="${td} text-rose-600 line-through">${chipWrap(`<span>${escapeHtml(t.email)}</span>${removingChip}`)}</td><td class="${td}">${chips}</td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right"><button class="undo-test-remove-btn px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors" data-id="${t._id}">Undo</button></td></tr>`;
+                return `<tr class="border-b border-slate-100 bg-rose-50/60"><td class="${td} text-rose-600 line-through">${chipWrap(`<span>${escapeHtml(t.email)}</span>${removingChip}`)}</td><td class="${td}">${chips}</td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right"><button class="undo-test-remove-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors" data-id="${t._id}">Undo</button></td></tr>`;
             }
             const isEditedServerRow = t._pending && !!t._id;
-            const undoEditBtn = isEditedServerRow ? `<button class="undo-test-edit-btn px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors mr-1" data-id="${t._id}">Undo</button>` : '';
-            return `<tr class="border-b border-slate-100 hover:bg-slate-50 ${t._pending ? 'bg-amber-50/60' : ''}"><td class="${td} text-slate-800">${chipWrap(`<span>${escapeHtml(t.email)}</span>${t._pending ? pendingChip : ''}`)}</td><td class="${td}">${chips}</td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right whitespace-nowrap">${undoEditBtn}<button class="edit-test-email-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors mr-1" data-id="${t._id || t.id}"><i class="fas fa-pen mr-1"></i>Edit</button><button class="remove-test-email-btn ${delBtn()}" data-id="${t._id || t.id}" data-email="${escapeHtml(t.email)}">Remove</button></td></tr>`;
+            const undoEditBtn = isEditedServerRow ? `<button class="undo-test-edit-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors mr-1" data-id="${t._id}">Undo</button>` : '';
+            return `<tr class="border-b border-slate-100 hover:bg-slate-50 ${t._pending ? 'bg-amber-50/60' : ''}"><td class="${td} text-slate-800">${chipWrap(`<span>${escapeHtml(t.email)}</span>${t._pending ? pendingChip : ''}`)}</td><td class="${td}">${chips}</td><td class="${td} text-slate-600">${escapeHtml(t.name || '-')}</td><td class="${td} text-right whitespace-nowrap">${undoEditBtn}<button class="edit-test-email-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors mr-1" data-id="${t._id || t.id}"><i class="fas fa-pen mr-1"></i>Edit</button><button class="remove-test-email-btn ${delBtn()}" data-id="${t._id || t.id}" data-email="${escapeHtml(t.email)}">Remove</button></td></tr>`;
         };
         effectiveTests().forEach(t => rows.push(testRow(t, false)));
         stagedTestRemoves.forEach(id => {
@@ -5077,21 +5093,21 @@ async function renderAdminSettingsPage() {
         return `
         <tr class="border-b border-slate-100 hover:bg-slate-50">
             <td class="${td}"><strong class="text-slate-800">${label}</strong><br><small class="text-slate-400">${sub}</small></td>
-            <td class="${td}"><div class="flex items-center gap-2 flex-wrap">${kuroSelectHtml('checker_' + role, opts, cur)}<span id="checkerDirty_${role}" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0 ${dirty ? '' : 'hidden'}">Pending</span><button type="button" id="checkerUndo_${role}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold hover:bg-amber-100 transition-colors whitespace-nowrap shrink-0 ${dirty ? '' : 'hidden'}">Undo</button></div></td>
+            <td class="${td}"><div class="flex items-center gap-2 flex-wrap">${kuroSelectHtml('checker_' + role, opts, cur)}<span id="checkerDirty_${role}" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0 ${dirty ? '' : 'hidden'}">Pending</span><button type="button" id="checkerUndo_${role}" class="px-2.5 py-1 min-h-[40px] rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold hover:bg-amber-100 transition-colors whitespace-nowrap shrink-0 ${dirty ? '' : 'hidden'}">Undo</button></div></td>
         </tr>`;
     };
     // Audit log is loaded separately (paginated) by loadAudit() below.
 
     mainEl.innerHTML =
         card('fa-user-shield', 'KURO Admin Accounts', `
-            <div class="flex flex-wrap gap-2 mb-4"><input type="email" id="newAdminEmail" placeholder="email@xu.edu.ph" autocomplete="off" class="${inp}"><button id="addAdminBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button></div>
+            <div class="flex flex-wrap gap-2 mb-4"><input type="email" id="newAdminEmail" inputmode="email" spellcheck="false" placeholder="email@xu.edu.ph" autocomplete="off" class="${inp}"><button id="addAdminBtn" class="${addBtn}"><i class="fas fa-plus"></i> Add</button></div>
             ${tableWrap(`<th class="${th}">Email</th><th class="${th} text-right">Actions</th>`, adminRows, 2, 'adminRowsBody')}`)
         + card('fa-check-double', 'Checker Roles', `
             ${tableWrap(`<th class="${th}">Stage</th><th class="${th}">Assigned KURO Admin</th>`,
                 checkerRow('check1', 'Check 1', 'Eligibility Review') + checkerRow('check2', 'Check 2', 'Secondary Review') + checkerRow('check3', 'Check 3', 'Final Review'), 2)}`)
         + card('fa-vial', 'Test Email Accounts', `
             <div class="flex flex-wrap gap-2 mb-4">
-                <input type="email" id="newTestEmail" placeholder="test@example.com" autocomplete="off" class="${inp}">
+                <input type="email" id="newTestEmail" inputmode="email" spellcheck="false" placeholder="test@example.com" autocomplete="off" class="${inp}">
                 ${roleDropdownHtml('test', ['student'])}
                 <input type="text" id="newTestName" placeholder="Name (optional)" autocomplete="off" class="flex-1 min-w-[150px] px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]">
                 <button id="addTestEmailBtn" class="${addBtn}"><i class="fas fa-plus"></i> Stage add</button>
@@ -5101,7 +5117,7 @@ async function renderAdminSettingsPage() {
         + card('fa-history', 'Restore Points', `
             <div class="flex flex-wrap items-center gap-3 mb-4">
                 <p class="text-xs text-slate-500 flex-1 min-w-[220px]">A full snapshot is saved automatically before every change. Restoring rolls KURO Admins, Test Emails, Checker Roles, Grants, and the Reviewer Pool back to that point.</p>
-                <button id="createRestorePointBtn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"><i class="fas fa-plus"></i> Create restore point</button>
+                <button id="createRestorePointBtn" class="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"><i class="fas fa-plus"></i> Create restore point</button>
             </div>
             <div id="restorePointsList"><p class="text-sm text-slate-400 py-4 text-center">Loading restore points…</p></div>`)
         + card('fa-clipboard-list', 'Audit Log', `
@@ -5111,7 +5127,7 @@ async function renderAdminSettingsPage() {
                 <button id="auditSearchBtn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-sm font-medium shadow-sm transition-colors"><i class="fas fa-search"></i> Search</button>
                 <span id="auditCount" class="text-xs text-slate-400 self-center"></span>
             </div>
-            <div class="overflow-x-auto rounded-xl border border-slate-100 max-h-[28rem] overflow-y-auto">
+            <div class="audit-scroll-wrap overflow-x-auto rounded-xl border border-slate-100 max-h-[28rem] overflow-y-auto">
                 <table class="w-full text-left kuro-stack-table">
                     <thead class="sticky top-0 z-10 bg-slate-50"><tr>
                         <th class="px-4 py-3 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Action</th>
@@ -5122,7 +5138,7 @@ async function renderAdminSettingsPage() {
                     <tbody id="auditLogBody"></tbody>
                 </table>
             </div>
-            <button id="auditLoadMoreBtn" class="hidden mt-4 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">Load more</button>`)
+            <button id="auditLoadMoreBtn" class="hidden mt-4 px-4 py-2 min-h-[40px] rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">Load more</button>`)
         + dirtyBarHtml();
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5161,11 +5177,11 @@ async function renderAdminSettingsPage() {
         if (log.before && log.after) {
             const keys = [...new Set([...Object.keys(log.before), ...Object.keys(log.after)])];
             detail = keys.filter(k => JSON.stringify(log.before[k]) !== JSON.stringify(log.after[k]))
-                .map(k => `<div class="flex flex-wrap gap-x-2 text-[11px]"><span class="font-semibold text-slate-500 w-24 shrink-0">${escapeHtml(k)}</span><span class="text-rose-600 line-through">${escapeHtml(formatAuditVal(log.before[k]))}</span><span class="text-slate-400">→</span><span class="text-emerald-700 font-medium">${escapeHtml(formatAuditVal(log.after[k]))}</span></div>`).join('');
+                .map(k => `<div class="flex flex-wrap gap-x-2 text-[11px]"><span class="font-semibold text-slate-500 w-24 shrink-0">${escapeHtml(k)}</span><span class="text-rose-600 line-through break-all">${escapeHtml(formatAuditVal(log.before[k]))}</span><span class="text-slate-400">→</span><span class="text-emerald-700 font-medium break-all">${escapeHtml(formatAuditVal(log.after[k]))}</span></div>`).join('');
             if (!detail) detail = '<div class="text-[11px] text-slate-400">No field changes</div>';
         } else if (log.changes) {
             const entries = Object.entries(log.changes).filter(([k]) => k !== 'diff');
-            detail = entries.map(([k, v]) => `<div class="flex flex-wrap gap-x-2 text-[11px]"><span class="font-semibold text-slate-500 w-24 shrink-0">${escapeHtml(k)}</span><span class="text-slate-700">${escapeHtml(formatAuditVal(v))}</span></div>`).join('');
+            detail = entries.map(([k, v]) => `<div class="flex flex-wrap gap-x-2 text-[11px]"><span class="font-semibold text-slate-500 w-24 shrink-0">${escapeHtml(k)}</span><span class="text-slate-700 break-all">${escapeHtml(formatAuditVal(v))}</span></div>`).join('');
             if (log.changes.diff) detail += `<div class="text-[11px] text-slate-500 mt-1">${escapeHtml(formatAuditVal(log.changes.diff))}</div>`;
         }
         return `<tr class="border-b border-slate-100 hover:bg-slate-50 align-top">
@@ -5217,7 +5233,7 @@ async function renderAdminSettingsPage() {
                 <div class="text-sm font-semibold text-slate-800">${escapeHtml(p.label)}</div>
                 <div class="text-[11px] text-slate-400">${escapeHtml(p.performedBy)} · ${new Date(p.createdAt).toLocaleString()}${p.summary ? ` · ${p.summary.admins} admins · ${p.summary.testEmails} test emails · ${p.summary.grants} grants · ${p.summary.reviewers} reviewers` : ''}</div>
             </div>
-            <button class="restore-point-btn px-3 py-1.5 rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-xs font-semibold transition-colors" data-id="${p._id}">Restore</button>
+            <button class="restore-point-btn px-3 py-1.5 min-h-[40px] rounded-lg bg-[#0B2B4F] hover:bg-[#071E38] text-white text-xs font-semibold transition-colors" data-id="${p._id}">Restore</button>
         </div>`;
     const loadRestorePoints = async () => {
         const el = document.getElementById('restorePointsList');
@@ -5339,7 +5355,7 @@ async function renderAdminSettingsPage() {
             width: '560px',
             html: `
             <div style="text-align:left;display:flex;flex-direction:column;gap:10px;">
-                <div><label style="${lbl}">Email address</label><input id="et-email" class="${inputCls}" value="${escapeHtml(t.email || '')}"></div>
+                <div><label style="${lbl}">Email address</label><input type="email" id="et-email" inputmode="email" spellcheck="false" autocomplete="off" class="${inputCls}" value="${escapeHtml(t.email || '')}"></div>
                 <div><label style="${lbl}">Name</label><input id="et-name" class="${inputCls}" value="${escapeHtml(t.name || '')}"></div>
                 <div><label style="${lbl}">Roles (sign-in portals)</label>${roleDropdownHtml('editTest', currentRoles)}</div>
                 <div><label style="${lbl}">Description</label><textarea id="et-description" rows="2" class="${inputCls}">${escapeHtml(t.description || '')}</textarea></div>
@@ -5496,6 +5512,7 @@ initNotificationSystem();
 loadCheckerRoles();
 renderDashboard();
 document.getElementById('logoutBtn').onclick = () => { sessionStorage.clear(); window.location.href = "login.html"; };
+document.querySelector('.js-sidebar-logout')?.addEventListener('click', () => { sessionStorage.clear(); window.location.href = "login.html"; });
 </script>
 <button id="scrollTopBtn" aria-label="Back to top" title="Back to top" style="position:fixed;right:20px;bottom:20px;z-index:1200;width:42px;height:42px;border-radius:9999px;border:none;background:#FFD93D;color:#0B2B4F;box-shadow:0 8px 20px rgba(0,0,0,0.25);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:16px;"><i class="fas fa-arrow-up"></i></button>
 <script>(function(){

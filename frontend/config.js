@@ -62,12 +62,17 @@
             var drawer = document.querySelector('[data-drawer]');
             var backdrop = document.querySelector('[data-drawer-backdrop]');
             if (!toggle || !drawer) return;
+            if (!drawer.id) drawer.id = 'kuro-drawer';
+            toggle.setAttribute('aria-controls', drawer.id);
             var setOpen = function (open) {
                 drawer.classList.toggle('open', open);
+                if ('inert' in drawer) drawer.inert = !open;
+                drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
                 if (backdrop) backdrop.classList.toggle('open', open);
                 document.body.classList.toggle('kuro-drawer-locked', open);
                 toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
             };
+            setOpen(false);
             toggle.addEventListener('click', function (e) {
                 e.stopPropagation();
                 setOpen(!drawer.classList.contains('open'));

@@ -582,7 +582,8 @@
         .card-action-btn {
             background: #f0f2f5;
             border: none;
-            padding: 0.35rem 0.9rem;
+            padding: 0.5rem 0.9rem;
+            min-height: 40px;
             border-radius: 30px;
             font-size: 0.7rem;
             cursor: pointer;
@@ -892,8 +893,8 @@
             color: white;
             border: none;
             border-radius: 50%;
-            width: 24px;
-            height: 24px;
+            min-width: 40px;
+            min-height: 40px;
             cursor: pointer;
             font-size: 0.7rem;
         }
@@ -932,7 +933,7 @@
             top: 80px;
             right: 20px;
             min-width: 320px;
-            max-width: 400px;
+            max-width: min(400px, calc(100vw - 24px));
             background: white;
             border-radius: 12px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.15);
@@ -1021,6 +1022,7 @@
             color: var(--xavier-primary);
             transition: all 0.2s ease;
             min-width: 40px;
+            min-height: 40px;
             text-align: center;
         }
 
@@ -1098,7 +1100,7 @@
 .swal2-popup .budget-summary-grand { font-family: 'Poppins', sans-serif; font-weight: 700; }
 .swal2-popup .member-row, .swal2-popup .reference-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
 .swal2-popup .member-row input, .swal2-popup .reference-row input { min-width: 0; }
-.swal2-popup .remove-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 10px; flex-shrink: 0; }
+.swal2-popup .remove-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 10px; flex-shrink: 0; }
 .swal2-popup .activity-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
 .swal2-popup .activity-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .swal2-popup .activity-title { font-family: 'Poppins', sans-serif; font-weight: 700; color: #0B2B4F; font-size: 14px; }
@@ -1115,7 +1117,7 @@
 .dd-menu.flip-up { top: auto; bottom: calc(100% + 6px); }
 .dd-menu.align-right { left: auto; right: 0; }
 .dd-list { list-style: none; margin: 0; padding: 6px; background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 14px 34px rgba(11,43,79,.16); max-height: min(340px, 60vh); overflow-y: auto; }
-.dd-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 9px; font-size: 14px; color: #334155; cursor: pointer; white-space: nowrap; }
+.dd-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 9px; font-size: 14px; color: #334155; cursor: pointer; white-space: normal; overflow-wrap: break-word; text-align: left; }
 .dd-item:hover { background: #F1F5F9; }
 .dd-item.selected { background: #0B2B4F; color: #fff; font-weight: 600; }
 .dd-item .dd-check { opacity: 0; font-size: 12px; flex-shrink: 0; }
@@ -1131,11 +1133,11 @@
 .dp-menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
 .dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .dp-title { font-family: 'Poppins', sans-serif; font-weight: 700; color: #0B2B4F; font-size: 14px; }
-.dp-nav { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E2E8F0; background: #F8FAFC; color: #0B2B4F; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.dp-nav { width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 9px; border: 1px solid #E2E8F0; background: #F8FAFC; color: #0B2B4F; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; }
 .dp-nav:hover { background: #FFFBEB; border-color: #C9A03D; }
 .dp-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #94A3B8; text-transform: uppercase; margin-bottom: 6px; }
 .dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-.dp-day { aspect-ratio: 1; border: none; background: transparent; border-radius: 9px; font-size: 13px; font-family: 'Inter', sans-serif; color: #334155; cursor: pointer; padding: 0; }
+.dp-day { aspect-ratio: 1; min-height: 40px; border: none; background: transparent; border-radius: 9px; font-size: 13px; font-family: 'Inter', sans-serif; color: #334155; cursor: pointer; padding: 0; }
 .dp-day:hover:not(:disabled) { background: #F1F5F9; color: #0B2B4F; }
 .dp-day:disabled { color: #CBD5E1; cursor: not-allowed; }
 .dp-day.today { box-shadow: inset 0 0 0 1.5px #C9A03D; font-weight: 700; color: #0B2B4F; }
@@ -1148,7 +1150,7 @@
 .cv-file-hidden { position: absolute !important; opacity: 0; width: 1px !important; height: 1px !important; overflow: hidden; }
 .swal2-popup .add-btn { display: inline-flex; align-items: center; gap: 6px; background: #0B2B4F; color: #fff; border: none; border-radius: 12px; padding: 9px 16px; font-weight: 600; font-size: 13px; cursor: pointer; font-family: 'Inter', sans-serif; }
 .swal2-popup .add-btn:hover { background: #071E38; }
-.swal2-popup .remove-btn, .swal2-popup .remove-pi-cv-btn, .swal2-popup .remove-team-cv-btn { background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 12px; cursor: pointer; font-family: 'Inter', sans-serif; }
+.swal2-popup .remove-btn, .swal2-popup .remove-pi-cv-btn, .swal2-popup .remove-team-cv-btn { background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; padding: 7px 12px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; cursor: pointer; font-family: 'Inter', sans-serif; }
 .swal2-popup .swal2-html-container { text-align: left; }
 .swal2-popup .form-section-title { font-family: 'Poppins', sans-serif; font-weight: 700; color: #0B2B4F; font-size: 20px; margin-bottom: 18px; text-align: center; }
 .swal2-popup .tabs { display: flex; gap: 6px; background: #F1F5F9; border-radius: 14px; padding: 6px; margin-bottom: 20px; }
@@ -1190,6 +1192,24 @@
 .swal2-input, .swal2-select, .swal2-textarea { background: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 10px !important; font-family: 'Inter', sans-serif !important; font-size: 14px !important; padding: 10px 12px !important; }
 .swal2-input:focus, .swal2-select:focus, .swal2-textarea:focus { border-color: #C9A03D !important; box-shadow: 0 0 0 3px rgba(201,160,61,.22) !important; background: #fff !important; }
 </style>
+<style>
+/* Mobile fixes (375px audit) */
+.details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+.notification-dropdown { max-width: calc(100vw - 2rem); }
+.budget-card-remove { min-width: 40px; min-height: 40px; }
+.dd-btn-label, .dp-btn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-item > span:first-child { min-width: 0; overflow-wrap: break-word; }
+.swal2-popup .tabs { overflow-x: auto; flex-wrap: nowrap; }
+.swal2-popup .tab-btn { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 640px) {
+    .details-grid { grid-template-columns: 1fr; }
+    .swal2-popup .member-row { flex-direction: column; align-items: stretch; }
+    .swal2-popup .member-row > input { flex: none !important; }
+    .swal2-popup .member-row .remove-btn { align-self: flex-end; }
+    .toast-notification { left: 12px; right: 12px; min-width: 0; }
+    .budget-row .budget-row-item:last-child { flex-basis: 45%; }
+}
+</style>
 </head>
 <body class="bg-seamless min-h-screen flex flex-col">
 
@@ -1198,14 +1218,14 @@
         <div class="px-4 sm:px-6 lg:px-8 w-full">
             <div class="flex items-center gap-4 h-16">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button data-drawer-toggle class="md:hidden p-2 -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors shrink-0" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+                    <button data-drawer-toggle class="md:hidden p-2.5 min-h-[40px] min-w-[40px] -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors shrink-0" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
                     <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block shrink-0" onerror="this.style.display='none'">
                     <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
-                    <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto shrink-0" onerror="this.style.display='none'">
+                    <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto max-w-24 object-contain shrink-0" onerror="this.style.display='none'">
                     <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
                     <div class="min-w-0">
                         <h1 class="text-base sm:text-lg font-bold xavier-navy tracking-tight poppins-font truncate">KURO Portal</h1>
-                        <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider truncate">Faculty Dashboard</p>
+                        <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider truncate hidden sm:block">Faculty Dashboard</p>
                     </div>
                 </div>
 
@@ -1221,11 +1241,11 @@
                 </div>
 
                 <div class="relative shrink-0">
-                    <button id="notificationBell" aria-label="Notifications" class="relative p-2 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
+                    <button id="notificationBell" aria-label="Notifications" class="relative p-2.5 min-h-[40px] min-w-[40px] text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
                         <i class="fas fa-bell text-lg"></i>
                         <span id="notificationBadge" class="absolute top-0 right-0 bg-rose-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center">0</span>
                     </button>
-                    <div id="notificationDropdown" class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-100 hidden z-50">
+                    <div id="notificationDropdown" class="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-slate-100 hidden z-50">
                         <div class="p-4 border-b border-slate-100 bg-slate-50">
                             <div class="flex items-center justify-between mb-2">
                                 <h6 class="text-xs font-semibold xavier-navy uppercase tracking-wider"><i class="fas fa-bell" style="color:#A87D2A;margin-right:6px;"></i>Notifications</h6>
@@ -1239,7 +1259,7 @@
                     </div>
                 </div>
 
-                <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
+                <button id="logoutBtn" class="hidden md:flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
                     <i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">Logout</span>
                 </button>
             </div>
@@ -1538,17 +1558,17 @@ function openPDFViewer(fileName, base64Data) {
         const modalHtml = `
             <div id="pdfViewerModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10000; visibility: visible; opacity: 1; transition: all 0.3s ease;">
                 <div style="background: white; border-radius: 24px; width: 1000px; max-width: 90vw; height: 85vh; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4); transform: scale(1); opacity: 1; transition: all 0.3s ease;">
-                    <div style="background: linear-gradient(135deg, #0B2B4F 0%, #1e2b57 100%); padding: 1rem 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #C9A03D;">
-                        <h3 style="font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; margin: 0;">
-                            <i class="fas fa-file-pdf" style="color: #C9A03D;"></i>
-                            ${escapeHtml(fileName || 'Curriculum Vitae Preview')}
+                    <div style="background: linear-gradient(135deg, #0B2B4F 0%, #1e2b57 100%); padding: 1rem 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border-bottom: 2px solid #C9A03D;">
+                        <h3 style="font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; margin: 0; min-width: 0; flex: 1;">
+                            <i class="fas fa-file-pdf" style="color: #C9A03D; flex-shrink: 0;"></i>
+                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(fileName || 'Curriculum Vitae Preview')}</span>
                         </h3>
-                        <div style="display: flex; align-items: center; gap: 1rem;">
-                            <div style="font-size: 0.65rem; opacity: 0.7;">
+                        <div style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
+                            <div class="hidden sm:block" style="font-size: 0.65rem; opacity: 0.7;">
                                 <i class="fas fa-expand"></i>
                                 <span>1000px × 85vh</span>
                             </div>
-                            <button id="closePdfModalBtn" style="background: rgba(255,255,255,0.1); border: none; color: white; font-size: 1rem; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;">
+                            <button id="closePdfModalBtn" aria-label="Close PDF viewer" style="background: rgba(255,255,255,0.1); border: none; color: white; font-size: 1rem; cursor: pointer; width: 40px; height: 40px; min-width: 40px; min-height: 40px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
@@ -2252,21 +2272,21 @@ function renderFacultyPaginationControls(currentPage, totalPages) {
     let html = '<div class="flex flex-wrap items-center justify-end gap-1.5">';
     
     // Previous button
-    html += `<button class="page-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors" data-page="prev" ${currentPage === 1 ? 'disabled' : ''}>
+    html += `<button class="page-btn inline-flex items-center gap-1 px-3 py-2.5 min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors" data-page="prev" ${currentPage === 1 ? 'disabled' : ''}>
         <i class="fas fa-chevron-left" style="font-size: 0.7rem;"></i> Prev
     </button>`;
     
     // Page numbers
     for (let i = 1; i <= totalPages; i++) {
         if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
-            html += `<button class="page-btn px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${i === currentPage ? 'active bg-xavier-navy text-white border-xavier-navy' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}" data-page="${i}">${i}</button>`;
+            html += `<button class="page-btn px-3 py-2.5 min-h-[40px] min-w-[40px] rounded-lg border text-xs font-medium transition-colors ${i === currentPage ? 'active bg-xavier-navy text-white border-xavier-navy' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}" data-page="${i}">${i}</button>`;
         } else if (i === currentPage - 2 || i === currentPage + 2) {
             html += `<span class="page-ellipsis">...</span>`;
         }
     }
     
     // Next button
-    html += `<button class="page-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors" data-page="next" ${currentPage === totalPages ? 'disabled' : ''}>
+    html += `<button class="page-btn inline-flex items-center gap-1 px-3 py-2.5 min-h-[40px] min-w-[40px] rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors" data-page="next" ${currentPage === totalPages ? 'disabled' : ''}>
         Next <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
     </button>`;
     
@@ -2369,9 +2389,9 @@ function renderApplicationsList(filteredSubs, drafts) {
                     </div>
                 </div>
             <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
-                <button class="card-action-btn view-sub inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-xavier-navy text-white hover:bg-xavier-navy-dark transition-colors" data-id="${sub.id}"><i class="fas fa-eye"></i> View Details</button>`;
+                <button class="card-action-btn view-sub inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-lg text-xs font-semibold bg-xavier-navy text-white hover:bg-xavier-navy-dark transition-colors" data-id="${sub.id}"><i class="fas fa-eye"></i> View Details</button>`;
         
-        const btnBase = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ';
+        const btnBase = 'inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-lg text-xs font-semibold transition-colors ';
         if (sub.status === 'Returned') {
             html += `<button class="card-action-btn edit-sub ${btnBase}bg-slate-100 text-slate-700 hover:bg-slate-200" data-id="${sub.id}"><i class="fas fa-edit"></i> Edit</button>`;
             html += `<button class="card-action-btn warning resubmit-sub ${btnBase}bg-amber-100 text-amber-800 border border-amber-200 hover:bg-amber-200" data-id="${sub.id}"><i class="fas fa-paper-plane"></i> Resubmit</button>`;
@@ -2412,8 +2432,8 @@ function renderApplicationsList(filteredSubs, drafts) {
                 <span><i class="fas fa-user text-slate-400 mr-1"></i> PI: ${escapeHtml(draft.piName || 'Not set')}</span>
             </div>
             <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
-                <button class="card-action-btn edit-draft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" data-idx="${idx}"><i class="fas fa-edit"></i> Edit Draft</button>
-                <button class="card-action-btn danger delete-draft inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 transition-colors" data-idx="${idx}"><i class="fas fa-trash"></i> Delete Draft</button>
+                <button class="card-action-btn edit-draft inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" data-idx="${idx}"><i class="fas fa-edit"></i> Edit Draft</button>
+                <button class="card-action-btn danger delete-draft inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[40px] rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-100 transition-colors" data-idx="${idx}"><i class="fas fa-trash"></i> Delete Draft</button>
             </div>
         </div>`;
     }
@@ -2942,13 +2962,13 @@ async function showDetails(sub) {
     let cvListHtml = '';
 
     cvListHtml += `
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #eef2f0;">
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid #eef2f0;">
+            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; min-width: 0;">
                 <div style="width: 32px; height: 32px; background: #f8f9fa; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                     <i class="fas fa-user-tie" style="color: var(--xavier-primary); font-size: 0.9rem;"></i>
                 </div>
                 <div>
-                    <div style="font-weight: 600; color: #1A2E3F;">${escapeHtml(appData.piName || 'Principal Investigator')}</div>
+                    <div style="font-weight: 600; color: #1A2E3F; min-width: 0; word-break: break-all;">${escapeHtml(appData.piName || 'Principal Investigator')}</div>
                     <div style="font-size: 0.7rem; color: #999;">Principal Investigator</div>
                 </div>
             </div>
@@ -2958,13 +2978,13 @@ async function showDetails(sub) {
 
     teamCVStatuses.forEach((cv, idx) => {
         cvListHtml += `
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #eef2f0;">
-                <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid #eef2f0;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; min-width: 0;">
                     <div style="width: 32px; height: 32px; background: #f8f9fa; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                         <i class="fas fa-user" style="color: var(--xavier-primary); font-size: 0.9rem;"></i>
                     </div>
                     <div>
-                        <div style="font-weight: 600; color: #1A2E3F;">${escapeHtml(cv.name)}</div>
+                        <div style="font-weight: 600; color: #1A2E3F; min-width: 0; word-break: break-all;">${escapeHtml(cv.name)}</div>
                         <div style="font-size: 0.7rem; color: #999;">Research Team Member</div>
                     </div>
                 </div>
@@ -3084,7 +3104,7 @@ async function showDetails(sub) {
                 </div>
             </div>
             
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+            <div class="details-grid">
                 
                 <div style="background: white; border-radius: 1rem; border: 1px solid #eef2f0; overflow: hidden;">
                     <div style="background: #f8f9fa; padding: 0.75rem 1rem; border-bottom: 1px solid #eef2f0;">
@@ -3094,7 +3114,7 @@ async function showDetails(sub) {
                     </div>
                     <div style="padding: 0.5rem 1rem;">
                         <div style="margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #eef2f0;">
-                            <div style="display: flex; justify-content: space-between; font-size: 0.7rem;">
+                            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; font-size: 0.7rem;">
                                 <span><i class="fas fa-check-circle" style="color:#059669;margin-right:4px;"></i>Eligible: ${eligibleCVs}</span>
                                 <span><i class="fas fa-circle" style="color:#DC2626;margin-right:4px;"></i>Ineligible: ${ineligibleCVs}</span>
                                 <span><i class="fas fa-clock" style="color:#D97706;margin-right:4px;"></i>Pending: ${pendingCVs}</span>
@@ -3117,14 +3137,14 @@ async function showDetails(sub) {
                     <div style="padding: 1rem;">
                         <!-- Department Chair -->
                         <div style="margin-bottom: 1rem;">
-                            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                <div style="width: 32px; height: 32px; background: #f8f9fa; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                <div style="width: 32px; height: 32px; background: #f8f9fa; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                     <i class="fas fa-user-tie" style="color: var(--xavier-primary);"></i>
                                 </div>
-                                <div style="flex: 1;">
+                                <div style="flex: 1; min-width: 0;">
                                     <div style="font-weight: 600; font-size: 0.8rem;">Department Chair</div>
-                                    ${appData.fromChair ? `<div style="font-size: 0.65rem; color: #999;">${escapeHtml(appData.fromChair)}</div>` : ''}
-                                    ${appData.chairEmail ? `<div style="font-size: 0.6rem; color: #aaa;">${escapeHtml(appData.chairEmail)}</div>` : ''}
+                                    ${appData.fromChair ? `<div style="font-size: 0.65rem; color: #999; word-break: break-all;">${escapeHtml(appData.fromChair)}</div>` : ''}
+                                    ${appData.chairEmail ? `<div style="font-size: 0.6rem; color: #aaa; word-break: break-all;">${escapeHtml(appData.chairEmail)}</div>` : ''}
                                 </div>
                                 <div>
                                     <span style="display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.6rem; border-radius: 40px; font-size: 0.7rem; background: ${chairSigned ? '#e0f5e6' : '#fff0db'}; color: ${chairSigned ? '#1e6f3f' : '#b45f1b'};">
@@ -3137,14 +3157,14 @@ async function showDetails(sub) {
 
                         <!-- Dean -->
                         <div>
-                            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                <div style="width: 32px; height: 32px; background: #f8f9fa; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                <div style="width: 32px; height: 32px; background: #f8f9fa; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                     <i class="fas fa-university" style="color: var(--xavier-primary);"></i>
                                 </div>
-                                <div style="flex: 1;">
+                                <div style="flex: 1; min-width: 0;">
                                     <div style="font-weight: 600; font-size: 0.8rem;">Dean</div>
-                                    ${appData.deanName ? `<div style="font-size: 0.65rem; color: #999;">${escapeHtml(appData.deanName)}</div>` : ''}
-                                    ${appData.deanEmail ? `<div style="font-size: 0.6rem; color: #aaa;">${escapeHtml(appData.deanEmail)}</div>` : ''}
+                                    ${appData.deanName ? `<div style="font-size: 0.65rem; color: #999; word-break: break-all;">${escapeHtml(appData.deanName)}</div>` : ''}
+                                    ${appData.deanEmail ? `<div style="font-size: 0.6rem; color: #aaa; word-break: break-all;">${escapeHtml(appData.deanEmail)}</div>` : ''}
                                 </div>
                                 <div>
                                     <span style="display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.6rem; border-radius: 40px; font-size: 0.7rem; background: ${deanSigned ? '#e0f5e6' : '#fff0db'}; color: ${deanSigned ? '#1e6f3f' : '#b45f1b'};">
@@ -3386,7 +3406,7 @@ function renderActivities(activities) {
         html = `<div class="activity-card" data-activity-index="0">
             <div class="activity-header">
                 <span class="activity-title">New Activity</span>
-                <button type="button" class="remove-activity-btn" onclick="removeActivity(0)" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 28px; height: 28px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <button type="button" class="remove-activity-btn" aria-label="Remove activity" onclick="removeActivity(0)" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     <i class="fas fa-trash"></i>
                 </button>
             </div>
@@ -3423,7 +3443,7 @@ function renderActivities(activities) {
             html += `<div class="activity-card" data-activity-index="${idx}">
                 <div class="activity-header">
                     <span class="activity-title">Activity ${idx + 1}</span>
-                    <button type="button" class="remove-activity-btn" onclick="removeActivity(${idx})" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 28px; height: 28px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <button type="button" class="remove-activity-btn" aria-label="Remove activity" onclick="removeActivity(${idx})" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
@@ -3807,7 +3827,7 @@ function renderBudgetItems(budgetItems) {
         html += '<div class="budget-card" data-budget-index="' + i + '">';
         html += '<div class="budget-card-header">';
         html += '<span class="budget-card-title">' + cardTitle + '</span>';
-        html += '<button type="button" class="budget-card-remove" onclick="removeBudgetItem(' + i + ')" title="Remove item" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 28px; height: 28px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-trash"></i></button>';
+        html += '<button type="button" class="budget-card-remove" aria-label="Remove item" onclick="removeBudgetItem(' + i + ')" title="Remove item" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-trash"></i></button>';
         html += '</div>';
         html += '<div class="budget-field">';
         html += '<label>1. Category *</label>';
@@ -3894,10 +3914,10 @@ function renderResearchTeamMembers(members) {
     const uniqueId = Date.now();
     let html = '';
     if (members.length === 0) {
-        html = '<div class="member-row"><input type="text" name="member_name_' + uniqueId + '_0" autocomplete="off" placeholder="Name of faculty" style="flex:1"><input type="text" name="member_role_' + uniqueId + '_0" autocomplete="off" placeholder="Role, main task, deliverables" style="flex:2"><button type="button" class="remove-btn" onclick="removeTeamMember(this)"><i class="fas fa-trash"></i></button></div>';
+        html = '<div class="member-row"><input type="text" name="member_name_' + uniqueId + '_0" autocomplete="off" placeholder="Name of faculty" style="flex:1"><input type="text" name="member_role_' + uniqueId + '_0" autocomplete="off" placeholder="Role, main task, deliverables" style="flex:2"><button type="button" class="remove-btn" aria-label="Remove team member" onclick="removeTeamMember(this)"><i class="fas fa-trash"></i></button></div>';
     } else {
         for (let i = 0; i < members.length; i++) {
-            html += '<div class="member-row" data-member-index="' + i + '"><input type="text" name="member_name_' + uniqueId + '_' + i + '" autocomplete="off" placeholder="Name of faculty" value="' + escapeHtml(members[i].name || '') + '" style="flex:1"><input type="text" name="member_role_' + uniqueId + '_' + i + '" autocomplete="off" placeholder="Role, main task, deliverables" value="' + escapeHtml(members[i].role || '') + '" style="flex:2"><button type="button" class="remove-btn" onclick="removeTeamMember(this)"><i class="fas fa-trash"></i></button></div>';
+            html += '<div class="member-row" data-member-index="' + i + '"><input type="text" name="member_name_' + uniqueId + '_' + i + '" autocomplete="off" placeholder="Name of faculty" value="' + escapeHtml(members[i].name || '') + '" style="flex:1"><input type="text" name="member_role_' + uniqueId + '_' + i + '" autocomplete="off" placeholder="Role, main task, deliverables" value="' + escapeHtml(members[i].role || '') + '" style="flex:2"><button type="button" class="remove-btn" aria-label="Remove team member" onclick="removeTeamMember(this)"><i class="fas fa-trash"></i></button></div>';
         }
     }
     return html;
@@ -3911,7 +3931,7 @@ function renderReferences(refs) {
         html = '<div class="reference-row"><input type="text" name="ref_' + uniqueId + '_0" autocomplete="off" placeholder="Author. Year. Title. Journal/Book. Publisher. Pages" style="flex:1"></div>';
     } else {
         for (let i = 0; i < refs.length; i++) {
-            html += '<div class="reference-row"><input type="text" name="ref_' + uniqueId + '_' + i + '" autocomplete="off" placeholder="Author. Year. Title. Journal/Book. Publisher. Pages" value="' + escapeHtml(refs[i]) + '" style="flex:1"><button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button></div>';
+            html += '<div class="reference-row"><input type="text" name="ref_' + uniqueId + '_' + i + '" autocomplete="off" placeholder="Author. Year. Title. Journal/Book. Publisher. Pages" value="' + escapeHtml(refs[i]) + '" style="flex:1"><button type="button" class="remove-btn" aria-label="Remove reference" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button></div>';
         }
     }
     return html;
@@ -3979,7 +3999,7 @@ function renderXURGForm2(draftData) {
 
     html += '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:20px;margin-bottom:20px;text-align:left;">';
     html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><span style="width:38px;height:38px;border-radius:11px;background:#FFFBEB;color:#A87D2A;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-thumbtack"></i></span><h3 style="font-family:\'Poppins\',sans-serif;font-weight:700;color:#0B2B4F;font-size:16px;margin:0;">Endorsement Information</h3></div>';
-    html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">';
+    html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;">';
     html += '<div class="form-group"><label>Date <span class="required">*</span></label>';
     html += '<input type="date" id="endorsementDate" name="endorsementDate_' + uniqueId + '" readonly style="background-color: #F1F5F9; cursor: not-allowed;" value="' + (d.endorsementDate || '') + '">';
     html += '<small style="display: block; font-size: 0.65rem; color: #666; margin-top: 0.2rem;"><i class="fas fa-info-circle"></i> This date is automatically set when you save or submit.</small>';
@@ -3991,7 +4011,7 @@ function renderXURGForm2(draftData) {
 
     html += '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:20px;text-align:left;">';
     html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><span style="width:38px;height:38px;border-radius:11px;background:#FFFBEB;color:#A87D2A;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-pen-nib"></i></span><h3 style="font-family:\'Poppins\',sans-serif;font-weight:700;color:#0B2B4F;font-size:16px;margin:0;">Digital Signatures</h3></div>';
-    html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">';
+    html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;">';
 
     html += '<div style="background: #F8FAFC; padding: 16px; border-radius: 14px; border: 1px solid #E2E8F0; border-left: 4px solid #C9A03D;">';
     html += '<h4 style="font-family:\'Poppins\',sans-serif;color:#0B2B4F;margin:0 0 12px;font-size:15px;"><i class="fas fa-user-tie" style="color:#A87D2A;margin-right:6px;"></i>Department Chair</h4>';
@@ -4918,7 +4938,7 @@ function setCurrentEndorsementDate(modalElement) {
 window.addTeamMember = async function() { 
     const container = document.getElementById('teamMembersContainer');
     if (container) {
-        container.insertAdjacentHTML('beforeend', '<div class="member-row"><input type="text" placeholder="Name of faculty" style="flex:1" autocomplete="off"><input type="text" placeholder="Role, main task, deliverables" style="flex:2" autocomplete="off"><button type="button" class="remove-btn" onclick="removeTeamMember(this)"><i class="fas fa-trash"></i></button></div>');
+        container.insertAdjacentHTML('beforeend', '<div class="member-row"><input type="text" placeholder="Name of faculty" style="flex:1" autocomplete="off"><input type="text" placeholder="Role, main task, deliverables" style="flex:2" autocomplete="off"><button type="button" class="remove-btn" aria-label="Remove team member" onclick="removeTeamMember(this)"><i class="fas fa-trash"></i></button></div>');
         
         if (currentDraftData) {
             if (!currentDraftData.teamMembers) currentDraftData.teamMembers = [];
@@ -5092,8 +5112,8 @@ function renderCVUploadContent(draftData, teamMembersFromForm = []) {
         html += '<div style="background: #e8f5e9; padding: 0.75rem; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">';
         html += '<span style="font-size: 0.8rem; word-break: break-all;"><i class="fas fa-file-pdf" style="color: #e74c3c;"></i> ' + escapeHtml(piCVName) + '</span>';
         html += '<div style="display: flex; gap: 0.5rem;">';
-        html += '<button type="button" class="view-pi-cv-btn" style="background: var(--xavier-gold); border: none; color: var(--xavier-primary); padding: 0.3rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.7rem; font-weight: 600;"><i class="fas fa-eye"></i> View</button>';
-        html += '<button type="button" class="remove-pi-cv-btn" style="background: #e74c3c; border: none; color: white; padding: 0.3rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.7rem; font-weight: 600;"><i class="fas fa-trash"></i> Remove</button>';
+        html += '<button type="button" class="view-pi-cv-btn" style="background: var(--xavier-gold); border: none; color: var(--xavier-primary); padding: 0.5rem 0.8rem; min-height: 40px; border-radius: 20px; cursor: pointer; font-size: 0.7rem; font-weight: 600;"><i class="fas fa-eye"></i> View</button>';
+        html += '<button type="button" class="remove-pi-cv-btn" style="background: #e74c3c; border: none; color: white; padding: 0.5rem 0.8rem; min-height: 40px; border-radius: 20px; cursor: pointer; font-size: 0.7rem; font-weight: 600;"><i class="fas fa-trash"></i> Remove</button>';
         html += '</div></div>';
         html += '<small style="display: block; font-size: 0.65rem; color: #666; margin-top: 0.5rem;">Upload a new file to replace the current one</small>';
     } else {
@@ -5125,8 +5145,8 @@ function renderCVUploadContent(draftData, teamMembersFromForm = []) {
                 html += '<div style="background: #e8f5e9; padding: 0.75rem; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">';
                 html += '<span style="font-size: 0.8rem; word-break: break-all;"><i class="fas fa-file-pdf" style="color: #e74c3c;"></i> ' + escapeHtml(teamCVs[i].name) + '</span>';
                 html += '<div style="display: flex; gap: 0.5rem;">';
-                html += '<button type="button" class="view-team-cv-btn" data-member-idx="' + i + '" style="background: var(--xavier-gold); border: none; color: var(--xavier-primary); padding: 0.3rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.7rem; font-weight: 600;"><i class="fas fa-eye"></i> View</button>';
-                html += '<button type="button" class="remove-team-cv-btn" data-member-idx="' + i + '" style="background: #e74c3c; border: none; color: white; padding: 0.3rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.7rem; font-weight: 600;"><i class="fas fa-trash"></i> Remove</button>';
+                html += '<button type="button" class="view-team-cv-btn" data-member-idx="' + i + '" style="background: var(--xavier-gold); border: none; color: var(--xavier-primary); padding: 0.5rem 0.8rem; min-height: 40px; border-radius: 20px; cursor: pointer; font-size: 0.7rem; font-weight: 600;"><i class="fas fa-eye"></i> View</button>';
+                html += '<button type="button" class="remove-team-cv-btn" data-member-idx="' + i + '" style="background: #e74c3c; border: none; color: white; padding: 0.5rem 0.8rem; min-height: 40px; border-radius: 20px; cursor: pointer; font-size: 0.7rem; font-weight: 600;"><i class="fas fa-trash"></i> Remove</button>';
                 html += '</div></div>';
                 html += '<small style="display: block; font-size: 0.65rem; color: #666; margin-top: 0.5rem;">Upload a new file to replace</small>';
             } else {
@@ -6076,7 +6096,7 @@ window.addReference = function() {
     const refCount = document.querySelectorAll('#referencesContainer .reference-row').length;
     const container = document.getElementById('referencesContainer');
     if (container) {
-        container.insertAdjacentHTML('beforeend', '<div class="reference-row"><input type="text" name="ref_' + uniqueId + '_' + refCount + '" autocomplete="off" placeholder="Author. Year. Title. Journal/Book. Publisher. Pages" style="flex:1"><button type="button" class="remove-btn" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button></div>');
+        container.insertAdjacentHTML('beforeend', '<div class="reference-row"><input type="text" name="ref_' + uniqueId + '_' + refCount + '" autocomplete="off" placeholder="Author. Year. Title. Journal/Book. Publisher. Pages" style="flex:1"><button type="button" class="remove-btn" aria-label="Remove reference" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button></div>');
     }
 };
 
@@ -6090,7 +6110,7 @@ window.addActivity = function() {
         container.insertAdjacentHTML('beforeend', '<div class="activity-card" data-activity-index="' + newIndex + '">' +
             '<div class="activity-header">' +
                 '<span class="activity-title">Activity ' + (newIndex + 1) + '</span>' +
-                '<button type="button" class="remove-activity-btn" onclick="removeActivity(' + newIndex + ')" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 28px; height: 28px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fas fa-trash"></i></button>' +
+                '<button type="button" class="remove-activity-btn" aria-label="Remove activity" onclick="removeActivity(' + newIndex + ')" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"><i class="fas fa-trash"></i></button>' +
             '</div>' +
             '<div class="activity-field">' +
                 '<label>Activity Name *</label>' +
@@ -6292,7 +6312,7 @@ window.addBudgetItem = function() {
         let newCardHtml = '<div class="budget-card" data-budget-index="' + newIndex + '">';
         newCardHtml += '<div class="budget-card-header">';
         newCardHtml += '<span class="budget-card-title">Budget ' + newNumber + '</span>';
-        newCardHtml += '<button type="button" class="budget-card-remove" onclick="removeBudgetItem(' + newIndex + ')" title="Remove item" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 28px; height: 28px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-trash"></i></button>';
+        newCardHtml += '<button type="button" class="budget-card-remove" aria-label="Remove item" onclick="removeBudgetItem(' + newIndex + ')" title="Remove item" style="background: #FEF2F2; border: 1px solid #FECDD3; color: #DC2626; border-radius: 10px; width: 40px; height: 40px; min-width: 40px; min-height: 40px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-trash"></i></button>';
         newCardHtml += '</div>';
         newCardHtml += '<div class="budget-field">';
         newCardHtml += '<label>1. Category *</label>';
@@ -6619,7 +6639,10 @@ renderApplicant();
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeAll();
     });
-    window.addEventListener('scroll', function () { closeAll(); }, true);
+    window.addEventListener('scroll', function (e) {
+        if (e.target && e.target.closest && (e.target.closest('.dd-menu') || e.target.closest('.swal2-popup'))) return;
+        closeAll();
+    }, true);
     window.addEventListener('resize', function () { closeAll(); });
 })();
 </script>
@@ -6796,7 +6819,10 @@ window.updateFileLabel = function (inp, labelId) {
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeAll();
     });
-    window.addEventListener('scroll', function () { closeAll(); }, true);
+    window.addEventListener('scroll', function (e) {
+        if (e.target && e.target.closest && (e.target.closest('.dp-menu') || e.target.closest('.swal2-popup'))) return;
+        closeAll();
+    }, true);
     window.addEventListener('resize', function () { closeAll(); });
 })();
 </script>

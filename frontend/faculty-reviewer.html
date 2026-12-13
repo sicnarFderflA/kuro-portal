@@ -280,6 +280,7 @@
             .top-nav { flex-direction: column; align-items: stretch; }
             .right-controls { justify-content: flex-end; }
             .user-name-short { display: none; }
+            .main-content { padding: 1rem; }
         }
 
         .switch-reviewer-btn, .switch-to-faculty-btn {
@@ -316,7 +317,7 @@
             top: 80px;
             right: 20px;
             min-width: 320px;
-            max-width: 400px;
+            max-width: min(400px, calc(100vw - 24px));
             background: white;
             border-radius: 12px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.15);
@@ -411,6 +412,17 @@
 .review-modal-header h3 { color: #FFD93D !important; font-family: 'Poppins', sans-serif; }
 .final-rec-card { border: 1px solid #E2E8F0 !important; border-radius: 16px !important; }
 .final-rec-card > div:first-child { background: #0B2B4F !important; font-family: 'Poppins', sans-serif; }
+.eval-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.mapped-field-box { background: white; padding: 0.8rem; border-radius: 0.5rem; border-left: 3px solid var(--gold); font-size: 0.8rem; line-height: 1.5; max-height: 200px; overflow-y: auto; white-space: pre-wrap; }
+.criterion-rating-label { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; padding: 0.6rem 0.9rem; min-height: 40px; border-radius: 8px; }
+.final-rec-label { display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; padding: 0.6rem 0.9rem; min-height: 40px; border-radius: 8px; }
+.final-rec-label input { flex-shrink: 0; margin-top: 0.2rem; }
+.swal2-popup { max-width: 95vw !important; }
+@media (max-width: 640px) {
+    .eval-info-grid { grid-template-columns: 1fr; }
+    .mapped-field-box { max-height: none; overflow-y: visible; }
+    .swal2-popup .remark-input { font-size: 16px !important; min-height: 44px; }
+}
 </style>
 <style>
 /* Swal restyle theme (tricolor seal accent) */
@@ -444,14 +456,14 @@
     <div class="px-4 sm:px-6 lg:px-8 w-full">
         <div class="flex items-center gap-4 h-16">
             <div class="flex items-center gap-3 min-w-0">
-                <button data-drawer-toggle class="md:hidden p-2 -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors shrink-0" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
+                <button data-drawer-toggle class="md:hidden p-2.5 min-h-11 min-w-11 inline-flex items-center justify-center -ml-1 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors shrink-0" aria-label="Open menu" aria-expanded="false"><i class="fas fa-bars"></i></button>
                 <img src="xu_logo.png" alt="Xavier University - Ateneo de Cagayan" class="h-9 w-auto hidden sm:block shrink-0" onerror="this.style.display='none'">
                 <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
-                <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto shrink-0" onerror="this.style.display='none'">
+                <img src="kuro_logo.png" alt="KURO" class="h-10 w-auto max-w-24 object-contain shrink-0" onerror="this.style.display='none'">
                 <div class="h-9 w-px bg-slate-200 hidden sm:block shrink-0"></div>
                 <div class="min-w-0">
                     <h1 class="text-base sm:text-lg font-bold xavier-navy tracking-tight poppins-font truncate" style="font-family:'Poppins',sans-serif;font-weight:700;">KURO Portal</h1>
-                    <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wider truncate">Reviewer Portal</p>
+                    <p class="hidden sm:block text-[10px] text-slate-500 font-medium uppercase tracking-wider truncate">Reviewer Portal</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 ml-auto hidden sm:flex">
@@ -465,11 +477,11 @@
                 <div id="userAvatar" class="w-9 h-9 rounded-full bg-xavier-navy flex items-center justify-center text-white font-semibold shadow-md">R</div>
             </div>
             <div class="relative shrink-0">
-                <button id="notificationBell" aria-label="Notifications" class="relative p-2 text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
+                <button id="notificationBell" aria-label="Notifications" class="relative p-2.5 min-h-11 min-w-11 inline-flex items-center justify-center text-slate-500 hover:text-xavier-navy hover:bg-slate-100 rounded-lg transition-colors">
                     <i class="fas fa-bell text-lg"></i>
                     <span id="notificationBadge" class="absolute top-0 right-0 bg-rose-500 text-white text-[10px] rounded-full h-5 w-5 flex items-center justify-center">0</span>
                 </button>
-                <div id="notificationDropdown" class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-100 hidden z-50">
+                <div id="notificationDropdown" class="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-slate-100 hidden z-50">
                     <div class="p-4 border-b border-slate-100 bg-slate-50">
                         <div class="flex items-center justify-between mb-2">
                             <h6 class="text-xs font-semibold xavier-navy uppercase tracking-wider"><i class="fas fa-bell" style="color:#A87D2A;margin-right:6px;"></i>Notifications</h6>
@@ -482,7 +494,7 @@
                     </div>
                 </div>
             </div>
-            <button id="logoutBtn" class="flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
+            <button id="logoutBtn" class="hidden md:flex items-center gap-2 px-4 py-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg text-sm transition-colors shrink-0">
                 <i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">Logout</span>
             </button>
         </div>
@@ -855,7 +867,7 @@ async function renderDashboard() {
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6">
             <h2 class="text-lg font-bold text-xavier-navy font-poppins flex items-center gap-2 mb-4"><i class="fas fa-tasks text-xavier-gold-dark"></i> My Review Tasks</h2>
             <div class="overflow-x-auto rounded-xl border border-slate-100">
-            <table class="w-full text-left tasks-table">
+            <table class="w-full text-left tasks-table kuro-stack-table">
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-100"><th class="${thCls}">Grant/Award</th><th class="${thCls}">Proposal Title</th><th class="${thCls}">Applicant</th><th class="${thCls}">Assigned Date</th><th class="${thCls}">Due Date</th><th class="${thCls}">Status</th><th class="${thCls} text-right">Action</th></tr>
                 </thead>
@@ -1088,7 +1100,7 @@ async function viewApplicationDetails(appId) {
             mappedFieldsHtml += `
                 <div style="margin-bottom: 1rem;">
                     <div style="font-weight: 600; color: var(--primary); margin-bottom: 0.3rem; font-size: 0.75rem;"><i class="fas fa-file-alt" style="color:#A87D2A;margin-right:6px;"></i>${field.label}:</div>
-                    <div style="background: white; padding: 0.8rem; border-radius: 0.5rem; border-left: 3px solid var(--gold); font-size: 0.8rem; line-height: 1.5; max-height: 200px; overflow-y: auto; white-space: pre-wrap;">
+                    <div class="mapped-field-box">
                         ${escapeHtml(field.content)}
                     </div>
                 </div>
@@ -1103,19 +1115,19 @@ async function viewApplicationDetails(appId) {
             
             criteriaHtml += `
                 <div style="border-bottom: 1px solid #eef2f0; padding: 0.75rem 0;" data-criterion-index="${i}">
-                    <div style="font-weight: 500; font-size: 0.8rem; margin-bottom: 0.5rem; color: #333;">${escapeHtml(criterion)}</div>
+                    <div style="font-weight: 500; font-size: 0.85rem; margin-bottom: 0.5rem; color: #333;">${escapeHtml(criterion)}</div>
                     <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 0.5rem;">
-                        <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                        <label class="criterion-rating-label">
                             <input type="radio" name="${section.id}_c${i}" value="yes" class="rating-radio" data-section="${section.id}" data-criterion="${i}" ${savedRating === 'yes' ? 'checked' : ''}> 
                             <span style="color: #059669;"><i class="fas fa-check-circle"></i> Yes</span>
                         </label>
-                        <label style="display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer;">
+                        <label class="criterion-rating-label">
                             <input type="radio" name="${section.id}_c${i}" value="no" class="rating-radio" data-section="${section.id}" data-criterion="${i}" ${savedRating === 'no' ? 'checked' : ''}> 
                             <span style="color: #DC2626;"><i class="fas fa-times-circle"></i> No</span>
                         </label>
                     </div>
                     <div>
-                        <input type="text" class="remark-input" data-section="${section.id}" data-criterion="${i}" placeholder="Remarks / specific suggestions..." value="${escapeHtml(savedRemark)}" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.75rem;">
+                        <input type="text" class="remark-input" data-section="${section.id}" data-criterion="${i}" placeholder="Remarks / specific suggestions..." value="${escapeHtml(savedRemark)}" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; min-height: 44px;">
                     </div>
                 </div>
             `;
@@ -1123,9 +1135,9 @@ async function viewApplicationDetails(appId) {
         
         return `
             <div class="review-section" data-section-id="${section.id}" style="margin-bottom: 1rem; border: 1px solid #e0e0e0; border-radius: 0.8rem; overflow: hidden;">
-                <div class="section-header" style="background: var(--primary); color: white; padding: 0.8rem 1rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleReviewSection('${section.id}')">
-                    <span style="font-weight: 600;">${section.title}</span>
-                    <div style="display: flex; align-items: center; gap: 1rem;">
+                <div class="section-header" style="background: var(--primary); color: white; padding: 0.8rem 1rem; cursor: pointer; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center;" onclick="toggleReviewSection('${section.id}')">
+                    <span class="min-w-0" style="font-weight: 600; min-width: 0;">${section.title}</span>
+                    <div style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
                         <span id="${section.id}_status" style="font-size: 0.7rem; background: rgba(255,255,255,0.2); padding: 0.2rem 0.5rem; border-radius: 20px;">${ratings.filter(r => r === 'yes' || r === 'no').length}/${section.criteria.length}</span>
                         <i class="fas fa-chevron-down" id="${section.id}_icon" style="transition: transform 0.2s;"></i>
                     </div>
@@ -1181,7 +1193,7 @@ async function viewApplicationDetails(appId) {
             </div>
 
             <!-- Reviewer Info & Progress -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="eval-info-grid">
                 <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 0.8rem; font-size:0.82rem;">
                     <div style="font-weight:700;margin-bottom:.4rem;"><i class="fas fa-user-check"></i> Reviewer Information</div>
                     <div><strong>Name of Reviewer:</strong> ${escapeHtml(currentUser.name)}</div>
@@ -1189,7 +1201,7 @@ async function viewApplicationDetails(appId) {
                     <div><strong>Date Received:</strong> ${myTask?.assignedDate ? escapeHtml(new Date(myTask.assignedDate).toLocaleDateString()) : 'N/A'}</div>
                     <div><strong>Date Returned:</strong> ${new Date().toLocaleDateString()}</div>
                     <div style="margin-top:.5rem;"><label style="font-weight:600;" for="reviewerSignature">Signature (type your full name):</label>
-                    <input id="reviewerSignature" type="text" placeholder="Type your full name to sign" value="${escapeHtml(savedReview?.signature || '')}" style="width:100%;padding:.5rem;border:1px solid #ddd;border-radius:6px;font-size:.8rem;margin-top:.3rem;"></div>
+                    <input id="reviewerSignature" type="text" placeholder="Type your full name to sign" value="${escapeHtml(savedReview?.signature || '')}" style="width:100%;padding:.5rem;border:1px solid #ddd;border-radius:6px;font-size:16px;min-height:44px;margin-top:.3rem;"></div>
                 </div>
                 <div style="background: #f8f9fa; padding: 0.8rem; border-radius: 0.8rem;">
                     <div><strong><i class="fas fa-chart-line"></i> Review Progress</strong></div>
@@ -1212,15 +1224,15 @@ async function viewApplicationDetails(appId) {
                 </div>
                 <div style="padding: 1rem;">
                     <div style="display: flex; flex-direction: column; gap: 0.8rem;">
-                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <label class="final-rec-label">
                             <input type="radio" name="finalRecommendation" value="Accepted as is" ${savedRecommendation === 'Accepted as is' ? 'checked' : ''}> 
                             <span><strong><i class="fas fa-check-circle" style="color:#059669;margin-right:6px;"></i>Accepted as is</strong></span>
                         </label>
-                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <label class="final-rec-label">
                             <input type="radio" name="finalRecommendation" value="Accepted with minor changes" ${savedRecommendation === 'Accepted with minor changes' ? 'checked' : ''}> 
                             <span><strong><i class="fas fa-pen" style="color:#A87D2A;margin-right:6px;"></i>Accepted with minor changes as suggested in this form but will NOT have to be resubmitted for another round of review</strong></span>
                         </label>
-                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <label class="final-rec-label">
                             <input type="radio" name="finalRecommendation" value="Returned for revision" ${savedRecommendation === 'Returned for revision' ? 'checked' : ''}> 
                             <span><strong><i class="fas fa-rotate-right" style="color:#0284C7;margin-right:6px;"></i>Returned to the author/s for revision as noted in this form and subsequently resubmitted for another round of review</strong></span>
                         </label>
@@ -1253,7 +1265,7 @@ async function viewApplicationDetails(appId) {
     
     // Show the modal
     const result = await Swal.fire({
-        title: '<div style="display: flex; justify-content: space-between; align-items: center;"><span><i class="fas fa-clipboard-list" style="color:#A87D2A;margin-right:8px;"></i>Final Report Review Form (FORM G)</span><button id="customCloseBtn" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999;">&times;</button></div>',
+        title: '<div style="display: flex; justify-content: space-between; align-items: center;"><span><i class="fas fa-clipboard-list" style="color:#A87D2A;margin-right:8px;"></i>Final Report Review Form (FORM G)</span><button id="customCloseBtn" type="button" aria-label="Close" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">&times;</button></div>',
         html: html,
         width: '1000px',
         showConfirmButton: true,
