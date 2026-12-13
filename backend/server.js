@@ -1,4 +1,4 @@
-// server.js — KURO API entrypoint (revamped: route logic lives in backend/routes/*)
+// server.js - KURO API entrypoint (route logic lives in backend/routes/*)
 require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const express = require('express');
 const app = express();

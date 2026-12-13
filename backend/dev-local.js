@@ -1,7 +1,7 @@
-// dev-local.js — TEMP LOCAL DEV ONLY (remove/not for production)
+// dev-local.js - local development server (not used in production)
 // Starts an in-memory MongoDB, points the existing server at it, and seeds sample data
-// so the frontends can be developed/revamped while the Atlas cluster is offline.
-// Usage: cd backend && node dev-local.js   (frontend must point at http://localhost:5000)
+// so the frontends can be developed while the Atlas cluster is offline.
+// Usage: node backend/dev-local.js   (pages on localhost select this API automatically)
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 async function seed() {

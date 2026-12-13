@@ -558,7 +558,7 @@ router.get('/stats', async (req, res) => {
     }
 });
 
-// ============ COMPLETENESS PRE-SCREEN (RULE-BASED, NO AI) ============
+// ============ COMPLETENESS PRE-SCREEN ============
 
 // Check completeness of a single application
 router.get('/applications/:id/completeness-check', isSuperAdmin, async (req, res) => {

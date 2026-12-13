@@ -1663,7 +1663,7 @@ async function loadAllGrants() {
 }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// TEMP DEV BYPASS — REMOVE when Google auth is configured: seed a demo super admin so this page opens without signing in.
+// Local development sign-in. Disabled on the deployed site.
 (function seedDevUser() {
     if (!window.KURO_CONFIG || !window.KURO_CONFIG.DEV) return;
     const demo = { name: 'Dev Admin', email: '200520181@my.xu.edu.ph', picture: null, role: 'admin', isAdmin: true, isSuperAdmin: true };

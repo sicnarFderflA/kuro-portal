@@ -228,7 +228,7 @@
         }
         
         .main-content { padding: 2rem; max-width: 1200px; margin: 1.5rem auto; background: white; border-radius: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        /* .dashboard-title rules removed (unused after revamp) */
+        /* .dashboard-title is not used */
         
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
         .stat-card { background: #f8f9fa; border-radius: 1rem; padding: 1.2rem; border-top: 4px solid var(--gold); }
@@ -495,7 +495,7 @@ function isExemptedAccount(email) {
 
 const API_URL = (window.KURO_CONFIG && window.KURO_CONFIG.API_BASE) || 'https://kuro-api-m4mb.onrender.com';
 
-// TEMP DEV BYPASS — REMOVE when Google auth is configured: seed a demo reviewer user so this page opens without signing in.
+// Local development sign-in. Disabled on the deployed site.
 (function seedDevUser() {
     if (!window.KURO_CONFIG || !window.KURO_CONFIG.DEV) return;
     const demo = { name: 'Dev Reviewer', email: 'dev-reviewer@xu.edu.ph', picture: null, role: 'faculty', isAdmin: false, isSuperAdmin: false };

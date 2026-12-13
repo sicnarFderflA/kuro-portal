@@ -42,7 +42,7 @@
         .poppins-font { font-family: 'Poppins', sans-serif; }
     </style>
 <style>
-/* restored legacy styles (pre-revamp) */
+/* legacy base styles */
         :root {
             --xavier-primary: #0B2B4F;
             --xavier-primary-dark: #071E38;
@@ -1261,7 +1261,7 @@ function isExemptedAccount(email) {
     return email && email.toLowerCase() === EXEMPTED_EMAIL.toLowerCase();
 }
 
-// TEMP DEV BYPASS — REMOVE when Google auth is configured: seed a demo faculty user so this page opens without signing in.
+// Local development sign-in. Disabled on the deployed site.
 (function seedDevUser() {
     if (!window.KURO_CONFIG || !window.KURO_CONFIG.DEV) return;
     const demo = { name: 'Dev Faculty', email: 'dev-faculty@xu.edu.ph', picture: null, role: 'faculty', isAdmin: false, isSuperAdmin: false };
