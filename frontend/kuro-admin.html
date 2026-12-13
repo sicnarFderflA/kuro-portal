@@ -1644,7 +1644,7 @@
             <span class="w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center flex-shrink-0"><i class="fas fa-shield-alt text-sm"></i></span>
             Admin Settings
         </button>
-        <button type="button" class="js-sidebar-logout flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-rose-50 hover:text-rose-600 font-medium transition-colors" style="text-align:left;">
+        <button type="button" class="js-sidebar-logout md:hidden flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-rose-50 hover:text-rose-600 font-medium transition-colors" style="text-align:left;">
             <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0"><i class="fas fa-sign-out-alt text-sm"></i></span>
             Logout
         </button>
@@ -2232,16 +2232,13 @@ async function renderDashboard() {
             </div>
             <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-6 flex flex-wrap items-center gap-3">
                 <div class="relative">
-                    <i class="fas fa-tag absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none z-10"></i>
-                    <select id="grantFilter" class="pl-9 pr-8 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="all">All Grants</option>${ALL_GRANTS.map(g => `<option value="${g}">${g.substring(0, 25)}</option>`).join('')}</select>
+                    <select id="grantFilter" class="pl-3 pr-8 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="all">All Grants</option>${ALL_GRANTS.map(g => `<option value="${g}">${g.substring(0, 25)}</option>`).join('')}</select>
                 </div>
                 <div class="relative">
-                    <i class="fas fa-flag-checkered absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none z-10"></i>
-                    <select id="statusFilter" class="pl-9 pr-8 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="all">All Status</option><option value="Pending Eligibility Check">Check 1</option><option value="Pending Secondary Check">Check 2</option><option value="Pending Final Check">Check 3</option><option value="Approved">Approved</option><option value="Returned">Returned</option></select>
+                    <select id="statusFilter" class="pl-3 pr-8 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="all">All Status</option><option value="Pending Eligibility Check">Check 1</option><option value="Pending Secondary Check">Check 2</option><option value="Pending Final Check">Check 3</option><option value="Approved">Approved</option><option value="Returned">Returned</option></select>
                 </div>
                 <div class="relative">
-                    <i class="fas fa-file-pdf absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none z-10"></i>
-                    <select id="cvFilter" class="pl-9 pr-8 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="all">CV Status</option><option value="pending">Pending</option><option value="eligible">Eligible</option><option value="ineligible">Ineligible</option><option value="missing">Missing</option></select>
+                    <select id="cvFilter" class="pl-3 pr-8 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#C9A03D]/50 focus:border-[#A87D2A]"><option value="all">CV Status</option><option value="pending">Pending</option><option value="eligible">Eligible</option><option value="ineligible">Ineligible</option><option value="missing">Missing</option></select>
                 </div>
                 <div class="relative flex-1 min-w-[220px]">
                     <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none z-10"></i>
@@ -5537,7 +5534,7 @@ document.querySelector('.js-sidebar-logout')?.addEventListener('click', () => { 
     var sa=document.getElementById('sidebarAvatar'); if(sa&&window.KURO_AVATAR)window.KURO_AVATAR.apply(sa,u);else if(sa)sa.textContent=((u.name||'A').charAt(0)||'A').toUpperCase();
   }catch(e){console.warn('sidebar wiring',e);}
 })();</script>
-<script>(function(){var t=document.getElementById('sidebarToggle');var s=document.getElementById('adminSidebar');var b=document.getElementById('sidebarBackdrop');if(!t||!s)return;function isMobile(){return window.innerWidth<768;}function setOpen(open){var mobile=isMobile();s.style.transform=open?'translate(0,0)':(mobile?'translateX(-105%)':'translateY(-12px)');s.style.opacity=open?'1':'0';s.style.pointerEvents=open?'auto':'none';s.style.display='flex';if(b)b.classList.toggle('open',open&&mobile);document.body.classList.toggle('kuro-drawer-locked',open&&mobile);}t.addEventListener('click',function(){setOpen(s.style.opacity!=='1');});window.addEventListener('resize',function(){setOpen(s.style.opacity==='1');});if(b)b.addEventListener('click',function(){setOpen(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});s.addEventListener('click',function(e){if(e.target.closest('a,button'))setTimeout(function(){setOpen(false);},180);});})();</script>
+<script>(function(){var t=document.getElementById('sidebarToggle');var s=document.getElementById('adminSidebar');var b=document.getElementById('sidebarBackdrop');if(!t||!s)return;function isMobile(){return window.innerWidth<768;}function setOpen(open){var mobile=isMobile();s.style.transform=open?'translate(0,0)':(mobile?'translateX(-105%)':'translateY(-12px)');s.style.opacity=open?'1':'0';s.style.pointerEvents=open?'auto':'none';s.style.display='flex';if(b)b.classList.toggle('open',open&&mobile);document.body.classList.toggle('kuro-drawer-locked',open&&mobile);}t.addEventListener('click',function(){setOpen(s.style.opacity!=='1');});window.addEventListener('resize',function(){setOpen(s.style.opacity==='1');});if(b)b.addEventListener('click',function(){setOpen(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});document.addEventListener('click',function(e){if(s.style.opacity==='1'&&!s.contains(e.target)&&!t.contains(e.target))setOpen(false);});s.addEventListener('click',function(e){if(e.target.closest('a,button'))setTimeout(function(){setOpen(false);},180);});})();</script>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.style.display=window.scrollY>400?'flex':'none';},{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});})();</script>
 <script>
 /* Styled listbox enhancer: wraps native selects with a floating custom list.
